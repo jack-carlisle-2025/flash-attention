@@ -175,6 +175,16 @@ class FlashAttentionBackwardSm100:
                 "warp_sync requires 1-CTA hdim64 with 128x128 tiles"
             )
             self.warp_sync = warp_sync
+        # Bisection aid: which of the four compute-barrier sites use sync_warp.
+        #   B = S/P alias guard (stage 0, before the first P store)  [non-split only]
+        #   C = post-P-store signal (S_P consumer_release / P commit)
+        #   D = dP->dS alias guard                                   [non-split only]
+        #   E = dS / dPsum signal
+        _sites = os.environ.get("FA_WARPSYNC_SITES")
+        # "NONE" means no site uses sync_warp (all keep the CTA-wide barrier); unset
+        # means all four do. An empty string must not silently mean "all".
+        self.ws_sites = set("BCDE") if _sites is None else (
+            set() if _sites.upper() in ("", "NONE") else set(_sites.upper()))
         # Refuse the deadlocking combination outright. Measured: it hangs -- the
         # compute warps drift apart without the CTA-wide join and a 1-stage mbarrier
         # phase is missed, so the launch never returns. Only the 2x2 ablation has any
@@ -3352,7 +3362,7 @@ class FlashAttentionBackwardSm100:
                             # while another warp is still reading S from tmem. This one is
                             # load-bearing whenever P aliases S, which is why warp_sync
                             # without split_P_dS is invalid.
-                            if const_expr(self.warp_sync):
+                            if const_expr(self.warp_sync and "B" in self.ws_sites):
                                 cute.arch.sync_warp()
                             else:
                                 self.compute_sync_barrier.arrive_and_wait()
@@ -3373,7 +3383,7 @@ class FlashAttentionBackwardSm100:
                     with cute.arch.elect_one():
                         pipeline_P.producer_commit(producer_state_P)
                     producer_state_P.advance()
-                elif const_expr(self.warp_sync):
+                elif const_expr(self.warp_sync and "C" in self.ws_sites):
                     cute.arch.sync_warp()
                 else:
                     self.compute_sync_barrier.arrive_and_wait()
@@ -3405,7 +3415,7 @@ class FlashAttentionBackwardSm100:
                     if const_expr(not self.split_P_dS):
                         # All warps must load their dP stage before any warp overwrites it with
                         # dS. Load-bearing whenever dS aliases dP.
-                        if const_expr(self.warp_sync):
+                        if const_expr(self.warp_sync and "D" in self.ws_sites):
                             cute.arch.sync_warp()
                         else:
                             self.compute_sync_barrier.arrive_and_wait()
@@ -3501,7 +3511,7 @@ class FlashAttentionBackwardSm100:
                     cute.autovec_copy(tdPrdS_xchg, tRS_sdS_xchg[None, 0])
 
                 cute.arch.fence_view_async_shared()
-                if const_expr(self.warp_sync):
+                if const_expr(self.warp_sync and "E" in self.ws_sites):
                     # The dS and dPsum mbarriers expect one arrival per warp
                     cute.arch.sync_warp()
                 else:

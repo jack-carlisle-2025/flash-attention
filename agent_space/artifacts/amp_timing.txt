@@ -1,0 +1,18 @@
+Amplifier and P-acquire timing measurements
+b=1 sq=4096 h=2 hdim=64 bf16, deterministic=True, split_P_dS=True
+20 timed iterations after 3 warmups, torch.cuda.synchronize() around the loop.
+Script: /tmp/amptime.py (see AI/RACE_AUDIT_HD64_SPLIT_PDS.md)
+
+Is the amplifier real? (nanosleep.u32 100000 in the MMA warp before PV)
+  NO_AMP    : 0.175 ms/iter
+  WITH_AMP  : 7.995 ms/iter      -> 45x, the stall is genuinely executing
+
+Does pipeline_P.producer_acquire ever block?
+  with_acquire_rep1: 0.173 ms/iter
+  with_acquire_rep2: 0.174 ms/iter
+  with_acquire_rep3: 0.174 ms/iter
+  no_acquire_rep1  : 0.172 ms/iter
+  no_acquire_rep2  : 0.172 ms/iter
+  no_acquire_rep3  : 0.173 ms/iter
+  -> no measurable gap; the acquire is essentially never waiting, consistent
+     with the window being closed by MMA program order + the S_full handshake.

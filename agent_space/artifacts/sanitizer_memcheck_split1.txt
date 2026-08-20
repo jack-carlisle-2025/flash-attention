@@ -1,0 +1,484 @@
+========= COMPUTE-SANITIZER
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xd9ad] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x27324] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x149d9] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x4e93fd] in driver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame: PyObject_Vectorcall [0x149974] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyObject_CallOneArg [0x14a65c] in python
+=========         Host Frame: _PyObject_GenericGetAttrWithDict [0x184d37] in python
+=========         Host Frame: PyObject_GetAttr [0x18475c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d7363] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a889] in python
+=========         Host Frame:  [0x19ddde] in python
+=========         Host Frame:  [0x1998a2] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x14903d] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyEval_EvalCode [0x1d543a] in python
+=========         Host Frame:  [0x2085d1] in python
+=========         Host Frame:  [0x2b4d02] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4a69] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b489e] in python
+=========         Host Frame: Py_RunMain [0x2bc904] in python
+=========         Host Frame: Py_BytesMain [0x2bc3ec] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x2576c4] in python
+=========         Host Frame: get_compute_capability_major_minor in cuda.py:163
+=========         Host Frame: detect_gpu_arch in env_manager.py:234
+=========         Host Frame: arch in env_manager.py:694
+=========         Host Frame: get_arch_enum in dsl.py:3175
+=========         Host Frame: __init__ in flash_bwd_preprocess.py:64
+=========         Host Frame: _compile_bwd_preprocess in interface.py:1646
+=========         Host Frame: _bwd_preprocess in interface.py:1709
+=========         Host Frame: _flash_attn_bwd in interface.py:2235
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf602] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x27324] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x149d9] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x4e93fd] in driver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame: PyObject_Vectorcall [0x149974] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyObject_CallOneArg [0x14a65c] in python
+=========         Host Frame: _PyObject_GenericGetAttrWithDict [0x184d37] in python
+=========         Host Frame: PyObject_GetAttr [0x18475c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d7363] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a889] in python
+=========         Host Frame:  [0x19ddde] in python
+=========         Host Frame:  [0x1998a2] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x14903d] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyEval_EvalCode [0x1d543a] in python
+=========         Host Frame:  [0x2085d1] in python
+=========         Host Frame:  [0x2b4d02] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4a69] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b489e] in python
+=========         Host Frame: Py_RunMain [0x2bc904] in python
+=========         Host Frame: Py_BytesMain [0x2bc3ec] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x2576c4] in python
+=========         Host Frame: get_compute_capability_major_minor in cuda.py:163
+=========         Host Frame: detect_gpu_arch in env_manager.py:234
+=========         Host Frame: arch in env_manager.py:694
+=========         Host Frame: get_arch_enum in dsl.py:3175
+=========         Host Frame: __init__ in flash_bwd_preprocess.py:64
+=========         Host Frame: _compile_bwd_preprocess in interface.py:1646
+=========         Host Frame: _bwd_preprocess in interface.py:1709
+=========         Host Frame: _flash_attn_bwd in interface.py:2235
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf628] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x27324] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x149d9] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x4e93fd] in driver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame: PyObject_Vectorcall [0x149974] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyObject_CallOneArg [0x14a65c] in python
+=========         Host Frame: _PyObject_GenericGetAttrWithDict [0x184d37] in python
+=========         Host Frame: PyObject_GetAttr [0x18475c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d7363] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a889] in python
+=========         Host Frame:  [0x19ddde] in python
+=========         Host Frame:  [0x1998a2] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x14903d] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyEval_EvalCode [0x1d543a] in python
+=========         Host Frame:  [0x2085d1] in python
+=========         Host Frame:  [0x2b4d02] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4a69] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b489e] in python
+=========         Host Frame: Py_RunMain [0x2bc904] in python
+=========         Host Frame: Py_BytesMain [0x2bc3ec] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x2576c4] in python
+=========         Host Frame: get_compute_capability_major_minor in cuda.py:163
+=========         Host Frame: detect_gpu_arch in env_manager.py:234
+=========         Host Frame: arch in env_manager.py:694
+=========         Host Frame: get_arch_enum in dsl.py:3175
+=========         Host Frame: __init__ in flash_bwd_preprocess.py:64
+=========         Host Frame: _compile_bwd_preprocess in interface.py:1646
+=========         Host Frame: _bwd_preprocess in interface.py:1709
+=========         Host Frame: _flash_attn_bwd in interface.py:2235
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf64e] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x27324] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x149d9] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x4e93fd] in driver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame: PyObject_Vectorcall [0x149974] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyObject_CallOneArg [0x14a65c] in python
+=========         Host Frame: _PyObject_GenericGetAttrWithDict [0x184d37] in python
+=========         Host Frame: PyObject_GetAttr [0x18475c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d7363] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a889] in python
+=========         Host Frame:  [0x19ddde] in python
+=========         Host Frame:  [0x1998a2] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x14903d] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyEval_EvalCode [0x1d543a] in python
+=========         Host Frame:  [0x2085d1] in python
+=========         Host Frame:  [0x2b4d02] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4a69] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b489e] in python
+=========         Host Frame: Py_RunMain [0x2bc904] in python
+=========         Host Frame: Py_BytesMain [0x2bc3ec] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x2576c4] in python
+=========         Host Frame: get_compute_capability_major_minor in cuda.py:163
+=========         Host Frame: detect_gpu_arch in env_manager.py:234
+=========         Host Frame: arch in env_manager.py:694
+=========         Host Frame: get_arch_enum in dsl.py:3175
+=========         Host Frame: __init__ in flash_bwd_preprocess.py:64
+=========         Host Frame: _compile_bwd_preprocess in interface.py:1646
+=========         Host Frame: _bwd_preprocess in interface.py:1709
+=========         Host Frame: _flash_attn_bwd in interface.py:2235
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf674] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x27324] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x149d9] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x4e93fd] in driver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame: PyObject_Vectorcall [0x149974] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyObject_CallOneArg [0x14a65c] in python
+=========         Host Frame: _PyObject_GenericGetAttrWithDict [0x184d37] in python
+=========         Host Frame: PyObject_GetAttr [0x18475c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d7363] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a889] in python
+=========         Host Frame:  [0x19ddde] in python
+=========         Host Frame:  [0x1998a2] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x14903d] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyEval_EvalCode [0x1d543a] in python
+=========         Host Frame:  [0x2085d1] in python
+=========         Host Frame:  [0x2b4d02] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4a69] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b489e] in python
+=========         Host Frame: Py_RunMain [0x2bc904] in python
+=========         Host Frame: Py_BytesMain [0x2bc3ec] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x2576c4] in python
+=========         Host Frame: get_compute_capability_major_minor in cuda.py:163
+=========         Host Frame: detect_gpu_arch in env_manager.py:234
+=========         Host Frame: arch in env_manager.py:694
+=========         Host Frame: get_arch_enum in dsl.py:3175
+=========         Host Frame: __init__ in flash_bwd_preprocess.py:64
+=========         Host Frame: _compile_bwd_preprocess in interface.py:1646
+=========         Host Frame: _bwd_preprocess in interface.py:1709
+=========         Host Frame: _flash_attn_bwd in interface.py:2235
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf69a] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x27324] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x149d9] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x4e93fd] in driver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame: PyObject_Vectorcall [0x149974] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyObject_CallOneArg [0x14a65c] in python
+=========         Host Frame: _PyObject_GenericGetAttrWithDict [0x184d37] in python
+=========         Host Frame: PyObject_GetAttr [0x18475c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d7363] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a889] in python
+=========         Host Frame:  [0x19ddde] in python
+=========         Host Frame:  [0x1998a2] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x14903d] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyEval_EvalCode [0x1d543a] in python
+=========         Host Frame:  [0x2085d1] in python
+=========         Host Frame:  [0x2b4d02] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4a69] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b489e] in python
+=========         Host Frame: Py_RunMain [0x2bc904] in python
+=========         Host Frame: Py_BytesMain [0x2bc3ec] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x2576c4] in python
+=========         Host Frame: get_compute_capability_major_minor in cuda.py:163
+=========         Host Frame: detect_gpu_arch in env_manager.py:234
+=========         Host Frame: arch in env_manager.py:694
+=========         Host Frame: get_arch_enum in dsl.py:3175
+=========         Host Frame: __init__ in flash_bwd_preprocess.py:64
+=========         Host Frame: _compile_bwd_preprocess in interface.py:1646
+=========         Host Frame: _bwd_preprocess in interface.py:1709
+=========         Host Frame: _flash_attn_bwd in interface.py:2235
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf6c0] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x27324] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x149d9] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x4e93fd] in driver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame: PyObject_Vectorcall [0x149974] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyObject_CallOneArg [0x14a65c] in python
+=========         Host Frame: _PyObject_GenericGetAttrWithDict [0x184d37] in python
+=========         Host Frame: PyObject_GetAttr [0x18475c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d7363] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a889] in python
+=========         Host Frame:  [0x19ddde] in python
+=========         Host Frame:  [0x1998a2] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x14903d] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyEval_EvalCode [0x1d543a] in python
+=========         Host Frame:  [0x2085d1] in python
+=========         Host Frame:  [0x2b4d02] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4a69] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b489e] in python
+=========         Host Frame: Py_RunMain [0x2bc904] in python
+=========         Host Frame: Py_BytesMain [0x2bc3ec] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x2576c4] in python
+=========         Host Frame: get_compute_capability_major_minor in cuda.py:163
+=========         Host Frame: detect_gpu_arch in env_manager.py:234
+=========         Host Frame: arch in env_manager.py:694
+=========         Host Frame: get_arch_enum in dsl.py:3175
+=========         Host Frame: __init__ in flash_bwd_preprocess.py:64
+=========         Host Frame: _compile_bwd_preprocess in interface.py:1646
+=========         Host Frame: _bwd_preprocess in interface.py:1709
+=========         Host Frame: _flash_attn_bwd in interface.py:2235
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf6e6] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x27324] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x149d9] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x4e93fd] in driver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame: PyObject_Vectorcall [0x149974] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyObject_CallOneArg [0x14a65c] in python
+=========         Host Frame: _PyObject_GenericGetAttrWithDict [0x184d37] in python
+=========         Host Frame: PyObject_GetAttr [0x18475c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d7363] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a889] in python
+=========         Host Frame:  [0x19ddde] in python
+=========         Host Frame:  [0x1998a2] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x14903d] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyEval_EvalCode [0x1d543a] in python
+=========         Host Frame:  [0x2085d1] in python
+=========         Host Frame:  [0x2b4d02] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4a69] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b489e] in python
+=========         Host Frame: Py_RunMain [0x2bc904] in python
+=========         Host Frame: Py_BytesMain [0x2bc3ec] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x2576c4] in python
+=========         Host Frame: get_compute_capability_major_minor in cuda.py:163
+=========         Host Frame: detect_gpu_arch in env_manager.py:234
+=========         Host Frame: arch in env_manager.py:694
+=========         Host Frame: get_arch_enum in dsl.py:3175
+=========         Host Frame: __init__ in flash_bwd_preprocess.py:64
+=========         Host Frame: _compile_bwd_preprocess in interface.py:1646
+=========         Host Frame: _bwd_preprocess in interface.py:1709
+=========         Host Frame: _flash_attn_bwd in interface.py:2235
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf70c] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x27324] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x149d9] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x4e93fd] in driver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame: PyObject_Vectorcall [0x149974] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyObject_CallOneArg [0x14a65c] in python
+=========         Host Frame: _PyObject_GenericGetAttrWithDict [0x184d37] in python
+=========         Host Frame: PyObject_GetAttr [0x18475c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d7363] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a889] in python
+=========         Host Frame:  [0x19ddde] in python
+=========         Host Frame:  [0x1998a2] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x14903d] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyEval_EvalCode [0x1d543a] in python
+=========         Host Frame:  [0x2085d1] in python
+=========         Host Frame:  [0x2b4d02] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4a69] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b489e] in python
+=========         Host Frame: Py_RunMain [0x2bc904] in python
+=========         Host Frame: Py_BytesMain [0x2bc3ec] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x2576c4] in python
+=========         Host Frame: get_compute_capability_major_minor in cuda.py:163
+=========         Host Frame: detect_gpu_arch in env_manager.py:234
+=========         Host Frame: arch in env_manager.py:694
+=========         Host Frame: get_arch_enum in dsl.py:3175
+=========         Host Frame: __init__ in flash_bwd_preprocess.py:64
+=========         Host Frame: _compile_bwd_preprocess in interface.py:1646
+=========         Host Frame: _bwd_preprocess in interface.py:1709
+=========         Host Frame: _flash_attn_bwd in interface.py:2235
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf732] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x27324] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x149d9] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x4e93fd] in driver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame: PyObject_Vectorcall [0x149974] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyObject_CallOneArg [0x14a65c] in python
+=========         Host Frame: _PyObject_GenericGetAttrWithDict [0x184d37] in python
+=========         Host Frame: PyObject_GetAttr [0x18475c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d7363] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a889] in python
+=========         Host Frame:  [0x19ddde] in python
+=========         Host Frame:  [0x1998a2] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x14903d] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyEval_EvalCode [0x1d543a] in python
+=========         Host Frame:  [0x2085d1] in python
+=========         Host Frame:  [0x2b4d02] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4a69] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b489e] in python
+=========         Host Frame: Py_RunMain [0x2bc904] in python
+=========         Host Frame: Py_BytesMain [0x2bc3ec] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x2576c4] in python
+=========         Host Frame: get_compute_capability_major_minor in cuda.py:163
+=========         Host Frame: detect_gpu_arch in env_manager.py:234
+=========         Host Frame: arch in env_manager.py:694
+=========         Host Frame: get_arch_enum in dsl.py:3175
+=========         Host Frame: __init__ in flash_bwd_preprocess.py:64
+=========         Host Frame: _compile_bwd_preprocess in interface.py:1646
+=========         Host Frame: _bwd_preprocess in interface.py:1709
+=========         Host Frame: _flash_attn_bwd in interface.py:2235
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf758] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x27324] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x149d9] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x4e93fd] in driver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame: PyObject_Vectorcall [0x149974] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyObject_CallOneArg [0x14a65c] in python
+=========         Host Frame: _PyObject_GenericGetAttrWithDict [0x184d37] in python
+=========         Host Frame: PyObject_GetAttr [0x18475c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d7363] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a889] in python
+=========         Host Frame:  [0x19ddde] in python
+=========         Host Frame:  [0x1998a2] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x14903d] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyEval_EvalCode [0x1d543a] in python
+=========         Host Frame:  [0x2085d1] in python
+=========         Host Frame:  [0x2b4d02] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4a69] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b489e] in python
+=========         Host Frame: Py_RunMain [0x2bc904] in python
+=========         Host Frame: Py_BytesMain [0x2bc3ec] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x2576c4] in python
+=========         Host Frame: get_compute_capability_major_minor in cuda.py:163
+=========         Host Frame: detect_gpu_arch in env_manager.py:234
+=========         Host Frame: arch in env_manager.py:694
+=========         Host Frame: get_arch_enum in dsl.py:3175
+=========         Host Frame: __init__ in flash_bwd_preprocess.py:64
+=========         Host Frame: _compile_bwd_preprocess in interface.py:1646
+=========         Host Frame: _bwd_preprocess in interface.py:1709
+=========         Host Frame: _flash_attn_bwd in interface.py:2235
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf77e] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x27324] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x149d9] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x4e93fd] in driver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame: PyObject_Vectorcall [0x149974] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyObject_CallOneArg [0x14a65c] in python
+=========         Host Frame: _PyObject_GenericGetAttrWithDict [0x184d37] in python
+=========         Host Frame: PyObject_GetAttr [0x18475c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d7363] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a889] in python
+=========         Host Frame:  [0x19ddde] in python
+=========         Host Frame:  [0x1998a2] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x14903d] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyEval_EvalCode [0x1d543a] in python
+=========         Host Frame:  [0x2085d1] in python
+=========         Host Frame:  [0x2b4d02] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4a69] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b489e] in python
+=========         Host Frame: Py_RunMain [0x2bc904] in python
+=========         Host Frame: Py_BytesMain [0x2bc3ec] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x2576c4] in python
+=========         Host Frame: get_compute_capability_major_minor in cuda.py:163
+=========         Host Frame: detect_gpu_arch in env_manager.py:234
+=========         Host Frame: arch in env_manager.py:694
+=========         Host Frame: get_arch_enum in dsl.py:3175
+=========         Host Frame: __init__ in flash_bwd_preprocess.py:64
+=========         Host Frame: _compile_bwd_preprocess in interface.py:1646
+=========         Host Frame: _bwd_preprocess in interface.py:1709
+=========         Host Frame: _flash_attn_bwd in interface.py:2235
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf7a4] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x27324] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x149d9] in cydriver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame:  [0x4e93fd] in driver.cpython-312-x86_64-linux-gnu.so
+=========         Host Frame: PyObject_Vectorcall [0x149974] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyObject_CallOneArg [0x14a65c] in python
+=========         Host Frame: _PyObject_GenericGetAttrWithDict [0x184d37] in python
+=========         Host Frame: PyObject_GetAttr [0x18475c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d7363] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a889] in python
+=========         Host Frame:  [0x19ddde] in python
+=========         Host Frame:  [0x1998a2] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x14903d] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d6f08] in python
+=========         Host Frame: PyEval_EvalCode [0x1d543a] in python
+=========         Host Frame:  [0x2085d1] in python
+=========         Host Frame:  [0x2b4d02] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4a69] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b489e] in python
+=========         Host Frame: Py_RunMain [0x2bc904] in python
+=========         Host Frame: Py_BytesMain [0x2bc3ec] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x2576c4] in python
+=========         Host Frame: get_compute_capability_major_minor in cuda.py:163
+=========         Host Frame: detect_gpu_arch in env_manager.py:234
+=========         Host Frame: arch in env_manager.py:694
+=========         Host Frame: get_arch_enum in dsl.py:3175
+=========         Host Frame: __init__ in flash_bwd_preprocess.py:64
+=========         Host Frame: _compile_bwd_preprocess in interface.py:1646
+=========         Host Frame: _bwd_preprocess in interface.py:1709
+=========         Host Frame: _flash_attn_bwd in interface.py:2235
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+WORKLOAD OK
+========= ERROR SUMMARY: 13 errors

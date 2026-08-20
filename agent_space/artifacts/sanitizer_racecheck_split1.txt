@@ -1,0 +1,1303 @@
+========= COMPUTE-SANITIZER
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc00 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6080 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc01 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6080 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc02 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6080 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc03 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6080 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc04 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6080 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc05 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6080 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc06 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6080 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc07 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6080 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc08 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6080 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc09 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6080 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc0a in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6080 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc0b in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6080 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc0c in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6080 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc0d in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6080 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc0e in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6080 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc0f in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6080 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc10 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6060 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc11 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6060 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc12 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6060 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc13 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6060 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc14 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6060 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc15 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6060 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc16 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6060 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc17 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6060 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc18 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6060 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc19 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6060 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc1a in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6060 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc1b in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6060 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc1c in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6060 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc1d in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6060 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc1e in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6060 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc1f in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6060 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc20 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60c0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc21 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60c0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc22 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60c0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc23 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60c0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc24 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60c0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc25 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60c0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc26 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60c0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc27 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60c0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc28 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60c0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc29 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60c0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc2a in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60c0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc2b in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60c0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc2c in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60c0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc2d in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60c0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc2e in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60c0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc2f in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60c0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc30 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60a0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc31 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60a0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc32 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60a0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc33 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60a0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc34 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60a0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc35 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60a0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc36 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60a0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc37 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60a0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc38 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60a0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc39 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60a0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc3a in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60a0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc3b in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60a0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc3c in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60a0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc3d in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60a0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc3e in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60a0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc3f in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60a0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc40 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6160 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc41 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6160 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc42 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6160 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc43 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6160 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc44 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6160 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc45 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6160 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc46 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6160 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc47 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6160 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc48 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6160 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc49 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6160 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc4a in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6160 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc4b in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6160 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc4c in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6160 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc4d in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6160 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc4e in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6160 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc4f in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6160 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc50 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60d0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc51 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60d0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc52 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60d0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc53 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60d0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc54 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60d0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc55 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60d0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc56 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60d0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc57 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60d0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc58 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60d0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc59 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60d0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc5a in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60d0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc5b in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60d0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc5c in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60d0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc5d in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60d0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc5e in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60d0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc5f in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x60d0 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc60 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6190 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc61 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6190 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc62 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6190 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Error: Potential WAR hazard detected at __shared__ 0x1cc63 in block (1,0,0) :
+=========     Read Thread (351,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6190 in flash_bwd_sm100.py:3368
+=========     Write Thread (416,0,0) at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1b40 in flash_bwd_sm100.py:2190
+=========     Current Value : 0, Incoming Value : ?
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x4d3f734bd]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+WORKLOAD OK
+========= RACECHECK SUMMARY: 100 hazards displayed (2049 errors, 0 warnings)

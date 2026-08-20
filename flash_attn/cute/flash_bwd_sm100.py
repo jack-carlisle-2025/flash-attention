@@ -1,4 +1,5 @@
 # Copyright (c) 2025, Ted Zadouri, Markus Hoehnerbach, Jay Shah, Tri Dao.
+import os
 import math
 from typing import Callable, Optional
 from functools import partial
@@ -69,6 +70,7 @@ class FlashAttentionBackwardSm100:
         q_subtile_factor: cutlass.Constexpr[int] = 1,
         kv_subtile_factor: cutlass.Constexpr[int] = 1,
         split_P_dS: Optional[bool] = None,
+        warp_sync: Optional[bool] = None,
     ):
         # padding head_dim to a multiple of 16 as k_block_size
         hdim_multiple_of = 16
@@ -154,6 +156,36 @@ class FlashAttentionBackwardSm100:
                 "split_P_dS requires 1-CTA hdim64 with 128x128 tiles"
             )
             self.split_P_dS = split_P_dS
+        # Whether the compute warps join with sync_warp (per-warp; the mbarriers behind
+        # each site already expect one arrival per warp) or with the CTA-wide
+        # compute_sync_barrier. Independent of the dealiasing so the two can be
+        # benchmarked and shipped separately. Defaults to following split_P_dS, which
+        # reproduces the coupled behavior.
+        #
+        # WARNING: warp_sync=True with split_P_dS=False is NOT a valid configuration.
+        # With P aliased onto S and dS aliased onto dP, the CTA-wide barriers are
+        # load-bearing -- they are what stops one warp writing P while another still
+        # reads S. Weakening them on the aliased layout is a real race and produces
+        # wrong gradients. It is selectable only so that the 2x2 ablation can measure
+        # it and show it failing; never ship it.
+        if warp_sync is None:
+            self.warp_sync = self.split_P_dS
+        else:
+            assert not warp_sync or split_P_dS_eligible, (
+                "warp_sync requires 1-CTA hdim64 with 128x128 tiles"
+            )
+            self.warp_sync = warp_sync
+        # Refuse the deadlocking combination outright. Measured: it hangs -- the
+        # compute warps drift apart without the CTA-wide join and a 1-stage mbarrier
+        # phase is missed, so the launch never returns. Only the 2x2 ablation has any
+        # reason to build it, and it does so out of process under a timeout.
+        if self.warp_sync and not self.split_P_dS:
+            assert os.environ.get("FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC") == "1", (
+                "warp_sync=True with split_P_dS=False deadlocks: the CTA-wide barriers "
+                "are load-bearing while P aliases S and dS aliases dP. Set "
+                "FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC=1 only to reproduce the "
+                "ablation."
+            )
 
         self.reduce_warp_ids = (0, 1, 2, 3)
         self.compute_warp_ids = (4, 5, 6, 7, 8, 9, 10, 11)
@@ -3228,7 +3260,10 @@ class FlashAttentionBackwardSm100:
                 if const_expr(self.split_P_dS):
                     # Release S right after the loads (before exp/P) so the next QK can issue
                     cute.arch.fence_view_async_tmem_load()
-                    cute.arch.sync_warp()
+                    if const_expr(self.warp_sync):
+                        cute.arch.sync_warp()
+                    else:
+                        self.compute_sync_barrier.arrive_and_wait()
                     with cute.arch.elect_one():
                         pipeline_S_P.consumer_release(consumer_state_S)
                     consumer_state_S.advance()
@@ -3314,8 +3349,13 @@ class FlashAttentionBackwardSm100:
                         else:
                             cute.arch.fence_view_async_tmem_load()
                             # Without this barrier, we could have 1 warp writing to P in tmem
-                            # while another warp is still reading S from tmem.
-                            self.compute_sync_barrier.arrive_and_wait()
+                            # while another warp is still reading S from tmem. This one is
+                            # load-bearing whenever P aliases S, which is why warp_sync
+                            # without split_P_dS is invalid.
+                            if const_expr(self.warp_sync):
+                                cute.arch.sync_warp()
+                            else:
+                                self.compute_sync_barrier.arrive_and_wait()
                     cute.copy(
                         thr_copy_r2t,
                         tSrP_r2t_f32[None, stage, None, None],
@@ -3326,10 +3366,15 @@ class FlashAttentionBackwardSm100:
                 cute.arch.fence_view_async_shared()
                 if const_expr(self.split_P_dS):
                     # The P and LSE mbarriers expect one arrival per warp: no CTA-wide barrier needed
-                    cute.arch.sync_warp()
+                    if const_expr(self.warp_sync):
+                        cute.arch.sync_warp()
+                    else:
+                        self.compute_sync_barrier.arrive_and_wait()
                     with cute.arch.elect_one():
                         pipeline_P.producer_commit(producer_state_P)
                     producer_state_P.advance()
+                elif const_expr(self.warp_sync):
+                    cute.arch.sync_warp()
                 else:
                     self.compute_sync_barrier.arrive_and_wait()
                     if const_expr(not self.tile_hdim == 192):
@@ -3358,8 +3403,12 @@ class FlashAttentionBackwardSm100:
                     cute.copy(thr_copy_t2r, tdPtdP_t2r[None, stage, None, None], tdPrdP_t2r)
                     cute.arch.fence_view_async_tmem_load()
                     if const_expr(not self.split_P_dS):
-                        # All warps must load their dP stage before any warp overwrites it with dS
-                        self.compute_sync_barrier.arrive_and_wait()
+                        # All warps must load their dP stage before any warp overwrites it with
+                        # dS. Load-bearing whenever dS aliases dP.
+                        if const_expr(self.warp_sync):
+                            cute.arch.sync_warp()
+                        else:
+                            self.compute_sync_barrier.arrive_and_wait()
                     tdPrdP_cur = tdPrdP_t2r[None, 0, 0]
                     tSrS_cur = tSrS_t2r[None, stage, 0, 0]
                     tSsdPsum_cur = tSsdPsum[None, stage, 0, 0, consumer_state_dPsum.index]
@@ -3452,7 +3501,7 @@ class FlashAttentionBackwardSm100:
                     cute.autovec_copy(tdPrdS_xchg, tRS_sdS_xchg[None, 0])
 
                 cute.arch.fence_view_async_shared()
-                if const_expr(self.split_P_dS):
+                if const_expr(self.warp_sync):
                     # The dS and dPsum mbarriers expect one arrival per warp
                     cute.arch.sync_warp()
                 else:

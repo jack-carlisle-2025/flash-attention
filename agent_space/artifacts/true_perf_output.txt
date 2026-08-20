@@ -1,0 +1,47 @@
+idle: 127, 146.05
+cell                  arm        median ms         p25-p75 iters   TF/s  speedup
+--------------------------------------------------------------------------------
+s4k_b16_MHA_nc        baseline       7.883     7.860-7.915  1170    697   1.000x
+s4k_b16_MHA_nc        dealias        7.693     7.647-7.698  1170    715   1.025x
+s4k_b16_MHA_nc        both           7.137     7.127-7.144  1170    770   1.104x
+                      clocks during: 1837, 968.59
+s8k_b8_MHA_nc         baseline      15.116   15.107-15.152   600    727   1.000x
+s8k_b8_MHA_nc         dealias       14.720   14.650-14.751   600    747   1.027x
+s8k_b8_MHA_nc         both          13.577   13.499-13.587   600    810   1.113x
+                      clocks during: 1965, 924.75
+s32k_b2_MHA_nc        baseline      58.313   58.158-58.358   144    754   1.000x
+s32k_b2_MHA_nc        dealias       56.726   56.502-56.735   144    775   1.028x
+s32k_b2_MHA_nc        both          51.814   51.779-51.846   144    849   1.125x
+                      clocks during: 1965, 951.55
+s32k_b2_MHA_causal    baseline      30.082   30.073-30.157   294    731   1.000x
+s32k_b2_MHA_causal    dealias       29.219   29.213-29.221   294    753   1.030x
+s32k_b2_MHA_causal    both          27.364   27.338-27.519   294    804   1.099x
+                      clocks during: 1965, 921.73
+s16k_b4_GQA8_causal   baseline      14.372   14.361-14.427   660    765   1.000x
+s16k_b4_GQA8_causal   dealias       13.708   13.648-13.715   660    802   1.048x
+s16k_b4_GQA8_causal   both          12.866   12.863-12.915   660    855   1.117x
+                      clocks during: 1845, 961.00
+s16k_b4_MHA_nc_det    baseline      30.028   29.953-30.061   300    732   1.000x
+s16k_b4_MHA_nc_det    dealias       29.657   29.628-29.715   300    741   1.013x
+s16k_b4_MHA_nc_det    both          28.463   28.401-28.497   300    773   1.055x
+                      clocks during: 1845, 985.83
+s16k_b2_MQA_nc_det    baseline      13.593   13.560-13.656   720    809   1.000x
+s16k_b2_MQA_nc_det    dealias       13.773   13.733-13.805   720    798   0.987x
+s16k_b2_MQA_nc_det    both          13.808   13.778-13.821   720    796   0.984x
+                      clocks during: 1965, 941.77
+s8k_b4_MQA_nc_det     baseline       7.152     7.145-7.184  1344    769   1.000x
+s8k_b4_MQA_nc_det     dealias        7.224     7.201-7.230  1344    761   0.990x
+s8k_b4_MQA_nc_det     both           7.227     7.203-7.234  1344    761   0.990x
+                      clocks during: 1965, 947.71
+
+SPEEDUPS (baseline=1):
+  s4k_b16_MHA_nc         dealias=1.025x  both=1.104x
+  s8k_b8_MHA_nc          dealias=1.027x  both=1.113x
+  s32k_b2_MHA_nc         dealias=1.028x  both=1.125x
+  s32k_b2_MHA_causal     dealias=1.030x  both=1.099x
+  s16k_b4_GQA8_causal    dealias=1.048x  both=1.117x
+  s16k_b4_MHA_nc_det     dealias=1.013x  both=1.055x
+  s16k_b2_MQA_nc_det     dealias=0.987x  both=0.984x
+  s8k_b4_MQA_nc_det      dealias=0.990x  both=0.990x
+
+[exited with code 0]

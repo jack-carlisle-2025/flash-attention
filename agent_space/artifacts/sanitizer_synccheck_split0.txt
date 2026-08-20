@@ -1,0 +1,1236 @@
+========= COMPUTE-SANITIZER
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (0,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (1,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (2,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (3,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (4,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (5,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (6,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (7,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (8,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (9,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (10,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (11,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (12,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (13,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (14,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (15,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (16,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (17,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (18,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (19,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (20,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (21,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (22,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (23,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (24,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (25,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (26,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (27,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (28,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (29,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (30,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (31,0,0) in block (0,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (0,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (1,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (2,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (3,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (4,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (5,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (6,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (7,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (8,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (9,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (10,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (11,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (12,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (13,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (14,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (15,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (16,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (17,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (18,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (19,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (20,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (21,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (22,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (23,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (24,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (25,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (26,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (27,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (28,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (29,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (30,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (31,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (32,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (33,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (34,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (35,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (36,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (37,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (38,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (39,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (40,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (41,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (42,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (43,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (44,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (45,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (46,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (47,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (48,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (49,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (50,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (51,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (52,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (53,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (54,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (55,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (56,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (57,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (58,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (59,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (60,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (61,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (62,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (63,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (64,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (65,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (66,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Barrier error detected. Divergent thread(s) in block.
+=========     at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x76f0 in flash_bwd_sm100.py:1653
+=========     by thread (67,0,0) in block (1,0,0)
+=========     Saved host backtrace up to driver entry point at kernel launch time
+=========         Host Frame:  [0x7e276d] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x8508da] in libcute_dsl_runtime.so
+=========         Host Frame:  [0x7f0427411d5c]
+=========         Host Frame: wrapper in <string>:3
+=========         Host Frame: __call__ in tvm_ffi_provider.py:685
+=========         Host Frame: _flash_attn_bwd in interface.py:2595
+=========         Host Frame: main in race_hd64_workload.py:68
+========= 
+========= Target application returned an error
+========= ERROR SUMMARY: 448 errors
+========= ERROR SUMMARY: 348 errors were not printed. Use --print-limit option to adjust the number of printed errors
+Traceback (most recent call last):
+  File "/workspace/wt-bwd/agent_space/race_hd64_workload.py", line 94, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/workspace/wt-bwd/agent_space/race_hd64_workload.py", line 68, in main
+    grads = _flash_attn_bwd(q, k, v, out, dout, lse, causal=args.causal,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/wt-bwd/flash_attn/cute/interface.py", line 2607, in _flash_attn_bwd
+    _bwd_postprocess_convert(
+  File "/workspace/wt-bwd/flash_attn/cute/interface.py", line 1797, in _bwd_postprocess_convert
+    _bwd_postprocess_convert.compile_cache[compile_key](
+  File "<string>", line 3, in wrapper
+  File "python/tvm_ffi/cython/function.pxi", line 988, in tvm_ffi.core.Function.__call__
+cutlass.cutlass_dsl.tvm_ffi_provider.CUDADialectError: 
+[91m[1merror:[0m cudaErrorLaunchFailure (error code: 719) 
+ 
+
+[0m
+  [94m= note:[0m error code 719
+  [94m= note:[0m 
+- [1mError name: cudaErrorLaunchFailure
+- Error code: 719
+- CUDA_TOOLKIT_PATH: not set
+- Target SM ARCH: unknown (unspecified)[0m
+
+[94m📊 GPU Information:[0m
+[1m- CUDA devices available: 1 (current: <CUdevice 0>)
+- Architecture: [94mBlackwell[0m ([92msm_100a[0m)
+- Compatible SM archs: [92msm_100a[0m
+- Total Memory: [94m178.34 GB[0m
+
+

@@ -1,0 +1,407 @@
+124 configs x 4 arms x 5 rounds
+thermal soak 45s done; clocks/temp now: 1477 MHz, 56
+[1/124] s512_b64_h32:32_bf16_nondet
+      baseline=425TF(1.000x)  dealias=435TF(1.022x)  both=453TF(1.065x)
+[2/124] s512_b64_h32:32_bf16_det
+      baseline=391TF(1.000x)  dealias=401TF(1.024x)  both=406TF(1.037x)
+[3/124] s512_b64_h32:32_bf16_causal_nondet
+      baseline=259TF(1.000x)  dealias=265TF(1.021x)  both=272TF(1.051x)
+[4/124] s512_b64_h32:32_bf16_causal_det
+      baseline=237TF(1.000x)  dealias=241TF(1.020x)  both=245TF(1.035x)
+[5/124] s512_b64_h32:8_bf16_nondet
+      baseline=406TF(1.000x)  dealias=408TF(1.006x)  both=416TF(1.026x)
+[6/124] s512_b64_h32:8_bf16_det
+      baseline=311TF(1.000x)  dealias=311TF(0.999x)  both=318TF(1.023x)
+[7/124] s512_b64_h32:8_bf16_causal_nondet
+      baseline=234TF(1.000x)  dealias=240TF(1.023x)  both=243TF(1.039x)
+[8/124] s512_b64_h32:8_bf16_causal_det
+      baseline=173TF(1.000x)  dealias=175TF(1.010x)  both=178TF(1.029x)
+[9/124] s512_b64_h32:1_bf16_nondet
+      baseline=429TF(1.000x)  dealias=431TF(1.005x)  both=441TF(1.029x)
+[10/124] s512_b64_h32:1_bf16_det
+      baseline=143TF(1.000x)  dealias=144TF(1.004x)  both=146TF(1.019x)
+[11/124] s512_b64_h32:1_bf16_causal_nondet
+      baseline=249TF(1.000x)  dealias=255TF(1.025x)  both=260TF(1.041x)
+[12/124] s512_b64_h32:1_bf16_causal_det
+      baseline=74TF(1.000x)  dealias=75TF(1.007x)  both=75TF(1.015x)
+[13/124] s1024_b32_h32:32_bf16_nondet
+      baseline=556TF(1.000x)  dealias=579TF(1.042x)  both=618TF(1.112x)
+[14/124] s1024_b32_h32:32_bf16_det
+      baseline=522TF(1.000x)  dealias=535TF(1.024x)  both=549TF(1.050x)
+[15/124] s1024_b32_h32:32_bf16_causal_nondet
+      baseline=388TF(1.000x)  dealias=401TF(1.033x)  both=421TF(1.085x)
+[16/124] s1024_b32_h32:32_bf16_causal_det
+      baseline=359TF(1.000x)  dealias=370TF(1.029x)  both=378TF(1.053x)
+[17/124] s1024_b32_h32:8_bf16_nondet
+      baseline=574TF(1.000x)  dealias=577TF(1.007x)  both=601TF(1.048x)
+[18/124] s1024_b32_h32:8_bf16_det
+      baseline=467TF(1.000x)  dealias=468TF(1.003x)  both=473TF(1.013x)
+[19/124] s1024_b32_h32:8_bf16_causal_nondet
+      baseline=372TF(1.000x)  dealias=386TF(1.038x)  both=398TF(1.071x)
+[20/124] s1024_b32_h32:8_bf16_causal_det
+      baseline=292TF(1.000x)  dealias=296TF(1.014x)  both=301TF(1.031x)
+[21/124] s1024_b32_h32:1_bf16_nondet
+      baseline=603TF(1.000x)  dealias=608TF(1.009x)  both=634TF(1.051x)
+[22/124] s1024_b32_h32:1_bf16_det
+      baseline=252TF(1.000x)  dealias=253TF(1.006x)  both=255TF(1.014x)
+[23/124] s1024_b32_h32:1_bf16_causal_nondet
+      baseline=390TF(1.000x)  dealias=405TF(1.039x)  both=420TF(1.076x)
+[24/124] s1024_b32_h32:1_bf16_causal_det
+      baseline=139TF(1.000x)  dealias=140TF(1.007x)  both=141TF(1.017x)
+[25/124] s2048_b16_h32:32_bf16_nondet
+      baseline=626TF(1.000x)  dealias=676TF(1.079x)  both=743TF(1.186x)
+[26/124] s2048_b16_h32:32_bf16_det
+      baseline=627TF(1.000x)  dealias=642TF(1.024x)  both=670TF(1.067x)
+[27/124] s2048_b16_h32:32_bf16_causal_nondet
+      baseline=511TF(1.000x)  dealias=535TF(1.047x)  both=575TF(1.125x)
+[28/124] s2048_b16_h32:32_bf16_causal_det
+      baseline=486TF(1.000x)  dealias=505TF(1.038x)  both=523TF(1.075x)
+[29/124] s2048_b16_h32:8_bf16_nondet
+      baseline=693TF(1.000x)  dealias=694TF(1.002x)  both=745TF(1.076x)
+[30/124] s2048_b16_h32:8_bf16_det
+      baseline=625TF(1.000x)  dealias=624TF(0.998x)  both=627TF(1.003x)
+[31/124] s2048_b16_h32:8_bf16_causal_nondet
+      baseline=506TF(1.000x)  dealias=536TF(1.059x)  both=563TF(1.113x)
+[32/124] s2048_b16_h32:8_bf16_causal_det
+      baseline=444TF(1.000x)  dealias=450TF(1.016x)  both=456TF(1.029x)
+[33/124] s2048_b16_h32:1_bf16_nondet
+      baseline=701TF(1.000x)  dealias=710TF(1.013x)  both=763TF(1.087x)
+[34/124] s2048_b16_h32:1_bf16_det
+      baseline=408TF(1.000x)  dealias=410TF(1.003x)  both=410TF(1.006x)
+[35/124] s2048_b16_h32:1_bf16_causal_nondet
+      baseline=536TF(1.000x)  dealias=573TF(1.069x)  both=601TF(1.122x)
+[36/124] s2048_b16_h32:1_bf16_causal_det
+      baseline=245TF(1.000x)  dealias=247TF(1.009x)  both=250TF(1.018x)
+[37/124] s4096_b8_h32:32_bf16_nondet
+      baseline=685TF(1.000x)  dealias=740TF(1.080x)  both=819TF(1.195x)
+[38/124] s4096_b8_h32:32_bf16_det
+      baseline=674TF(1.000x)  dealias=693TF(1.027x)  both=716TF(1.062x)
+[39/124] s4096_b8_h32:32_bf16_causal_nondet
+      baseline=599TF(1.000x)  dealias=642TF(1.072x)  both=700TF(1.169x)
+[40/124] s4096_b8_h32:32_bf16_causal_det
+      baseline=578TF(1.000x)  dealias=608TF(1.051x)  both=632TF(1.093x)
+[41/124] s4096_b8_h32:8_bf16_nondet
+      baseline=766TF(1.000x)  dealias=779TF(1.018x)  both=828TF(1.081x)
+[42/124] s4096_b8_h32:8_bf16_det
+      baseline=722TF(1.000x)  dealias=717TF(0.993x)  both=719TF(0.995x)
+[43/124] s4096_b8_h32:8_bf16_causal_nondet
+      baseline=616TF(1.000x)  dealias=666TF(1.082x)  both=704TF(1.144x)
+[44/124] s4096_b8_h32:8_bf16_causal_det
+      baseline=599TF(1.000x)  dealias=609TF(1.016x)  both=615TF(1.026x)
+[45/124] s4096_b8_h32:1_bf16_nondet
+      baseline=778TF(1.000x)  dealias=786TF(1.010x)  both=848TF(1.090x)
+[46/124] s4096_b8_h32:1_bf16_det
+      baseline=677TF(1.000x)  dealias=673TF(0.994x)  both=671TF(0.990x)
+[47/124] s4096_b8_h32:1_bf16_causal_nondet
+      baseline=647TF(1.000x)  dealias=700TF(1.082x)  both=753TF(1.164x)
+[48/124] s4096_b8_h32:1_bf16_causal_det
+      baseline=487TF(1.000x)  dealias=493TF(1.014x)  both=498TF(1.023x)
+[49/124] s8192_b4_h32:32_bf16_nondet
+      baseline=719TF(1.000x)  dealias=750TF(1.044x)  both=834TF(1.160x)
+[50/124] s8192_b4_h32:32_bf16_det
+      baseline=712TF(1.000x)  dealias=722TF(1.014x)  both=758TF(1.063x)
+[51/124] s8192_b4_h32:32_bf16_causal_nondet
+      baseline=650TF(1.000x)  dealias=697TF(1.071x)  both=750TF(1.153x)
+[52/124] s8192_b4_h32:32_bf16_causal_det
+      baseline=641TF(1.000x)  dealias=676TF(1.055x)  both=715TF(1.116x)
+[53/124] s8192_b4_h32:8_bf16_nondet
+      baseline=821TF(1.000x)  dealias=825TF(1.005x)  both=874TF(1.065x)
+[54/124] s8192_b4_h32:8_bf16_det
+      baseline=778TF(1.000x)  dealias=772TF(0.992x)  both=773TF(0.993x)
+[55/124] s8192_b4_h32:8_bf16_causal_nondet
+      baseline=696TF(1.000x)  dealias=754TF(1.082x)  both=812TF(1.166x)
+[56/124] s8192_b4_h32:8_bf16_causal_det
+      baseline=685TF(1.000x)  dealias=690TF(1.008x)  both=701TF(1.023x)
+[57/124] s8192_b4_h32:1_bf16_nondet
+      baseline=835TF(1.000x)  dealias=840TF(1.006x)  both=912TF(1.092x)
+[58/124] s8192_b4_h32:1_bf16_det
+      baseline=769TF(1.000x)  dealias=765TF(0.995x)  both=761TF(0.988x)
+[59/124] s8192_b4_h32:1_bf16_causal_nondet
+      baseline=698TF(1.000x)  dealias=773TF(1.108x)  both=821TF(1.176x)
+[60/124] s8192_b4_h32:1_bf16_causal_det
+      baseline=686TF(1.000x)  dealias=685TF(0.999x)  both=690TF(1.007x)
+[61/124] s16384_b2_h32:32_bf16_nondet
+      baseline=749TF(1.000x)  dealias=768TF(1.025x)  both=832TF(1.111x)
+[62/124] s16384_b2_h32:32_bf16_det
+      baseline=736TF(1.000x)  dealias=744TF(1.011x)  both=769TF(1.045x)
+[63/124] s16384_b2_h32:32_bf16_causal_nondet
+      baseline=708TF(1.000x)  dealias=736TF(1.039x)  both=787TF(1.111x)
+[64/124] s16384_b2_h32:32_bf16_causal_det
+      baseline=685TF(1.000x)  dealias=717TF(1.046x)  both=735TF(1.073x)
+[65/124] s16384_b2_h32:8_bf16_nondet
+      baseline=856TF(1.000x)  dealias=858TF(1.003x)  both=905TF(1.057x)
+[66/124] s16384_b2_h32:8_bf16_det
+      baseline=807TF(1.000x)  dealias=798TF(0.989x)  both=804TF(0.996x)
+[67/124] s16384_b2_h32:8_bf16_causal_nondet
+      baseline=750TF(1.000x)  dealias=804TF(1.072x)  both=862TF(1.150x)
+[68/124] s16384_b2_h32:8_bf16_causal_det
+      baseline=745TF(1.000x)  dealias=749TF(1.005x)  both=754TF(1.012x)
+[69/124] s16384_b2_h32:1_bf16_nondet
+      baseline=868TF(1.000x)  dealias=866TF(0.998x)  both=912TF(1.052x)
+[70/124] s16384_b2_h32:1_bf16_det
+      baseline=808TF(1.000x)  dealias=799TF(0.988x)  both=796TF(0.985x)
+[71/124] s16384_b2_h32:1_bf16_causal_nondet
+      baseline=735TF(1.000x)  dealias=808TF(1.099x)  both=861TF(1.172x)
+[72/124] s16384_b2_h32:1_bf16_causal_det
+      baseline=749TF(1.000x)  dealias=760TF(1.014x)  both=754TF(1.007x)
+[73/124] s32768_b1_h32:32_bf16_nondet
+      baseline=756TF(1.000x)  dealias=781TF(1.033x)  both=851TF(1.127x)
+[74/124] s32768_b1_h32:32_bf16_det
+      baseline=740TF(1.000x)  dealias=749TF(1.012x)  both=781TF(1.056x)
+[75/124] s32768_b1_h32:32_bf16_causal_nondet
+      baseline=733TF(1.000x)  dealias=755TF(1.030x)  both=796TF(1.086x)
+[76/124] s32768_b1_h32:32_bf16_causal_det
+      baseline=704TF(1.000x)  dealias=724TF(1.029x)  both=745TF(1.059x)
+[77/124] s32768_b1_h32:8_bf16_nondet
+      baseline=872TF(1.000x)  dealias=872TF(1.001x)  both=934TF(1.071x)
+[78/124] s32768_b1_h32:8_bf16_det
+      baseline=818TF(1.000x)  dealias=812TF(0.992x)  both=813TF(0.993x)
+[79/124] s32768_b1_h32:8_bf16_causal_nondet
+      baseline=803TF(1.000x)  dealias=836TF(1.040x)  both=888TF(1.106x)
+[80/124] s32768_b1_h32:8_bf16_causal_det
+      baseline=778TF(1.000x)  dealias=786TF(1.011x)  both=790TF(1.016x)
+[81/124] s32768_b1_h32:1_bf16_nondet
+      baseline=876TF(1.000x)  dealias=874TF(0.998x)  both=931TF(1.063x)
+[82/124] s32768_b1_h32:1_bf16_det
+      baseline=821TF(1.000x)  dealias=809TF(0.986x)  both=814TF(0.992x)
+[83/124] s32768_b1_h32:1_bf16_causal_nondet
+      baseline=806TF(1.000x)  dealias=844TF(1.046x)  both=887TF(1.100x)
+[84/124] s32768_b1_h32:1_bf16_causal_det
+      baseline=787TF(1.000x)  dealias=783TF(0.996x)  both=789TF(1.002x)
+[85/124] s2048_b16_h32:32_bf16_local_nondet
+      baseline=358TF(1.000x)  dealias=372TF(1.038x)  both=389TF(1.087x)
+[86/124] s2048_b16_h32:32_bf16_local_det
+      baseline=330TF(1.000x)  dealias=341TF(1.033x)  both=347TF(1.051x)
+[87/124] s2048_b16_h32:32_bf16_causal_local_nondet
+      baseline=978TF(1.000x)  dealias=1003TF(1.025x)  both=1033TF(1.056x)
+[88/124] s2048_b16_h32:32_bf16_causal_local_det
+      baseline=887TF(1.000x)  dealias=907TF(1.022x)  both=916TF(1.032x)
+[89/124] s8192_b4_h32:32_bf16_local_nondet
+      baseline=362TF(1.000x)  dealias=376TF(1.039x)  both=394TF(1.088x)
+[90/124] s8192_b4_h32:32_bf16_local_det
+      baseline=246TF(1.000x)  dealias=248TF(1.007x)  both=248TF(1.009x)
+[91/124] s8192_b4_h32:32_bf16_causal_local_nondet
+      baseline=3806TF(1.000x)  dealias=3904TF(1.026x)  both=4021TF(1.056x)
+[92/124] s8192_b4_h32:32_bf16_causal_local_det
+      baseline=2171TF(1.000x)  dealias=2177TF(1.003x)  both=2180TF(1.004x)
+[93/124] s32768_b1_h32:32_bf16_local_nondet
+      baseline=360TF(1.000x)  dealias=373TF(1.038x)  both=391TF(1.086x)
+[94/124] s32768_b1_h32:32_bf16_local_det
+      baseline=87TF(1.000x)  dealias=87TF(1.002x)  both=87TF(1.003x)
+[95/124] s32768_b1_h32:32_bf16_causal_local_nondet
+      baseline=14981TF(1.000x)  dealias=15362TF(1.025x)  both=15807TF(1.055x)
+[96/124] s32768_b1_h32:32_bf16_causal_local_det
+      baseline=2854TF(1.000x)  dealias=2859TF(1.002x)  both=2863TF(1.003x)
+[97/124] s2048_b16_h32:32_fp16_nondet
+      baseline=616TF(1.000x)  dealias=663TF(1.077x)  both=725TF(1.177x)
+[98/124] s2048_b16_h32:32_fp16_det
+      baseline=614TF(1.000x)  dealias=631TF(1.027x)  both=657TF(1.069x)
+[99/124] s2048_b16_h32:32_fp16_causal_nondet
+      baseline=506TF(1.000x)  dealias=532TF(1.053x)  both=572TF(1.130x)
+[100/124] s2048_b16_h32:32_fp16_causal_det
+      baseline=486TF(1.000x)  dealias=504TF(1.038x)  both=522TF(1.075x)
+[101/124] s8192_b4_h32:32_fp16_nondet
+      baseline=695TF(1.000x)  dealias=726TF(1.044x)  both=790TF(1.136x)
+[102/124] s8192_b4_h32:32_fp16_det
+      baseline=696TF(1.000x)  dealias=707TF(1.015x)  both=740TF(1.063x)
+[103/124] s8192_b4_h32:32_fp16_causal_nondet
+      baseline=633TF(1.000x)  dealias=676TF(1.067x)  both=722TF(1.140x)
+[104/124] s8192_b4_h32:32_fp16_causal_det
+      baseline=629TF(1.000x)  dealias=672TF(1.068x)  both=700TF(1.114x)
+[105/124] s32768_b1_h32:32_fp16_nondet
+      baseline=740TF(1.000x)  dealias=760TF(1.027x)  both=836TF(1.129x)
+[106/124] s32768_b1_h32:32_fp16_det
+      baseline=724TF(1.000x)  dealias=731TF(1.010x)  both=761TF(1.051x)
+[107/124] s32768_b1_h32:32_fp16_causal_nondet
+      baseline=718TF(1.000x)  dealias=733TF(1.021x)  both=781TF(1.088x)
+[108/124] s32768_b1_h32:32_fp16_causal_det
+      baseline=687TF(1.000x)  dealias=706TF(1.028x)  both=734TF(1.068x)
+[109/124] s2048_b16_h32:32_bf16_varlen_nondet
+      baseline=613TF(1.000x)  dealias=663TF(1.080x)  both=705TF(1.150x)
+[110/124] s2048_b16_h32:32_bf16_varlen_det
+      baseline=594TF(1.000x)  dealias=606TF(1.021x)  both=617TF(1.040x)
+[111/124] s2048_b16_h32:32_bf16_causal_varlen_nondet
+      baseline=479TF(1.000x)  dealias=505TF(1.053x)  both=533TF(1.112x)
+[112/124] s2048_b16_h32:32_bf16_causal_varlen_det
+      baseline=447TF(1.000x)  dealias=454TF(1.016x)  both=471TF(1.054x)
+[113/124] s8192_b4_h32:32_bf16_varlen_nondet
+      baseline=708TF(1.000x)  dealias=754TF(1.065x)  both=816TF(1.152x)
+[114/124] s8192_b4_h32:32_bf16_varlen_det
+      baseline=703TF(1.000x)  dealias=715TF(1.017x)  both=741TF(1.053x)
+[115/124] s8192_b4_h32:32_bf16_causal_varlen_nondet
+      baseline=638TF(1.000x)  dealias=695TF(1.090x)  both=736TF(1.155x)
+[116/124] s8192_b4_h32:32_bf16_causal_varlen_det
+      baseline=629TF(1.000x)  dealias=650TF(1.033x)  both=685TF(1.089x)
+[117/124] s32768_b1_h32:32_bf16_varlen_nondet
+      baseline=753TF(1.000x)  dealias=789TF(1.048x)  both=850TF(1.129x)
+[118/124] s32768_b1_h32:32_bf16_varlen_det
+      baseline=737TF(1.000x)  dealias=744TF(1.009x)  both=774TF(1.049x)
+[119/124] s32768_b1_h32:32_bf16_causal_varlen_nondet
+      baseline=729TF(1.000x)  dealias=760TF(1.043x)  both=801TF(1.098x)
+[120/124] s32768_b1_h32:32_bf16_causal_varlen_det
+      baseline=699TF(1.000x)  dealias=709TF(1.013x)  both=732TF(1.046x)
+[121/124] s4096_b1_h4:4_bf16_nondet
+      baseline=520TF(1.000x)  dealias=543TF(1.045x)  both=594TF(1.144x)
+[122/124] s4096_b1_h4:4_bf16_det
+      baseline=224TF(1.000x)  dealias=225TF(1.006x)  both=231TF(1.035x)
+[123/124] s16384_b1_h4:4_bf16_nondet
+      baseline=664TF(1.000x)  dealias=706TF(1.063x)  both=810TF(1.222x)
+[124/124] s16384_b1_h4:4_bf16_det
+      baseline=622TF(1.000x)  dealias=635TF(1.020x)  both=687TF(1.105x)
+
+wrote /tmp/bench_2x2_all.json  (124 configs, 4.2 min)
+
+device: NVIDIA B200   peak 2250 TFLOP/s
+rounds=5 warmup=5 rep=10  clocks=NOT LOCKED
+BWD FLOPs = 2.5x fwd count (repo convention)
+
+==============================================================================
+CORRECTNESS GATE
+==============================================================================
+  warpsync: excluded in 124/124 configs  [expected -- known-invalid arm]
+      s512_b64_h32:32_bf16_nondet: known-invalid arm; probed out of process
+      s512_b64_h32:32_bf16_det: known-invalid arm; probed out of process
+      s512_b64_h32:32_bf16_causal_nondet: known-invalid arm; probed out of process
+      ... and 121 more
+
+==============================================================================
+ARM: dealias   (vs baseline)
+==============================================================================
+  deterministic=False      cells= 62  geomean=1.041x [1.029, 1.044]  weighted=1.033x  min=0.998x  max=1.108x  W/N/L=48/14/0
+  deterministic=True       cells= 62  geomean=1.014x [1.010, 1.016]  weighted=1.009x  min=0.986x  max=1.068x  W/N/L=19/43/0
+
+==============================================================================
+ARM: both   (vs baseline)
+==============================================================================
+  deterministic=False      cells= 62  geomean=1.106x [1.092, 1.117]  weighted=1.107x  min=1.026x  max=1.222x  W/N/L=62/0/0
+  deterministic=True       cells= 62  geomean=1.034x [1.030, 1.038]  weighted=1.031x  min=0.985x  max=1.116x  W/N/L=37/25/0
+
+==============================================================================
+PER-CONFIG (TFLOP/s, speedup vs baseline)
+==============================================================================
+config                                                baseline           dealias              both
+--------------------------------------------------------------------------------------------------
+s512_b64_h32:32_bf16_nondet                        425  1.000x       435  1.022x       453  1.065x
+s512_b64_h32:8_bf16_nondet                         406  1.000x       408  1.006x       416  1.026x
+s512_b64_h32:1_bf16_nondet                         429  1.000x       431  1.005x       441  1.029x
+s1024_b32_h32:32_bf16_nondet                       556  1.000x       579  1.042x       618  1.112x
+s1024_b32_h32:8_bf16_nondet                        574  1.000x       577  1.007x       601  1.048x
+s1024_b32_h32:1_bf16_nondet                        603  1.000x       608  1.009x       634  1.051x
+s2048_b16_h32:32_bf16_nondet                       626  1.000x       676  1.079x       743  1.186x
+s2048_b16_h32:8_bf16_nondet                        693  1.000x       694  1.002x       745  1.076x
+s2048_b16_h32:1_bf16_nondet                        701  1.000x       710  1.013x       763  1.087x
+s2048_b16_h32:32_bf16_local_nondet                 358  1.000x       372  1.038x       389  1.087x
+s2048_b16_h32:32_fp16_nondet                       616  1.000x       663  1.077x       725  1.177x
+s2048_b16_h32:32_bf16_varlen_nondet                613  1.000x       663  1.080x       705  1.150x
+s4096_b8_h32:32_bf16_nondet                        685  1.000x       740  1.080x       819  1.195x
+s4096_b8_h32:8_bf16_nondet                         766  1.000x       779  1.018x       828  1.081x
+s4096_b8_h32:1_bf16_nondet                         778  1.000x       786  1.010x       848  1.090x
+s4096_b1_h4:4_bf16_nondet                          520  1.000x       543  1.045x       594  1.144x
+s8192_b4_h32:32_bf16_nondet                        719  1.000x       750  1.044x       834  1.160x
+s8192_b4_h32:8_bf16_nondet                         821  1.000x       825  1.005x       874  1.065x
+s8192_b4_h32:1_bf16_nondet                         835  1.000x       840  1.006x       912  1.092x
+s8192_b4_h32:32_bf16_local_nondet                  362  1.000x       376  1.039x       394  1.088x
+s8192_b4_h32:32_fp16_nondet                        695  1.000x       726  1.044x       790  1.136x
+s8192_b4_h32:32_bf16_varlen_nondet                 708  1.000x       754  1.065x       816  1.152x
+s16384_b2_h32:32_bf16_nondet                       749  1.000x       768  1.025x       832  1.111x
+s16384_b2_h32:8_bf16_nondet                        856  1.000x       858  1.003x       905  1.057x
+s16384_b2_h32:1_bf16_nondet                        868  1.000x       866  0.998x       912  1.052x
+s16384_b1_h4:4_bf16_nondet                         664  1.000x       706  1.063x       810  1.222x
+s32768_b1_h32:32_bf16_nondet                       756  1.000x       781  1.033x       851  1.127x
+s32768_b1_h32:8_bf16_nondet                        872  1.000x       872  1.001x       934  1.071x
+s32768_b1_h32:1_bf16_nondet                        876  1.000x       874  0.998x       931  1.063x
+s32768_b1_h32:32_bf16_local_nondet                 360  1.000x       373  1.038x       391  1.086x
+s32768_b1_h32:32_fp16_nondet                       740  1.000x       760  1.027x       836  1.129x
+s32768_b1_h32:32_bf16_varlen_nondet                753  1.000x       789  1.048x       850  1.129x
+s512_b64_h32:32_bf16_causal_nondet                 259  1.000x       265  1.021x       272  1.051x
+s512_b64_h32:8_bf16_causal_nondet                  234  1.000x       240  1.023x       243  1.039x
+s512_b64_h32:1_bf16_causal_nondet                  249  1.000x       255  1.025x       260  1.041x
+s1024_b32_h32:32_bf16_causal_nondet                388  1.000x       401  1.033x       421  1.085x
+s1024_b32_h32:8_bf16_causal_nondet                 372  1.000x       386  1.038x       398  1.071x
+s1024_b32_h32:1_bf16_causal_nondet                 390  1.000x       405  1.039x       420  1.076x
+s2048_b16_h32:32_bf16_causal_nondet                511  1.000x       535  1.047x       575  1.125x
+s2048_b16_h32:8_bf16_causal_nondet                 506  1.000x       536  1.059x       563  1.113x
+s2048_b16_h32:1_bf16_causal_nondet                 536  1.000x       573  1.069x       601  1.122x
+s2048_b16_h32:32_bf16_causal_local_nondet          978  1.000x      1003  1.025x      1033  1.056x
+s2048_b16_h32:32_fp16_causal_nondet                506  1.000x       532  1.053x       572  1.130x
+s2048_b16_h32:32_bf16_causal_varlen_nondet         479  1.000x       505  1.053x       533  1.112x
+s4096_b8_h32:32_bf16_causal_nondet                 599  1.000x       642  1.072x       700  1.169x
+s4096_b8_h32:8_bf16_causal_nondet                  616  1.000x       666  1.082x       704  1.144x
+s4096_b8_h32:1_bf16_causal_nondet                  647  1.000x       700  1.082x       753  1.164x
+s8192_b4_h32:32_bf16_causal_nondet                 650  1.000x       697  1.071x       750  1.153x
+s8192_b4_h32:8_bf16_causal_nondet                  696  1.000x       754  1.082x       812  1.166x
+s8192_b4_h32:1_bf16_causal_nondet                  698  1.000x       773  1.108x       821  1.176x
+s8192_b4_h32:32_bf16_causal_local_nondet          3806  1.000x      3904  1.026x      4021  1.056x
+s8192_b4_h32:32_fp16_causal_nondet                 633  1.000x       676  1.067x       722  1.140x
+s8192_b4_h32:32_bf16_causal_varlen_nondet          638  1.000x       695  1.090x       736  1.155x
+s16384_b2_h32:32_bf16_causal_nondet                708  1.000x       736  1.039x       787  1.111x
+s16384_b2_h32:8_bf16_causal_nondet                 750  1.000x       804  1.072x       862  1.150x
+s16384_b2_h32:1_bf16_causal_nondet                 735  1.000x       808  1.099x       861  1.172x
+s32768_b1_h32:32_bf16_causal_nondet                733  1.000x       755  1.030x       796  1.086x
+s32768_b1_h32:8_bf16_causal_nondet                 803  1.000x       836  1.040x       888  1.106x
+s32768_b1_h32:1_bf16_causal_nondet                 806  1.000x       844  1.046x       887  1.100x
+s32768_b1_h32:32_bf16_causal_local_nondet        14981  1.000x     15362  1.025x     15807  1.055x
+s32768_b1_h32:32_fp16_causal_nondet                718  1.000x       733  1.021x       781  1.088x
+s32768_b1_h32:32_bf16_causal_varlen_nondet         729  1.000x       760  1.043x       801  1.098x
+s512_b64_h32:32_bf16_det                           391  1.000x       401  1.024x       406  1.037x
+s512_b64_h32:8_bf16_det                            311  1.000x       311  0.999x       318  1.023x
+s512_b64_h32:1_bf16_det                            143  1.000x       144  1.004x       146  1.019x
+s1024_b32_h32:32_bf16_det                          522  1.000x       535  1.024x       549  1.050x
+s1024_b32_h32:8_bf16_det                           467  1.000x       468  1.003x       473  1.013x
+s1024_b32_h32:1_bf16_det                           252  1.000x       253  1.006x       255  1.014x
+s2048_b16_h32:32_bf16_det                          627  1.000x       642  1.024x       670  1.067x
+s2048_b16_h32:8_bf16_det                           625  1.000x       624  0.998x       627  1.003x
+s2048_b16_h32:1_bf16_det                           408  1.000x       410  1.003x       410  1.006x
+s2048_b16_h32:32_bf16_local_det                    330  1.000x       341  1.033x       347  1.051x
+s2048_b16_h32:32_fp16_det                          614  1.000x       631  1.027x       657  1.069x
+s2048_b16_h32:32_bf16_varlen_det                   594  1.000x       606  1.021x       617  1.040x
+s4096_b8_h32:32_bf16_det                           674  1.000x       693  1.027x       716  1.062x
+s4096_b8_h32:8_bf16_det                            722  1.000x       717  0.993x       719  0.995x
+s4096_b8_h32:1_bf16_det                            677  1.000x       673  0.994x       671  0.990x
+s4096_b1_h4:4_bf16_det                             224  1.000x       225  1.006x       231  1.035x
+s8192_b4_h32:32_bf16_det                           712  1.000x       722  1.014x       758  1.063x
+s8192_b4_h32:8_bf16_det                            778  1.000x       772  0.992x       773  0.993x
+s8192_b4_h32:1_bf16_det                            769  1.000x       765  0.995x       761  0.988x
+s8192_b4_h32:32_bf16_local_det                     246  1.000x       248  1.007x       248  1.009x
+s8192_b4_h32:32_fp16_det                           696  1.000x       707  1.015x       740  1.063x
+s8192_b4_h32:32_bf16_varlen_det                    703  1.000x       715  1.017x       741  1.053x
+s16384_b2_h32:32_bf16_det                          736  1.000x       744  1.011x       769  1.045x
+s16384_b2_h32:8_bf16_det                           807  1.000x       798  0.989x       804  0.996x
+s16384_b2_h32:1_bf16_det                           808  1.000x       799  0.988x       796  0.985x
+s16384_b1_h4:4_bf16_det                            622  1.000x       635  1.020x       687  1.105x
+s32768_b1_h32:32_bf16_det                          740  1.000x       749  1.012x       781  1.056x
+s32768_b1_h32:8_bf16_det                           818  1.000x       812  0.992x       813  0.993x
+s32768_b1_h32:1_bf16_det                           821  1.000x       809  0.986x       814  0.992x
+s32768_b1_h32:32_bf16_local_det                     87  1.000x        87  1.002x        87  1.003x
+s32768_b1_h32:32_fp16_det                          724  1.000x       731  1.010x       761  1.051x
+s32768_b1_h32:32_bf16_varlen_det                   737  1.000x       744  1.009x       774  1.049x
+s512_b64_h32:32_bf16_causal_det                    237  1.000x       241  1.020x       245  1.035x
+s512_b64_h32:8_bf16_causal_det                     173  1.000x       175  1.010x       178  1.029x
+s512_b64_h32:1_bf16_causal_det                      74  1.000x        75  1.007x        75  1.015x
+s1024_b32_h32:32_bf16_causal_det                   359  1.000x       370  1.029x       378  1.053x
+s1024_b32_h32:8_bf16_causal_det                    292  1.000x       296  1.014x       301  1.031x
+s1024_b32_h32:1_bf16_causal_det                    139  1.000x       140  1.007x       141  1.017x
+s2048_b16_h32:32_bf16_causal_det                   486  1.000x       505  1.038x       523  1.075x
+s2048_b16_h32:8_bf16_causal_det                    444  1.000x       450  1.016x       456  1.029x
+s2048_b16_h32:1_bf16_causal_det                    245  1.000x       247  1.009x       250  1.018x
+s2048_b16_h32:32_bf16_causal_local_det             887  1.000x       907  1.022x       916  1.032x
+s2048_b16_h32:32_fp16_causal_det                   486  1.000x       504  1.038x       522  1.075x
+s2048_b16_h32:32_bf16_causal_varlen_det            447  1.000x       454  1.016x       471  1.054x
+s4096_b8_h32:32_bf16_causal_det                    578  1.000x       608  1.051x       632  1.093x
+s4096_b8_h32:8_bf16_causal_det                     599  1.000x       609  1.016x       615  1.026x
+s4096_b8_h32:1_bf16_causal_det                     487  1.000x       493  1.014x       498  1.023x
+s8192_b4_h32:32_bf16_causal_det                    641  1.000x       676  1.055x       715  1.116x
+s8192_b4_h32:8_bf16_causal_det                     685  1.000x       690  1.008x       701  1.023x
+s8192_b4_h32:1_bf16_causal_det                     686  1.000x       685  0.999x       690  1.007x
+s8192_b4_h32:32_bf16_causal_local_det             2171  1.000x      2177  1.003x      2180  1.004x
+s8192_b4_h32:32_fp16_causal_det                    629  1.000x       672  1.068x       700  1.114x
+s8192_b4_h32:32_bf16_causal_varlen_det             629  1.000x       650  1.033x       685  1.089x
+s16384_b2_h32:32_bf16_causal_det                   685  1.000x       717  1.046x       735  1.073x
+s16384_b2_h32:8_bf16_causal_det                    745  1.000x       749  1.005x       754  1.012x
+s16384_b2_h32:1_bf16_causal_det                    749  1.000x       760  1.014x       754  1.007x
+s32768_b1_h32:32_bf16_causal_det                   704  1.000x       724  1.029x       745  1.059x
+s32768_b1_h32:8_bf16_causal_det                    778  1.000x       786  1.011x       790  1.016x
+s32768_b1_h32:1_bf16_causal_det                    787  1.000x       783  0.996x       789  1.002x
+s32768_b1_h32:32_bf16_causal_local_det            2854  1.000x      2859  1.002x      2863  1.003x
+s32768_b1_h32:32_fp16_causal_det                   687  1.000x       706  1.028x       734  1.068x
+s32768_b1_h32:32_bf16_causal_varlen_det            699  1.000x       709  1.013x       732  1.046x

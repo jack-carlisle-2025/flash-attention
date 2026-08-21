@@ -2,31 +2,20 @@
 """2x2 ablation benchmark for the hdim-64 SM100 backward: TMEM dealiasing x per-warp
 signalling.
 
-The PR bundles two independent optimizations behind one flag. This measures them
-separately, so the default can be chosen from data rather than from the fact that
-they happened to land together:
+The two optimizations are independent knobs, so each is measured alone and together:
 
-    arm            split_P_dS  warp_sync   what it is
-    baseline           F           F       pre-PR main
-    dealias            T           F       optimization 1 alone
-    warpsync           F           T       optimization 2 alone, at the two sites where it
-                                           is safe on the aliased layout (C/E; the B/D
-                                           alias guards keep the CTA barrier)
-    warpsync_pair      F           T       as warpsync, but B/D use a 64-thread barrier
-                                           per TMEM lane quad (FA_PAIR_BARRIER_BD=1)
-    both               T           T       dealias + signalling (original MMA loop order)
-    both_qkfirst       T           T       both + QK_{t+1} issued before the PV_t wait
-    default          auto        auto      the kernel's own choice (both unless
-                                           deterministic, then warpsync)
+    arm         split_P_dS  warp_sync   what it is
+    baseline        F           F       pre-PR main
+    dealias         T           F       dedicated P/dS TMEM slots (+ early S release and
+                                        the QK-before-PV MMA order they make legal)
+    warpsync        F           T       per-warp signalling on the aliased layout (the
+                                        two alias guards keep the CTA-wide barrier)
+    both            T           T       dealias + signalling
+    default       auto        auto      the kernel's own choice: both, except
+                                        deterministic causal -> warpsync
 
-History: `warpsync` was reported as DEADLOCKING in the first version of this harness.
-That was a bug in the kernel's ablation knob (its site-C sync_warp arm omitted the
-pipeline_S_P arrive), not a property of the kernel; see
-agent_space/sync_warp_independence.md. With the knob fixed, warp_sync on the aliased
-layout defaults to sites C and E and is correct by construction; sync_warp at B or D on
-that layout is wrong (cross-warp alias) and the kernel refuses it unless explicitly
-unlocked for bisection. Every arm is still gated on bit-exactness vs baseline on the
-deterministic configs, so a regression there shows up as EXCLUDED, not as a number.
+Every arm is gated on bit-exactness vs baseline on the deterministic configs, so a
+correctness regression shows up as EXCLUDED, not as a number.
 
 Method (following the conventions in benchmarks/benchmark_attn.py and the
 reporting style of merged perf PRs, e.g. #2488 / #2642 / #2738):
@@ -77,19 +66,14 @@ from flash_attn.cute.interface import (
 
 BWD_FLOPS_MULT = 2.5  # benchmarks/benchmark_attn.py:516
 
-# (name, split_P_dS, warp_sync, expected_valid, env)
-# env: knobs the kernel ctor reads; they are part of the JIT compile key, so switching
-# them per arm inside one process builds distinct kernels.
+# (name, split_P_dS, warp_sync, expected_valid, env). Both knobs are in the JIT compile
+# key, so one process builds all the arms' kernels.
 ARMS = [
-    ("baseline", False, False, True, {"FA_PAIR_BARRIER_BD": "0", "FA_MMA_QK_FIRST": "0"}),
-    ("dealias", True, False, True, {"FA_PAIR_BARRIER_BD": "0", "FA_MMA_QK_FIRST": "0"}),
-    ("warpsync", False, True, True, {"FA_PAIR_BARRIER_BD": "0", "FA_MMA_QK_FIRST": "0"}),
-    ("warpsync_pair", False, True, True, {"FA_PAIR_BARRIER_BD": "1", "FA_MMA_QK_FIRST": "0"}),
-    ("both", True, True, True, {"FA_PAIR_BARRIER_BD": "0", "FA_MMA_QK_FIRST": "0"}),
-    # both + the MMA loop reordered (QK_{t+1} issued before the PV_t wait); dealiased only
-    ("both_qkfirst", True, True, True, {"FA_PAIR_BARRIER_BD": "0", "FA_MMA_QK_FIRST": "1"}),
-    # split_P_dS=None, warp_sync=None, FA_MMA_QK_FIRST unset: whatever the kernel picks.
-    ("default", None, None, True, {"FA_PAIR_BARRIER_BD": "0"}),
+    ("baseline", False, False, True, {}),
+    ("dealias", True, False, True, {}),
+    ("warpsync", False, True, True, {}),
+    ("both", True, True, True, {}),
+    ("default", None, None, True, {}),  # split_P_dS=None, warp_sync=None: the kernel's choice
 ]
 VALID_ARMS = [a[0] for a in ARMS if a[3]]
 INVALID_PROBE = {}   # filled by --probe-invalid, carried into the results json
@@ -311,8 +295,6 @@ def bwd_callable(cfg, t, out, lse, split_P_dS, warp_sync, env=None):
                   max_seqlen_q=t["max_seqlen_q"], max_seqlen_k=t["max_seqlen_k"])
     env = dict(env or {})
     def fn():
-        os.environ.pop("FA_WARPSYNC_SITES", None)   # always the layout default
-        os.environ.pop("FA_MMA_QK_FIRST", None)     # kernel default unless the arm pins it
         os.environ.update(env)
         return _flash_attn_bwd(t["q"], t["k"], t["v"], out, t["dout"], lse, **kw)[:3]
     return fn
@@ -586,8 +568,7 @@ def probe_invalid(timeout_s):
             continue
         cmd = [sys.executable, os.path.abspath(__file__), "--probe-arm",
                f"{int(de)},{int(ws)},1"]
-        env = dict(os.environ, PYTHONWARNINGS="ignore",
-                   FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC="1", **arm_env)
+        env = dict(os.environ, PYTHONWARNINGS="ignore", **arm_env)
         t0 = time.time()
         try:
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s,

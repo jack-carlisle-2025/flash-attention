@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Update PR #2804 (Dao-AILab/flash-attention): push the amended commit and PATCH the body.
+# Update PR #2804 (Dao-AILab/flash-attention): push the squashed commit and PATCH the body.
 # Usage:  GH_TOKEN=<your token> bash agent_space/update_pr_2804.sh
 # The token needs: repo write on jack-carlisle-2025/flash-attention (for the push)
 # and to belong to the PR author (for editing the PR body). Never echoed.
@@ -16,11 +16,13 @@ echo "authenticated as: $LOGIN"
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 BODY_FILE="$REPO_DIR/agent_space/PR_BODY_2804.md"
 
-echo "== 1/3 push amended commit (message-only change; code == d17d5ba) =="
+echo "== 1/3 push the squashed commit on hd64-bwd-split-tmem (rewrites the PR branch) =="
 # NB: when pushing to a URL (not a named remote), bare --force-with-lease cannot
 # consult remote-tracking refs and always fails with "stale info"; pin the expected
 # old SHA explicitly instead.
 EXPECT=$(git -C "$REPO_DIR" rev-parse origin/hd64-bwd-split-tmem)
+NEW=$(git -C "$REPO_DIR" rev-parse hd64-bwd-split-tmem)
+echo "remote ${EXPECT:0:9} -> local ${NEW:0:9}"
 git -C "$REPO_DIR" push \
     "https://${LOGIN}:${GH_TOKEN}@github.com/jack-carlisle-2025/flash-attention.git" \
     hd64-bwd-split-tmem \
@@ -48,4 +50,4 @@ import json,sys
 d=json.load(sys.stdin)
 print('head sha :', d['head']['sha'])
 print('body     :', d['body'][:80].replace(chr(10),' '))
-print('expect   : 9848f9a... / \"This PR contains two coupled optimizations...\"')"
+print('expect   : the local hd64-bwd-split-tmem head / the first line of PR_BODY_2804.md')"

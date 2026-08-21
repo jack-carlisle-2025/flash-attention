@@ -1,110 +1,106 @@
-This PR contains two coupled optimizations to the hdim-64 SM100 backward.
-Combined, they remove every CTA-wide compute barrier from the main loop. They are
-coupled: the full per-warp signaling is only safe on the dealiased layout — on the
-aliased layout two of the four barriers are genuine cross-warp alias guards (see
-Ablation) — so both ship behind one knob.
+**Before.** In the hdim-64 1-CTA SM100 backward, P aliases S and dS aliases dP in TMEM,
+and the eight compute warps meet at a CTA-wide barrier four times per KV tile: twice to
+order the overwrites (every warp must finish reading S / dP before any warp writes P /
+dS over it) and twice to converge before signalling the MMA and load warps. The alias
+also fixes the MMA warp's order: QK_{t+1} writes S, which *is* P, so it cannot issue
+until PV_t has consumed P — i.e. until the compute warps have finished the whole softmax
+of tile t. Per tile, the MMA warp idles for a softmax and the compute warps lock-step
+through the latency-bound softmax / dS section.
 
-**Results on B200 (bf16, 64k tokens, nheads 32, sustained-load CUDA-event medians —
-see Measurement): +4% to +13% across all 30 measured configs, mean +8.5%** (MHA
-non-causal s16k: 745 -> 835 TF/s, s32k: 754 -> 849). Causal, GQA, deterministic MHA,
-local, varlen, fp16, and small grids all improve. One regression slice, found outside
-the original grid: deterministic dense MQA/GQA at s >= 8k is **-1.0% to -1.6%**
-(real, bounded; caused by the handshake restructure, not the signaling — see
-Ablation). hdim-128 and all other paths are unchanged (2CTA, hdim 192/256,
-SM80/90/120).
+**After.** hdim 64 only uses TMEM columns [0, 384), so P and dS get the two spare
+64-column slots ([384, 448) and [448, 512)). With nothing aliased, the two alias-guard
+barriers have nothing to guard and go away; the compute warps release S right after
+loading it; and the MMA warp issues QK_{t+1} *before* waiting for PV_t, so the next S
+tile is computed under the current softmax. The two remaining convergence points become
+per-warp: each warp fences its own stores, `sync_warp`s, and has one elected lane arrive
+on the pipeline mbarrier — which already expects one arrival per compute warp. The main
+loop runs with no CTA-wide barrier at all.
 
-| slice | delta (sustained) |
+**Results** (B200, bf16, 64k tokens, 32 q heads, sustained-load CUDA-event medians,
+unlocked clocks): **+4.9% to +10.0% on every non-deterministic config measured, geomean
++7.4%**; deterministic +1% to +2%; no config slower. MHA dense s16k 768 → 833 TF/s,
+s32k 778 → 847. hdim 128 and every other path (2CTA, hdim 192/256, SM80/90/120) are
+untouched.
+
+| slice (sustained, 22 configs) | speed-up |
 |---|---|
-| MHA non-causal, s1k -> s32k | +6.8% -> +12.6% |
-| MHA causal, s1k -> s32k | +6.4% -> +9.9% |
-| GQA 32:8 non-causal / causal | +4.2-6.7% / +6.0-11.5% |
-| deterministic MHA, s4k / s16k | +4.4-5.5% / +5.4-6.8% |
-| fp16 s8k, non-causal / causal | +11.7% / +9.2% |
-| local window w=1024, s8k / s16k | +8.0% / +8.2% |
-| small grid (b1, 8 heads) s16k, non-causal / causal | +11.4% / +9.9% |
-| varlen (mixed <= 8k), non-causal / causal | +10.8% / +8.6% |
-| deterministic dense MQA/GQA, s >= 8k | **-1.0% to -1.6%** |
+| MHA dense, s1k → s32k | +5.0% → +8.8% |
+| MHA causal, s1k → s32k | +4.9% → +7.9% |
+| GQA 32:8 dense / causal, s4k–s16k | +7.6–8.5% / +8.1–10.0% |
+| fp16 s8k dense / causal | +7.8% / +7.7% |
+| deterministic MHA dense / causal, s4k–s16k | +0.9–1.3% / +1.4–1.9% |
 
-**1. Dedicated TMEM slots for P and dS.** The hdim-64 backward only uses TMEM
-columns [0, 384); P and dS move into the two spare 64-column slots instead of
-aliasing S and dP:
-- P at cols [384,448): the compute warps release "S read" right after their
-  TMEM loads instead of after the full softmax + P store, so the MMA warp
-  issues the next QK a whole softmax earlier; a new P pipeline gates the pdo
-  UMMA (its consumer_release is commit-based, so P reuse stays safe). This also
-  retires the S/P alias barrier and the fused handshake's parity-keeper arrive.
-- dS at cols [448,512): the per-stage barriers between "all warps read their dP
-  fragment" and "any warp overwrites it with dS" have no alias left to guard.
-  dS/sdS reuse across iterations was already protected by the commit-based
-  pipeline_dS release.
-- dQ keeps its baseline dP alias and reducer gate: the column budget only fits
-  two slots, and de-aliasing dS (which kills a barrier) is worth more than
-  de-aliasing dQ (which only reorders an already-cheap wait).
+**Why it works.** Two independent mechanisms, each behind its own knob (both in the JIT
+cache key, so the baseline stays selectable for A/B):
 
-**2. Per-warp pipeline signaling.** With P and dS dealiased, the CTA-wide barriers
-before the compute-side pipeline signals are replaced with sync_warp: the remaining
-signal mbarriers already expect one arrival per warp (elect_one elects a lane per
-warp), so those barriers were redundant convergence. Each warp fences its own stores
-and signals for itself; the mbarrier performs the cross-warp AND, and the 8 compute
-warps no longer lock-step through the latency-bound softmax/dS section. Replacing all
-four is valid only on the dealiased layout: with P aliasing S and dS aliasing dP, the
-two barriers in front of the first P store and the first dS store are load-bearing
-cross-warp alias guards (the r2t partition puts warp w's P/dS columns under warp
-w+4's S/dP reads), and weakening them produces wrong gradients (measured). The other
-two sites — the S_P/LSE and dS/dPsum signals — front 8-arrival mbarriers and are
-safe per-warp on either layout.
+1. `split_P_dS` — dedicated TMEM slots for P and dS. Removes the alias guards and the
+   QK-after-PV serialisation, at the cost of a second handshake (an S-read release plus
+   a P pipeline in place of the single fused S/P mbarrier). dQ keeps its pre-existing dP
+   alias: the column budget fits exactly two slots, and de-aliasing dS retires a barrier
+   whereas de-aliasing dQ would only reorder an already-cheap wait.
+2. `warp_sync` — per-warp signalling. A CTA-wide barrier in front of a per-warp mbarrier
+   arrive is redundant convergence: the mbarrier is the cross-warp join, and the barrier
+   only forces the eight warps to wait for the slowest one before each signal. It is
+   legal at every *signalling* site on either layout. The two *alias guards* of the
+   aliased layout are a different kind of barrier: the t2r/r2t partition puts warp w's
+   P (dS) columns under warp w+4's S (dP) lanes, so those hazards are cross-warp and the
+   guards must stay CTA-wide. Hence on the aliased layout only two of the four barriers
+   can go per-warp; on the dealiased layout all four can.
 
-**Ablation** (2x2, dealias x signaling): dealias alone is +2.5-4.8% non-deterministic
-(~+1.3% deterministic MHA); the per-warp signaling adds +7-8% marginal on top — the
-larger share of the win. Signaling alone on the aliased layout is possible only at the
-two mbarrier-fronted sites (the alias guards must stay); that half-strength variant
-is measured separately in agent_space/sync_warp_independence.md. (An earlier version
-of this description said "signaling alone deadlocks"; that hang was a missing mbarrier
-arrive in the ablation harness, not a property of the kernel.) The
-deterministic dense MQA/GQA regression tracks the dealias arm (dealias ~= both
-there), i.e. the handshake restructure rather than the signaling.
+**Ablation.** 2×2 over the two knobs, 124 hdim-64 configs (s512–s32k; MHA/GQA/MQA;
+dense/causal/local/varlen; bf16/fp16; deterministic and not), `do_bench` 5/10 ms, five
+interleaved rounds with rotating arm order, every arm gated bit-exact vs baseline on the
+62 deterministic configs (0 exclusions). Geomean speed-up vs baseline:
 
-**Measurement.** Median of per-iteration CUDA events over back-to-back call trains
-(144-1344 iterations per arm, arms interleaved with rotating order, first iteration
-per block dropped; IQ bands < +/-0.5%), cross-checked against well-conditioned
-`do_bench(warmup=200, rep=400)` — the two methods agree to <0.3% on every baseline.
-Clocks were unlocked on the bench box, so sustained trains ride the 1000 W power
-cap; that is the training-representative regime. Caveat: bursty execution (>= 100 ms
-idle between iterations — e.g. do_bench's default 5/10 ms windows in a fresh
-process, or any compile-per-cell sweep) inflates this kernel's ratio to as much as
-1.23x at long seqlen (s32k non-causal: 965 vs 782 TF/s), because the compute-dense
-optimized kernel has more boost headroom than the stall-bound baseline. An earlier
-version of this description quoted "+8% to +29%"; those were burst-regime
-measurements and do not reproduce under any single sustained regime, so burst
-numbers are reported separately here and never blended.
+| slice | n | dealias only | warp_sync only | both | default |
+|---|--:|--:|--:|--:|--:|
+| all | 124 | 1.005x | 1.027x | 1.059x | **1.052x** |
+| non-deterministic | 62 | 1.010x | 1.043x | 1.102x | **1.094x** |
+| deterministic | 62 | 0.999x | 1.011x | 1.017x | **1.012x** |
+| non-det MHA dense | 10 | 0.977x | 1.082x | 1.097x | 1.093x |
+| non-det MHA causal | 10 | 1.017x | 1.030x | 1.115x | 1.101x |
+| non-det GQA/MQA dense | 14 | 1.018x | 1.040x | 1.086x | 1.078x |
+| non-det GQA/MQA causal | 14 | 1.024x | 1.027x | 1.111x | 1.098x |
+| varlen / local / fp16 | 12 each | 0.997x / 1.017x / 0.997x | 1.037x / 1.008x / 1.037x | 1.061x / 1.052x / 1.073x | 1.058x / 1.052x / 1.058x |
+| worst cell | | 0.946x | 0.995x | 0.985x | **0.994x** |
 
-Defaults. Both knobs are part of the JIT cache key, so the baseline stays
-selectable for A/B testing. `warp_sync` defaults to on whenever the shape is
-eligible (1-CTA, 128x128 tiles, hdim 64), on either layout. `split_P_dS` defaults
-to on when eligible except for deterministic causal runs, which use the aliased layout with
-per-warp signalling only (there the semaphore-serialized dQ reduce paces the kernel and the
-dealiased arm measures 1-2% slower at long seqlen). On the dealiased layout the MMA warp
-also issues QK_{t+1} before the wait for P_t / PV_t (`mma_qk_first`, legal only
-with P off S): bit-exact, +0.7% sustained on top of the two optimizations above, +0.8% on
-long dense sequences and +2% on deterministic MHA, which turns that slice's regression
-cells into gains. Under the resulting policy no cell of the 124-config ablation is below
-0.994x (agent_space/sync_warp_independence.md, sections 8-10).
+The same four arms under sustained load (22 configs): dealias 0.992x, warp_sync 1.027x,
+both 1.064x, default 1.063x. Reading:
 
-Correctness: neither optimization alters arithmetic or reduction order, so with
-deterministic=True dq/dk/dv are bit-identical to baseline — verified across 14
-configs (bf16/fp16, causal, GQA, odd/cross seqlens, local window, and
-learnable_sink incl. dsink). On the nondeterministic path, max error vs an fp32
-reference matches baseline everywhere. The d=64 subset of test_flash_attn_output
-/ test_flash_attn_varlen_output (2190 tests) passes with no new failures.
+- Dealiasing alone is neutral to slightly negative: the extra handshake costs about what
+  the earlier QK buys, and on small grids (b1, 4 heads) it loses 3–5%.
+- Per-warp signalling alone captures most of the dense-MHA win (1.082x vs 1.097x) but
+  almost none of the causal win (1.030x vs 1.115x), because on the aliased layout the two
+  alias guards — which sit inside the per-stage softmax / dS loops — have to stay.
+- Together they are worth more than the sum of their parts. The dealiasing's value is
+  that it makes the signalling *complete*: it retires the two barriers the signalling
+  cannot, and those are the ones that matter once the tile loop is short (causal, local,
+  small grids).
 
-Race audit: the dealiasing is verified by construction — enumerating every TMEM
-accumulator region under both settings shows the overlapping-pair set shrinks from
-four (SxP, dPxdQ, dPxdS, dQxdS) to one (dPxdQ, pre-existing), so no new address
-conflict is possible — and the sync_warp substitution is safe because each mbarrier
-behind the removed barriers expects one arrival per compute warp (8), making the
-mbarrier the cross-warp join. Bit-exact vs baseline across main_loop_iters 0-64,
-both iteration parities, ragged seqlens, an occupancy sweep, and under SM
-contention; differential compute-sanitizer reports no new signature attributable to
-the change. Suite sensitivity is measured, not assumed: sabotage mutants that
-re-alias the TMEM regions while keeping the barriers removed are each caught in
-under 15 s, and a semantically-neutral perturbation control passes.
+**Default policy.** Both knobs default on whenever the shape is eligible (1-CTA, 128×128
+tiles, hdim 64), except deterministic causal, which uses the aliased layout with
+per-warp signalling. There the semaphore-serialised dQ reduce paces the kernel, the two
+arms are within 2% of each other and of baseline, and the aliased layout has no cell
+below 0.995x in the sweep while the dealiased one has four at 0.985–0.99x (long-sequence
+MQA/GQA/varlen). Under this rule no cell of the 124-config sweep is below 0.994x.
+
+**Measurement.** Back-to-back call trains with per-iteration CUDA events, arms
+interleaved with rotating order, first iteration per train dropped, median — the
+training-representative regime on a power-capped part. Bursty timing (≥ 100 ms idle
+between launches, e.g. `do_bench` defaults in a fresh process) credits this kernel with
+extra boost headroom and inflates its ratio to as much as 1.2x at long seqlen; such
+numbers are not quoted here.
+
+**Correctness.** Neither knob changes arithmetic or reduction order, so with
+`deterministic=True` dq/dk/dv are bit-identical to baseline under every knob
+combination — checked on every deterministic cell of the sweep above, and by a
+dedicated race audit (`tests/cute/test_hd64_split_pds_race.py`,
+`AI/RACE_AUDIT_HD64_SPLIT_PDS.md`): by construction the dealiasing shrinks the set of
+overlapping TMEM regions from four pairs to the one pre-existing dP×dQ pair and every
+per-warp site fronts an 8-arrival mbarrier; dynamically, bit-exact vs baseline across
+`main_loop_iters` 0–64, both iteration parities, ragged and varlen seqlens, an occupancy
+sweep, under SM contention and under a liveness watchdog (405 tests); differential
+`compute-sanitizer` reports no new signature in the kernel; and the suite's sensitivity
+is measured with sabotage mutants — re-aliasing P or dS with the barriers removed is
+caught in under 15 s, a semantically-neutral edit passes. The d=64 subsets of
+`test_flash_attn_output` and `test_varlen` (6936 tests) pass.

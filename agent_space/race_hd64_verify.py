@@ -255,18 +255,18 @@ def mode_sanitize(args):
 # aborts if a mutant no longer applies, so a refactor cannot silently reduce
 # coverage to zero.
 # Shared patch fragments, so a mutant and its amplified twin cannot drift apart.
-AMP_FIND = """                        if const_expr(self.split_P_dS):
-                            pipeline_P.consumer_wait(consumer_state_P)
-                            mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=False)"""
-AMP_REPL = """                        if const_expr(self.split_P_dS):
-                            pipeline_P.consumer_wait(consumer_state_P)
+AMP_FIND = """                            pipeline_P.consumer_wait(consumer_state_P)
+                            mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=not accumulate_dV)
+                            accumulate_dV = True"""
+AMP_REPL = """                            pipeline_P.consumer_wait(consumer_state_P)
                             # AMPLIFIER: stall the MMA warp between "P is ready" and the
                             # PV that reads P, widening the window in which the compute
                             # warps could overwrite the single P slot.
                             cute.arch.inline_ptx(
                                 "nanosleep.u32 {$r0};", read_only_args=[Int32(100000)]
                             )
-                            mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=False)"""
+                            mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=not accumulate_dV)
+                            accumulate_dV = True"""
 M3_FIND = """                            # wait until the previous pdo UMMA has consumed the P slot
                             pipeline_P.producer_acquire(producer_state_P)"""
 M3_REPL = """                            # MUTANT: WAR guard removed
@@ -278,23 +278,28 @@ MUTANTS = [
         "Early S release without fence_view_async_tmem_load: the elected thread "
         "can signal 'S read' before its warp's tcgen05.ld results have landed, so "
         "the next QK overwrites S under the load.",
-        [("""                    cute.arch.fence_view_async_tmem_load()
-                    cute.arch.sync_warp()
-                    with cute.arch.elect_one():
-                        pipeline_S_P.consumer_release(consumer_state_S)""",
-          """                    cute.arch.sync_warp()
-                    with cute.arch.elect_one():
-                        pipeline_S_P.consumer_release(consumer_state_S)""")],
+        [("""                    # warp can issue the next QK into the slot
+                    cute.arch.fence_view_async_tmem_load()
+                    if const_expr(self.warp_sync):""",
+          """                    # warp can issue the next QK into the slot
+                    if const_expr(self.warp_sync):""")],
     ),
     (
         "M2_drop_S_sync_warp",
         "Early S release without sync_warp: lane 0 signals 'S read' while lanes "
         "1-31 of its own warp are still reading S from TMEM.",
         [("""                    cute.arch.fence_view_async_tmem_load()
-                    cute.arch.sync_warp()
+                    if const_expr(self.warp_sync):
+                        cute.arch.sync_warp()
+                    else:
+                        self.compute_sync_barrier.arrive_and_wait()
                     with cute.arch.elect_one():
                         pipeline_S_P.consumer_release(consumer_state_S)""",
           """                    cute.arch.fence_view_async_tmem_load()
+                    if const_expr(self.warp_sync):
+                        pass  # MUTANT M2: sync_warp removed
+                    else:
+                        self.compute_sync_barrier.arrive_and_wait()
                     with cute.arch.elect_one():
                         pipeline_S_P.consumer_release(consumer_state_S)""")],
     ),
@@ -308,13 +313,12 @@ MUTANTS = [
         "M4_drop_P_commit_sync_warp",
         "P commit without sync_warp: lane 0 signals 'P ready' while its warp-mates "
         "are still storing P to TMEM.",
-        [("""                    # The P and LSE mbarriers expect one arrival per warp: no CTA-wide barrier needed
-                    cute.arch.sync_warp()
-                    with cute.arch.elect_one():
-                        pipeline_P.producer_commit(producer_state_P)""",
-          """                    # MUTANT M4: sync_warp removed
-                    with cute.arch.elect_one():
-                        pipeline_P.producer_commit(producer_state_P)""")],
+        [("""                # The P (or S_P) and LSE mbarriers expect one arrival per compute warp
+                if const_expr(self.warp_sync):
+                    cute.arch.sync_warp()""",
+          """                # The P (or S_P) and LSE mbarriers expect one arrival per compute warp
+                if const_expr(self.warp_sync):
+                    pass  # MUTANT M4: sync_warp removed""")],
     ),
     (
         "M5_drop_P_store_fence",
@@ -322,18 +326,20 @@ MUTANTS = [
         "the async TMEM stores complete.",
         [("""                cute.arch.fence_view_async_tmem_store()
                 cute.arch.fence_view_async_shared()
-                if const_expr(self.split_P_dS):""",
+                # The P (or S_P) and LSE mbarriers expect one arrival per compute warp""",
           """                cute.arch.fence_view_async_shared()
-                if const_expr(self.split_P_dS):""")],
+                # The P (or S_P) and LSE mbarriers expect one arrival per compute warp""")],
     ),
     (
         "M6_drop_dS_sync_warp",
         "dS commit / dPsum release without sync_warp: lane 0 signals while its "
         "warp-mates are still writing dS and reading dPsum.",
-        [("""                    # The dS and dPsum mbarriers expect one arrival per warp
+        [("""                # The dS and dPsum mbarriers expect one arrival per compute warp
+                if const_expr(self.warp_sync):
                     cute.arch.sync_warp()""",
-          """                    # MUTANT M6: sync_warp removed
-                    pass""")],
+          """                # The dS and dPsum mbarriers expect one arrival per compute warp
+                if const_expr(self.warp_sync):
+                    pass  # MUTANT M6: sync_warp removed""")],
     ),
     (
         "M7_realias_dS_onto_dP",
@@ -353,10 +359,10 @@ MUTANTS = [
     ),
     (
         "M9_sync_weakening_on_aliased_layout",
-        "Both re-aliases at once: baseline TMEM layout WITH the barriers deleted. "
-        "This is the combination the PR could never ship, and it is the direct "
-        "test of whether the deleted barriers were load-bearing *in the layout "
-        "they were written for*. If the suite misses this, it misses the whole "
+        "Both re-aliases at once: baseline TMEM layout WITH the alias-guard barriers "
+        "deleted, i.e. per-warp signalling applied to the two cross-warp alias guards. "
+        "This is the direct test of whether those barriers were load-bearing *in the "
+        "layout they were written for*. If the suite misses this, it misses the whole "
         "point of the audit.",
         [("""                self.tmem_P_offset = self.tmem_dK_offset + self.tile_hdim""",
           """                self.tmem_P_offset = self.tmem_S_offset  # MUTANT M9"""),
@@ -366,30 +372,16 @@ MUTANTS = [
     (
         "ISO_dealias_only",
         "ISOLATION VARIANT, not a race: keeps optimization 1 (dealiased TMEM) but "
-        "reverts optimization 2 (restores all four CTA-wide compute barriers). "
+        "turns optimization 2 off by default (warp_sync=False: CTA-wide barriers at "
+        "every site the suite exercises). "
         "EXPECTED TO PASS -- and if it passes while the shipped code also passes, "
         "the two optimizations are independently sound rather than mutually "
         "compensating. If ISO passes and the shipped code fails, the sync change "
         "is the culprit; the reverse indicts the dealiasing.",
-        [("""                    # Release S right after the loads (before exp/P) so the next QK can issue
-                    cute.arch.fence_view_async_tmem_load()
-                    cute.arch.sync_warp()""",
-          """                    # ISO: CTA-wide barrier restored
-                    cute.arch.fence_view_async_tmem_load()
-                    self.compute_sync_barrier.arrive_and_wait()"""),
-         ("""                    # The P and LSE mbarriers expect one arrival per warp: no CTA-wide barrier needed
-                    cute.arch.sync_warp()""",
-          """                    # ISO: CTA-wide barrier restored
-                    self.compute_sync_barrier.arrive_and_wait()"""),
-         ("""                    # The dS and dPsum mbarriers expect one arrival per warp
-                    cute.arch.sync_warp()""",
-          """                    # ISO: CTA-wide barrier restored
-                    self.compute_sync_barrier.arrive_and_wait()"""),
-         ("""                    if const_expr(not self.split_P_dS):
-                        # All warps must load their dP stage before any warp overwrites it with dS
-                        self.compute_sync_barrier.arrive_and_wait()""",
-          """                    # ISO: dP->dS barrier restored unconditionally
-                    self.compute_sync_barrier.arrive_and_wait()""")],
+        [("""        if warp_sync is None:
+            self.warp_sync = split_P_dS_eligible""",
+          """        if warp_sync is None:
+            self.warp_sync = False  # ISO: per-warp signalling off by default""")],
     ),
     (
         "AMP_only_delay_MMA_before_PV",

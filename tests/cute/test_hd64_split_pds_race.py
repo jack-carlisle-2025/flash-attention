@@ -1,18 +1,23 @@
 # Copyright (c) 2025, Tri Dao.
-"""Race-condition audit for the hdim-64 SM100 backward `split_P_dS` optimization.
+"""Race-condition audit for the hdim-64 SM100 backward `split_P_dS` / `warp_sync`
+optimizations.
 
-`split_P_dS` (branch `hd64-bwd-split-tmem`) does two things at once:
+  1. **TMEM dealiasing** (`split_P_dS`) -- P moves out of S, dS moves out of dP,
+     into the spare columns [384, 512) that the hdim-64 1-CTA backward never used.
+     The two CTA-wide barriers that ordered the P-over-S and dS-over-dP overwrites
+     go with the alias, S is released right after it is loaded, and the MMA warp
+     issues QK_{t+1} before it waits for PV_t.
+  2. **Per-warp signalling** (`warp_sync`) -- at every site where the compute
+     warps signal a pipeline mbarrier, the CTA-wide
+     `compute_sync_barrier.arrive_and_wait()` is replaced by `cute.arch.sync_warp()`,
+     on the argument that each of those mbarriers already expects one arrival
+     *per compute warp*. On the dealiased layout that is every compute barrier in
+     the main loop; on the aliased layout the two alias guards are not signalling
+     sites and keep the CTA-wide barrier.
 
-  1. **TMEM dealiasing** -- P moves out of S, dS moves out of dP, into the spare
-     columns [384, 512) that the hdim-64 1-CTA backward never used.
-  2. **Weakened synchronization** -- all four CTA-wide
-     `compute_sync_barrier.arrive_and_wait()` calls in the compute-warp main loop
-     are replaced by `cute.arch.sync_warp()`, on the argument that every mbarrier
-     they stood in front of already expects one arrival *per compute warp*.
-
-Both are gated by the single `split_P_dS` flag, so the flag is an exact A/B
-switch: `split_P_dS=False` reproduces byte-for-byte the pre-PR control flow.
-That is what makes a differential test possible.
+Both knobs are in the JIT cache key, and `split_P_dS=False, warp_sync=False`
+reproduces the original control flow exactly. That is what makes a differential
+test possible.
 
 Layers, weakest assumption first:
 
@@ -227,21 +232,14 @@ class TestStaticInvariants:
     @pytest.mark.parametrize("cfg", _STATIC_CONFIGS, ids=lambda c: "_".join(map(str, c.values())))
     def test_default_policy(self, cfg):
         """The shipped default: per-warp signalling whenever the shape is eligible;
-        the dealiased layout (with the reordered MMA loop, mma_qk_first) everywhere
-        except deterministic causal, where sync-only on the aliased layout measures
-        better (agent_space/sync_warp_independence.md, sections 8-10: 124-config
-        2x2 rule scoring, no cell below 0.994x under this rule)."""
+        the dealiased layout everywhere except deterministic causal, where the
+        semaphore-serialized dQ reduce paces the kernel and the aliased layout with
+        per-warp signalling measures better."""
         k = _kernel_or_skip(None, **cfg)
         eligible = (not k.use_2cta_instrs and k.tile_m == 128 and k.tile_n == 128
                     and k.tile_hdim == 64 and k.tile_hdimv == 64)
         assert k.warp_sync == eligible
         assert k.split_P_dS == (eligible and not (cfg["deterministic"] and cfg["is_causal"]))
-        assert k.mma_qk_first == k.split_P_dS
-        if k.warp_sync and not k.split_P_dS:
-            # aliased layout: only the mbarrier-fronted sites are per-warp
-            assert k.ws_sites == {"C", "E"}, k.ws_sites
-        if k.split_P_dS:
-            assert k.ws_sites == {"B", "C", "D", "E"}
 
     def test_weakened_barriers_front_full_warp_arrival_mbarriers(self):
         """The load-bearing premise of optimization (2).
@@ -338,17 +336,17 @@ class TestStaticInvariants:
         store = line_of("tStP_r2t[None, stage, None, None]", acq)
         assert acq < store, "P producer_acquire must precede the first P TMEM store"
 
-        # (b) Early S release: fenced, warp-synced, and elected. The window is wide
-        #     enough to span the warp_sync/CTA-barrier if-else the 2x2 ablation added.
-        i = line_of("# Release S right after the loads")
-        w = window(i, 10)
+        # (b) Early S release: fenced, warp-synced, and elected. The window spans
+        #     the warp_sync / CTA-barrier if-else.
+        i = line_of("# S is in registers: release it now, before the softmax")
+        w = window(i, 11)
         assert "fence_view_async_tmem_load" in w, "early S release lost its tmem-load fence"
         assert "cute.arch.sync_warp()" in w, "early S release lost its sync_warp"
         assert "elect_one" in w, "early S release lost its elect_one"
         assert "pipeline_S_P.consumer_release" in w
 
         # (c) P commit: fenced, warp-synced, elected.
-        i = line_of("# The P and LSE mbarriers expect one arrival per warp")
+        i = line_of("# The P (or S_P) and LSE mbarriers expect one arrival per compute warp")
         w = window(i, 10)
         assert "cute.arch.sync_warp()" in w and "elect_one" in w
         assert "pipeline_P.producer_commit" in w
@@ -358,7 +356,7 @@ class TestStaticInvariants:
 
         # (d) dS / dPsum site: warp-synced; dS commit explicitly elected, dPsum
         #     release relies on the DSL's internal election (see the test above).
-        i = line_of("# The dS and dPsum mbarriers expect one arrival per warp")
+        i = line_of("# The dS and dPsum mbarriers expect one arrival per compute warp")
         w = window(i, 18)
         assert "cute.arch.sync_warp()" in w
         assert "pipeline_dPsum.consumer_release" in w
@@ -379,14 +377,16 @@ class TestStaticInvariants:
                 f"compute_sync_barrier at line {n + 1} is not gated off the shipped path"
             )
 
-        # (f) The aliased-layout warp_sync combination must stay gated, not merely
-        #     commented. With all four sites per-warp it produces wrong gradients (the
-        #     B/D alias guards are cross-warp, see agent_space/sync_warp_independence.md);
-        #     nobody should be able to reach it by passing flags.
-        assert "FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC" in src, (
-            "the warp_sync-without-split_P_dS gate is gone; that combination is wrong "
-            "at the alias-guard sites"
-        )
+        # (f) The two alias guards of the aliased layout are cross-warp hazards (warp
+        #     w's P/dS columns sit under warp w+4's S/dP lanes) and must stay CTA-wide
+        #     barriers: `warp_sync` must not be able to reach them.
+        for anchor in ("# P overwrites S, and warp w's P columns", "# dS overwrites dP,"):
+            i = line_of(anchor)
+            w = window(i, 4)
+            assert "compute_sync_barrier.arrive_and_wait()" in w, f"alias guard lost: {anchor}"
+            assert "sync_warp" not in w and "self.warp_sync" not in w, (
+                f"alias guard weakened to per-warp: {anchor}"
+            )
 
 
 # --------------------------------------------------------------------------

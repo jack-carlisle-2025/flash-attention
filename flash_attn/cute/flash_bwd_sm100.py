@@ -1,5 +1,4 @@
 # Copyright (c) 2025, Ted Zadouri, Markus Hoehnerbach, Jay Shah, Tri Dao.
-import os
 import math
 from typing import Callable, Optional
 from functools import partial
@@ -139,8 +138,16 @@ class FlashAttentionBackwardSm100:
         # Generally slower to use store dS in smem for dK, and doesn't work for 2cta
         self.use_smem_dS_for_mma_dK = False
 
-        # hdim 64 1-CTA only uses TMEM cols [0, 384), so we can allocate dedicated TMEM
-        # buffers for P and dS.
+        # The hdim-64 1-CTA backward uses TMEM columns [0, 384) only, leaving two spare
+        # 64-column slots. With split_P_dS, P and dS get dedicated slots there instead of
+        # aliasing P onto S and dS onto dP. Once nothing aliases:
+        #   * the compute warps release S as soon as they have loaded it (rather than
+        #     after the softmax and the P store), and the MMA warp issues QK_{t+1}
+        #     before it waits for P_t / PV_t, so the next S tile is computed while the
+        #     softmax of the current one is still in flight;
+        #   * the two CTA-wide barriers that ordered the P-over-S and dS-over-dP
+        #     overwrites have nothing left to guard and disappear.
+        # Every other shape is either 2-CTA or has no spare columns.
         split_P_dS_eligible = (
             not self.use_2cta_instrs
             and self.tile_m == 128
@@ -150,25 +157,23 @@ class FlashAttentionBackwardSm100:
             and not self.use_smem_dS_for_mma_dK
         )
         if split_P_dS is None:
-            # With the reordered MMA loop (mma_qk_first) the dealiased layout is the best
-            # arm everywhere except deterministic causal, where the semaphore-serialized dQ
-            # reduce paces the kernel and per-warp signalling alone measures 1-2% better at
-            # long seqlen (agent_space/sync_warp_independence.md, sections 8-10). There the
-            # aliased layout with sync_warp at the C/E sites is used instead (no cell of
-            # the 124-config ablation is below 0.994x under this rule).
+            # Deterministic causal runs are paced by the semaphore-serialized dQ reduce,
+            # where the shorter MMA-side critical path does not pay for the extra P
+            # pipeline; they keep the aliased layout (per-warp signalling still applies).
             self.split_P_dS = split_P_dS_eligible and not (deterministic and is_causal)
         else:
             assert not split_P_dS or split_P_dS_eligible, (
                 "split_P_dS requires 1-CTA hdim64 with 128x128 tiles"
             )
             self.split_P_dS = split_P_dS
-        # Whether the compute warps join with sync_warp (per-warp; the mbarriers behind
-        # each site already expect one arrival per warp) or with the CTA-wide
-        # compute_sync_barrier. Independent of the dealiasing. On the dealiased layout
-        # all four barrier sites are replaced; on the aliased layout only the two
-        # mbarrier-fronted sites (C, E) are -- the S/P and dP/dS alias guards (B, D)
-        # are cross-warp and keep a real join (see ws_sites below). Defaults to on
-        # whenever eligible, on either layout.
+        # With warp_sync, each compute warp converges only with itself (sync_warp) before
+        # its elected arrive on a pipeline mbarrier, instead of all eight warps first
+        # meeting at the CTA-wide compute_sync_barrier. Every mbarrier signalled from the
+        # compute warps expects one arrival per warp, so the mbarrier is already the
+        # cross-warp join and the barrier in front of it was redundant convergence. The
+        # alias guards of the aliased layout are not signalling sites and always keep the
+        # CTA-wide barrier: the t2r/r2t partition puts warp w's P (dS) columns under warp
+        # w+4's S (dP) lanes, so those hazards are cross-warp.
         if warp_sync is None:
             self.warp_sync = split_P_dS_eligible
         else:
@@ -176,52 +181,6 @@ class FlashAttentionBackwardSm100:
                 "warp_sync requires 1-CTA hdim64 with 128x128 tiles"
             )
             self.warp_sync = warp_sync
-        # Bisection aid: which of the four compute-barrier sites use sync_warp.
-        #   B = S/P alias guard (stage 0, before the first P store)  [non-split only]
-        #   C = post-P-store signal (S_P consumer_release / P commit)
-        #   D = dP->dS alias guard                                   [non-split only]
-        #   E = dS / dPsum signal
-        _sites = os.environ.get("FA_WARPSYNC_SITES")
-        # "NONE" means no site uses sync_warp (all keep the CTA-wide barrier). Unset
-        # means the default for the layout: on the dealiased layout all four sites
-        # (B and D do not exist there); on the aliased layout only C and E -- B and D
-        # are cross-warp alias guards there (warp w's P/dS store lands under warp
-        # w+4's S/dP read, see agent_space/sync_warp_independence.md) and must keep a
-        # real join. An empty string must not silently mean "all".
-        if _sites is None:
-            self.ws_sites = set("BCDE") if self.split_P_dS else set("CE")
-        else:
-            self.ws_sites = set() if _sites.upper() in ("", "NONE") else set(_sites.upper())
-        # Experimental (aliased layout only): at the two alias-guard sites B and D, join
-        # only the two warps that share a TMEM lane quad (warp w and w+4) with a
-        # 64-thread named barrier instead of the 256-thread compute barrier. The t2r/r2t
-        # partition gives warp w lanes [32w, 32w+32) in both warpgroups, so the P-over-S
-        # and dS-over-dP WAR hazards are confined to that pair; the pair barrier is the
-        # weakest join that still guards them by construction. Takes precedence over
-        # "B"/"D" in ws_sites.
-        self.pair_barrier_bd = os.environ.get("FA_PAIR_BARRIER_BD") == "1"
-        # Dealiased layout only: the MMA warp issues QK_{t+1} before the blocking wait for
-        # P_t / PV_t, so the next S tile is computed while the compute warps are still in
-        # the softmax of the current one. Legal only when P does not alias S (QK_{t+1}
-        # overwrites S while PV_t still reads P). With the original order every QK sat
-        # behind the previous PV's wait and the early "S read" release shortened nothing.
-        # Measured (sustained, 22 configs): >= the original order everywhere, +0.8% dense,
-        # +2% deterministic; bit-exact. FA_MMA_QK_FIRST=0 restores the original order.
-        self.mma_qk_first = self.split_P_dS and os.environ.get("FA_MMA_QK_FIRST", "1") == "1"
-        # warp_sync=True with split_P_dS=False is valid with the default sites (C, E):
-        # every weakened barrier fronts an 8-arrival mbarrier. Weakening B or D on the
-        # aliased layout produces wrong gradients (measured: every site subset containing
-        # both C and D fails bit-exactness), so that is refused unless explicitly
-        # requested for bisection. (An earlier version of this knob hung in this
-        # configuration because its site-C arm omitted the pipeline_S_P arrive; that
-        # was the knob, not the kernel.)
-        if self.warp_sync and not self.split_P_dS and not self.pair_barrier_bd:
-            if self.ws_sites & set("BD"):
-                assert os.environ.get("FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC") == "1", (
-                    "FA_WARPSYNC_SITES includes B or D on the aliased layout (split_P_dS=False): "
-                    "those sites are cross-warp alias guards and sync_warp there races. Set "
-                    "FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC=1 only to reproduce the bisection."
-                )
 
         self.reduce_warp_ids = (0, 1, 2, 3)
         self.compute_warp_ids = (4, 5, 6, 7, 8, 9, 10, 11)
@@ -2759,18 +2718,18 @@ class FlashAttentionBackwardSm100:
             else:
                 if is_leader_cta and process_tile:
                     accumulate_dK = False
-                    accumulate_dV = False  # used by the mma_qk_first order (PV_0 is deferred)
+                    accumulate_dV = False
                     # -----------------------------------------------------------
                     ###### Prologue
                     # -----------------------------------------------------------
                     # 1. S  = Q0 @ K.T
                     # 2. dP = V @ dOt.T
-                    # 3. dV = P @ dO
+                    # 3. dV = P @ dO   (split_P_dS: issued in the main loop, after QK_1)
 
                     # 1) S = K @ Q
                     handle_Q = pipeline_Q_consumer.wait_and_advance()
                     if const_expr(self.split_P_dS):
-                        pipeline_S_P.sync_object_empty.wait(0, producer_phase_S)  # S read
+                        pipeline_S_P.sync_object_empty.wait(0, producer_phase_S)
                     else:
                         pipeline_S_P.sync_object_empty.wait(0, producer_phase_acc)
                     mma_qk_fn(B_idx=handle_Q.index)
@@ -2786,17 +2745,10 @@ class FlashAttentionBackwardSm100:
                     pipeline_dP.sync_object_full.arrive(0, pipeline_dP.producer_mask, cta_group)
 
                     producer_phase_acc ^= 1
-                    # 3) dV = P.T @ dO   (mma_qk_first: deferred to the first main-loop trip,
-                    #    after QK_1 has been issued; or to the tail if there is no trip)
-                    if const_expr(not self.mma_qk_first):
-                        if const_expr(self.split_P_dS):
-                            pipeline_P.consumer_wait(consumer_state_P)
-                            mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=True)
-                            pipeline_P.consumer_release(consumer_state_P)
-                            consumer_state_P.advance()
-                        else:
-                            pipeline_S_P.sync_object_empty.wait(0, producer_phase_acc)
-                            mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=True)
+                    # 3) dV = P.T @ dO
+                    if const_expr(not self.split_P_dS):
+                        pipeline_S_P.sync_object_empty.wait(0, producer_phase_acc)
+                        mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=True)
                         pipeline_dO.consumer_release(consumer_state_dO)
                         consumer_state_dO.advance()
 
@@ -2822,7 +2774,8 @@ class FlashAttentionBackwardSm100:
                         # (1) S.T = K @ Q.T
                         handle_Q_next = pipeline_Q_consumer.wait_and_advance()
                         if const_expr(self.split_P_dS):
-                            # only wait for "S_i read"; exp/P computation overlaps this QK
+                            # Gated on "S_t read" only, so this QK overlaps the softmax of
+                            # tile t. Legal because it writes S while PV_t (below) reads P.
                             pipeline_S_P.sync_object_empty.wait(0, producer_phase_S)
                         mma_qk_fn(B_idx=handle_Q_next.index)
                         pipeline_S_P.sync_object_full.arrive(
@@ -2830,10 +2783,8 @@ class FlashAttentionBackwardSm100:
                         )
                         if const_expr(self.split_P_dS):
                             producer_phase_S ^= 1
-
-                        if const_expr(self.mma_qk_first):
-                            # (1b) dV += P_t.T @ dO_t -- the previous tile's PV, issued only
-                            # now so that QK_{t+1} above was gated on "S_t read" alone
+                            # (1b) dV += P_t.T @ dO_t: the previous tile's PV, issued after
+                            # QK_{t+1} so that the QK never waits behind P.
                             pipeline_P.consumer_wait(consumer_state_P)
                             mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=not accumulate_dV)
                             accumulate_dV = True
@@ -2860,36 +2811,28 @@ class FlashAttentionBackwardSm100:
                         mma_dov_fn(B_idx=consumer_state_dO.index)
                         pipeline_dP.sync_object_full.arrive(0, pipeline_dP.producer_mask, cta_group)
 
-                        # (5) dV += P.T @ dO   (mma_qk_first: done at (1b) of the next trip)
+                        # (5) dV += P.T @ dO   (split_P_dS: done at (1b) of the next trip)
                         producer_phase_acc ^= 1
-                        if const_expr(not self.mma_qk_first):
-                            if const_expr(self.split_P_dS):
-                                pipeline_P.consumer_wait(consumer_state_P)
-                                mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=False)
-                                pipeline_P.consumer_release(consumer_state_P)
-                                consumer_state_P.advance()
-                            else:
-                                pipeline_S_P.sync_object_empty.wait(0, producer_phase_acc)
-                                mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=False)
+                        if const_expr(not self.split_P_dS):
+                            pipeline_S_P.sync_object_empty.wait(0, producer_phase_acc)
+                            mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=False)
                             pipeline_dO.consumer_release(consumer_state_dO)
                             consumer_state_dO.advance()
 
                         handle_Q = handle_Q_next
 
-                    if const_expr(not self.split_P_dS):
-                        pipeline_S_P.sync_object_full.arrive(
-                            0, pipeline_S_P.producer_mask, cta_group
-                        )
-
-                    if const_expr(self.mma_qk_first):
-                        # last tile's dV += P.T @ dO (no further QK to overlap with)
+                    if const_expr(self.split_P_dS):
+                        # the last tile's dV += P.T @ dO; there is no further QK to overlap
                         pipeline_P.consumer_wait(consumer_state_P)
                         mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=not accumulate_dV)
-                        accumulate_dV = True
                         pipeline_P.consumer_release(consumer_state_P)
                         consumer_state_P.advance()
                         pipeline_dO.consumer_release(consumer_state_dO)
                         consumer_state_dO.advance()
+                    else:
+                        pipeline_S_P.sync_object_full.arrive(
+                            0, pipeline_S_P.producer_mask, cta_group
+                        )
 
                     # signal to the epilogue that dV is ready
                     # pipeline_dKV.producer_acquire(producer_state_dKV)
@@ -3319,7 +3262,8 @@ class FlashAttentionBackwardSm100:
                 cute.copy(thr_copy_t2r, tStS_t2r, tSrS_t2r)
 
                 if const_expr(self.split_P_dS):
-                    # Release S right after the loads (before exp/P) so the next QK can issue
+                    # S is in registers: release it now, before the softmax, so the MMA
+                    # warp can issue the next QK into the slot
                     cute.arch.fence_view_async_tmem_load()
                     if const_expr(self.warp_sync):
                         cute.arch.sync_warp()
@@ -3409,20 +3353,10 @@ class FlashAttentionBackwardSm100:
                             pipeline_P.producer_acquire(producer_state_P)
                         else:
                             cute.arch.fence_view_async_tmem_load()
-                            # Without this barrier, we could have 1 warp writing to P in tmem
-                            # while another warp is still reading S from tmem. This one is
-                            # load-bearing whenever P aliases S, which is why warp_sync
-                            # without split_P_dS is invalid.
-                            if const_expr(self.pair_barrier_bd):
-                                cute.arch.barrier(
-                                    barrier_id=int(NamedBarrierBwdSm100.ComputePair0)
-                                    + warp_idx % 4,
-                                    number_of_threads=2 * cute.arch.WARP_SIZE,
-                                )
-                            elif const_expr(self.warp_sync and "B" in self.ws_sites):
-                                cute.arch.sync_warp()
-                            else:
-                                self.compute_sync_barrier.arrive_and_wait()
+                            # P overwrites S, and warp w's P columns sit under warp w+4's S
+                            # lanes: every warp must have loaded S before any warp stores P.
+                            # A cross-warp join, so this stays a CTA-wide barrier.
+                            self.compute_sync_barrier.arrive_and_wait()
                     cute.copy(
                         thr_copy_r2t,
                         tSrP_r2t_f32[None, stage, None, None],
@@ -3431,36 +3365,22 @@ class FlashAttentionBackwardSm100:
 
                 cute.arch.fence_view_async_tmem_store()
                 cute.arch.fence_view_async_shared()
+                # The P (or S_P) and LSE mbarriers expect one arrival per compute warp
+                if const_expr(self.warp_sync):
+                    cute.arch.sync_warp()
+                else:
+                    self.compute_sync_barrier.arrive_and_wait()
                 if const_expr(self.split_P_dS):
-                    # The P and LSE mbarriers expect one arrival per warp: no CTA-wide barrier needed
-                    if const_expr(self.warp_sync):
-                        cute.arch.sync_warp()
-                    else:
-                        self.compute_sync_barrier.arrive_and_wait()
                     with cute.arch.elect_one():
                         pipeline_P.producer_commit(producer_state_P)
                     producer_state_P.advance()
-                else:
-                    # Aliased layout: the fused S_P handshake. One mbarrier (8 arrivals, one
-                    # per compute warp) signals "this warp has read S and written P"; the MMA
-                    # warp waits on it before PV_i and issues QK_{i+1} only after PV_i, so
-                    # per-warp convergence is sufficient here -- the mbarrier is the join.
-                    # NOTE: an earlier version of this knob put the consumer_release inside
-                    # the barrier arm only, so the sync_warp arm never arrived and the MMA
-                    # warp's pre-PV wait hung. That hang -- not a protocol property -- is
-                    # what was measured as "warp_sync without split_P_dS deadlocks".
-                    if const_expr(self.warp_sync and "C" in self.ws_sites):
-                        cute.arch.sync_warp()
-                    else:
-                        self.compute_sync_barrier.arrive_and_wait()
-                    if const_expr(not self.tile_hdim == 192):
-                        # Signal tmem store P completion with pipeline_S_P
-                        with cute.arch.elect_one():
-                            pipeline_S_P.consumer_release(consumer_state_S_P_dP)
-                            # pipeline_S_P.sync_object_empty.arrive(0, pipeline_S_P.consumer_mask)
+                elif const_expr(not self.tile_hdim == 192):
+                    # Signal tmem store P completion with pipeline_S_P
+                    with cute.arch.elect_one():
+                        pipeline_S_P.consumer_release(consumer_state_S_P_dP)
+                        # pipeline_S_P.sync_object_empty.arrive(0, pipeline_S_P.consumer_mask)
                 # Normally we'd need syncwarp here since only 1 thread will signal in
-                # consumer_release, but we already have the compute_sync_barrier or sync_warp
-                # before this
+                # consumer_release, but we already have the barrier or sync_warp before this
                 pipeline_LSE.consumer_release(consumer_state_LSE)
                 consumer_state_LSE.advance()
                 # ---------------------------------------------
@@ -3479,17 +3399,9 @@ class FlashAttentionBackwardSm100:
                     cute.copy(thr_copy_t2r, tdPtdP_t2r[None, stage, None, None], tdPrdP_t2r)
                     cute.arch.fence_view_async_tmem_load()
                     if const_expr(not self.split_P_dS):
-                        # All warps must load their dP stage before any warp overwrites it with
-                        # dS. Load-bearing whenever dS aliases dP.
-                        if const_expr(self.pair_barrier_bd):
-                            cute.arch.barrier(
-                                barrier_id=int(NamedBarrierBwdSm100.ComputePair0) + warp_idx % 4,
-                                number_of_threads=2 * cute.arch.WARP_SIZE,
-                            )
-                        elif const_expr(self.warp_sync and "D" in self.ws_sites):
-                            cute.arch.sync_warp()
-                        else:
-                            self.compute_sync_barrier.arrive_and_wait()
+                        # dS overwrites dP, with the same cross-warp lane sharing as P over S:
+                        # every warp must have loaded its dP stage before any warp stores dS.
+                        self.compute_sync_barrier.arrive_and_wait()
                     tdPrdP_cur = tdPrdP_t2r[None, 0, 0]
                     tSrS_cur = tSrS_t2r[None, stage, 0, 0]
                     tSsdPsum_cur = tSsdPsum[None, stage, 0, 0, consumer_state_dPsum.index]
@@ -3582,8 +3494,8 @@ class FlashAttentionBackwardSm100:
                     cute.autovec_copy(tdPrdS_xchg, tRS_sdS_xchg[None, 0])
 
                 cute.arch.fence_view_async_shared()
-                if const_expr(self.warp_sync and "E" in self.ws_sites):
-                    # The dS and dPsum mbarriers expect one arrival per warp
+                # The dS and dPsum mbarriers expect one arrival per compute warp
+                if const_expr(self.warp_sync):
                     cute.arch.sync_warp()
                 else:
                     self.compute_sync_barrier.arrive_and_wait()

@@ -1,8 +1,8 @@
-# Race audit: hdim-64 SM100 backward `split_P_dS`
+# Race audit: hdim-64 SM100 backward `split_P_dS` / `warp_sync`
 
-How the `hd64-bwd-split-tmem` PR (d17d5ba) was verified free of new race
-conditions, what the verification does and does not establish, and how to re-run
-it. Companion to `AI/DEBUG_METHODOLOGY.md` (protocol) and
+How the hdim-64 backward's TMEM dealiasing and per-warp signalling were verified
+free of new race conditions, what the verification does and does not establish,
+and how to re-run it. Companion to `AI/DEBUG_METHODOLOGY.md` (protocol) and
 `AI/RACECHECK_TMA_HAZARD.md` (why racecheck output on this kernel needs care).
 
 Artifacts: `agent_space/ledger_hd64_split_pds_race.md` (hypothesis ledger, with the
@@ -13,19 +13,26 @@ falsifiable-prediction trail for every claim below),
 
 ## What is being audited
 
-`split_P_dS` bundles two changes behind one flag, both hdim-64 1-CTA only:
+Two independent knobs on `FlashAttentionBackwardSm100`, both hdim-64 1-CTA only:
 
-1. **TMEM dealiasing.** P moves out of S, dS out of dP, into the columns
-   [384, 512) that this configuration never used.
-2. **Synchronization weakening.** All four CTA-wide
-   `compute_sync_barrier.arrive_and_wait()` calls in the compute-warp main loop
-   are replaced by `cute.arch.sync_warp()`. In `split_P_dS` mode the eight
-   compute warps run the whole main loop with **no CTA-wide barrier at all**;
-   every cross-warp join is carried by an mbarrier instead.
+1. **TMEM dealiasing** (`split_P_dS`). P moves out of S, dS out of dP, into the
+   columns [384, 512) that this configuration never used. The two CTA-wide
+   barriers that ordered the P-over-S and dS-over-dP overwrites go with the
+   alias; S is released right after it is loaded (its own `pipeline_S_P`
+   handshake, with a new `pipeline_P` gating the PV UMMA); and the MMA warp
+   issues QK_{t+1} before it waits for PV_t.
+2. **Per-warp signalling** (`warp_sync`). At every site where the compute warps
+   signal a pipeline mbarrier, the CTA-wide
+   `compute_sync_barrier.arrive_and_wait()` is replaced by
+   `cute.arch.sync_warp()`. With both knobs on, the eight compute warps run the
+   whole main loop with **no CTA-wide barrier at all**; every cross-warp join is
+   carried by an mbarrier instead. On the aliased layout the two alias guards are
+   not signalling sites and keep the CTA-wide barrier (see "The aliased layout"
+   below).
 
-The flag is a clean A/B switch — `split_P_dS=False` is the pre-PR control flow
-byte for byte — which is what makes a differential oracle possible. Exploit that;
-do not hand-revert the patch to build a baseline.
+Both knobs are in the JIT cache key and `split_P_dS=False, warp_sync=False` is
+the original control flow byte for byte, which is what makes a differential
+oracle possible. Exploit that; do not hand-revert the patch to build a baseline.
 
 ## Why "run it and see" is not enough here
 
@@ -73,7 +80,7 @@ so the test pins it rather than merely asserting `<=`.
 
 **Every weakened barrier fronts an 8-arrival mbarrier.** `sync_warp` is a legal
 substitute for a CTA-wide barrier only if the mbarrier behind it already joins
-all eight compute warps, one arrival each. It does, for all four:
+all eight compute warps, one arrival each. It does, at every signalling site:
 
 | pipeline | group | arrivals | election |
 |---|---|---|---|
@@ -93,7 +100,32 @@ kernel calls it from all 256 threads without electing).
 
 Plus textual tripwires on the shape of each weakened site (fence present,
 `sync_warp` present, `elect_one` present, P-slot acquire before the first P
-store) and a check that no `compute_sync_barrier` leaks onto the split path.
+store), a check that no `compute_sync_barrier` leaks onto the dealiased path, and
+a check that the two alias guards of the aliased layout cannot be reached by
+`warp_sync`.
+
+### The aliased layout: signalling sites vs alias guards
+
+`warp_sync` is also valid with `split_P_dS=False`, and the distinction it rests
+on is worth stating because it is what makes the two knobs independent. The
+compute-warp main loop has four CTA-wide barriers:
+
+| site | what it fronts | per-warp legal? |
+|---|---|---|
+| S/P alias guard (stage 0, before the first P store) | nothing — orders the P-over-S overwrite | **no**: cross-warp |
+| post-P-store signal | `pipeline_S_P` / `pipeline_P` + `pipeline_LSE`, 8 arrivals | yes |
+| dP/dS alias guard | nothing — orders the dS-over-dP overwrite | **no**: cross-warp |
+| dS / dPsum signal | `pipeline_dS` + `pipeline_dPsum`, 8 arrivals | yes |
+
+The alias guards are cross-warp because of the t2r/r2t partition
+(`agent_space/artifacts/tmem_layout_trace.txt`): `make_tmem_copy` gives warp w
+lanes [32w, 32w+32) in both warpgroups, so warp w's P (dS) store lands under warp
+w+4's S (dP) read. Weakening either guard to `sync_warp` produces wrong gradients
+(measured, fixed-knob bisection over all 16 site subsets: every subset that
+weakens the dP/dS guard together with the post-P-store signal fails
+bit-exactness; the signal sites alone are bit-exact everywhere). On the
+dealiased layout those two guards do not exist, so there `warp_sync` replaces
+every barrier.
 
 ## Layer 1 — differential bit-exactness (`TestDifferentialBitExact`)
 
@@ -132,7 +164,7 @@ many-iters-with-one-KV-tile, and long causal, each under a watchdog.
 All four tools (`racecheck`, `synccheck`, `initcheck`, `memcheck`) run for **both**
 flag values, and signatures are reported as a set difference. Signatures present
 on both paths are pre-existing and inadmissible; only *new-on-split* ones count,
-and only those located inside `flash_bwd_sm100.py` can be about this PR at all.
+and only those located inside `flash_bwd_sm100.py` can be about this change at all.
 
 Two mechanics matter, and both were learned the hard way:
 
@@ -183,10 +215,10 @@ and the file is restored via `git checkout`.
 | M6 | dS/dPsum signal without `sync_warp` |
 | M7 | dS re-aliased onto dP, barrier still deleted |
 | M8 | P re-aliased onto S, barrier still deleted |
-| M9 | **both** re-aliased, barriers deleted — the combination the PR could not ship |
+| M9 | **both** re-aliased, barriers deleted — per-warp signalling at the two cross-warp alias guards |
 | AMP_M3_no_P_acquire | M3 plus a ~100 us stall of the MMA warp between "P ready" and PV, widening the write-after-read window |
 | AMP_only_delay_MMA_before_PV | *expected to pass*: the stall alone, to show the amplifier is harmless |
-| ISO_dealias_only | *expected to pass*: optimization 1 kept, optimization 2 reverted |
+| ISO_dealias_only | *expected to pass*: optimization 1 kept, `warp_sync` defaulted off |
 | CONTROL_neutral_edit | *expected to pass*: a dead local, same edit size |
 
 M7/M8/M9 are the targeted controls: they recreate precisely the hazards the
@@ -241,11 +273,11 @@ so no result can come from a stale cubin.
 
 ---
 
-## Results on d17d5ba (B200, driver 595.84, CUDA 13.1, cutlass-dsl 4.6.2)
+## Results (B200, driver 595.84, CUDA 13.1, cutlass-dsl 4.6.2)
 
-* **Layer 0** — 231 static assertions pass. Alias set shrinks from
-  {S×P, dP×dQ, dP×dS, dQ×dS} to {dP×dQ}; nothing new. All four weakened barriers
-  front 8-arrival mbarriers. TMEM high-water exactly 512/512.
+* **Layer 0** — static assertions pass. Alias set shrinks from
+  {S×P, dP×dQ, dP×dS, dQ×dS} to {dP×dQ}; nothing new. Every weakened barrier
+  fronts an 8-arrival mbarrier. TMEM high-water exactly 512/512.
 * **Layers 1–3** — bit-identical to baseline on every config tried, no hang.
 * **Layer 4** — 0 new sanitizer signatures inside the audited kernel, for all
   four tools. Pre-existing signatures on both paths only (see the table above).
@@ -261,9 +293,9 @@ mode confirms none is INERT — each really removes an instruction. Two differen
 explanations, established separately:
 
 * **M3 (P write-after-read).** Resolved: the guard is redundant *in this
-  schedule*. The MMA warp issues QK_{i+1} (body step 1) before PV_i (body step 5),
-  same-warp UMMA ops complete in issue order, and compute cannot start iteration
-  i+1 until the S_full mbarrier signals QK_{i+1}'s *completion*. Checked two ways:
+  schedule*. The MMA warp issues QK_{i+1} before PV_i, same-warp UMMA ops
+  complete in issue order, and compute cannot start iteration i+1 until the
+  S_full mbarrier signals QK_{i+1}'s *completion*. Checked two ways:
   a ~100 us `nanosleep` stall of the MMA warp before PV makes the kernel 45x
   slower (0.175 → 7.995 ms/iter, so the stall is real) yet corrupts nothing with
   the acquire deleted; and deleting the acquire does not speed the kernel up
@@ -282,10 +314,10 @@ explanations, established separately:
   licenses only "the stronger primitive was unnecessary *in these binaries*".
   **None of these should be removed.**
 
-Note that all six correspond to defects this PR did not make: it deletes no fence
-and it *adds* the P acquire. The mutants that map onto the risk the PR actually
-takes — new aliasing, or weakening synchronization on an aliased layout — are all
-caught.
+Note that all six correspond to defects the change does not make: it deletes no
+fence and it *adds* the P acquire. The mutants that map onto the risk the change
+actually takes — new aliasing, or weakening synchronization on an aliased
+layout — are all caught.
 
 ## What this establishes, and what it does not
 
@@ -306,7 +338,7 @@ catch the injected races listed in Layer 5.
 - Layer 0's guarantees are about the *source*. A ptxas miscompile that reorders
   across a fence is out of scope; that would need the SASS diff described in
   `AI/DEBUG_METHODOLOGY.md`.
-- Coverage is hdim-64 1-CTA 128×128, the only configuration `split_P_dS` can be
+- Coverage is hdim-64 1-CTA 128×128, the only configuration either knob can be
   enabled in. Nothing here speaks to other head dims.
 - Any mutant reported MISSED marks a race class the suite cannot see; read the
   `mutate` output before trusting a green run. Six are currently MISSED (above).
@@ -314,34 +346,3 @@ catch the injected races listed in Layer 5.
   this kernel at all. That is the single largest hole in the evidence for
   optimization 2, and it is why Layer 0's arrival-count argument is load-bearing
   rather than merely corroborating.
-
-
----
-
-## Addendum (2026-08-21): the "warp_sync alone deadlocks" claim was wrong
-
-The ablation knob used by the 2x2 harness and by this audit's `FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC`
-gate had a bug: on the aliased layout its `sync_warp` branch at the post-P-store site
-never called `pipeline_S_P.consumer_release`, so the MMA warp's pre-PV wait starved and
-every such build hung. The hang was the knob, not the kernel. Mutant M9 is unaffected
-(it races the MMA's next QK against the P store inside the split path and fails with
-wrong values, as reported above).
-
-What replaces the claim, with evidence in `agent_space/sync_warp_independence.md`:
-
-- `sync_warp` is safe by construction at the two mbarrier-fronted sites (post-P-store
-  S_P/LSE release; dS/dPsum signal) on **either** layout — the T3 arrival-count
-  argument above needs no dealiasing.
-- It is **unsafe** at the two alias-guard sites on the aliased layout: the t2r/r2t
-  partition (`agent_space/artifacts/tmem_layout_trace.txt`) places warp w's P (dS)
-  stores under warp w+4's S (dP) reads in the same TMEM lanes, a cross-warp WAR. The
-  fixed-knob bisection shows wrong gradients for every site subset containing both the
-  post-P-store site and the dP->dS guard, bit-exact otherwise — i.e. the guard's
-  window is only masked while the CTA barrier upstream re-converges the warps.
-- The minimal correct join at those two sites is a 64-thread barrier per TMEM lane quad
-  (`FA_PAIR_BARRIER_BD=1`, experimental), since only warps w and w+4 conflict.
-
-Lesson for this audit's method: a liveness failure in an *ablation arm* must be
-root-caused like any other hang before it is promoted to a design claim. The
-"deadlocks (measured)" sentence skipped the printf-bisection step that
-`AI/DEBUG_METHODOLOGY.md` requires, and a one-line code-reading would have found it.

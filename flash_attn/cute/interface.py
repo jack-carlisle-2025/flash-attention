@@ -2385,9 +2385,6 @@ def _flash_attn_bwd(
             cu_total_m_blocks_k is not None,
             split_P_dS,
             warp_sync,
-            os.environ.get("FA_WARPSYNC_SITES"),  # bisection knob read in the kernel ctor
-            os.environ.get("FA_PAIR_BARRIER_BD"),
-            os.environ.get("FA_MMA_QK_FIRST"),
         )
 
     if compile_key not in _flash_attn_bwd.compile_cache:

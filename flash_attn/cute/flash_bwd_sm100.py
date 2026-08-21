@@ -181,10 +181,16 @@ class FlashAttentionBackwardSm100:
         #   D = dP->dS alias guard                                   [non-split only]
         #   E = dS / dPsum signal
         _sites = os.environ.get("FA_WARPSYNC_SITES")
-        # "NONE" means no site uses sync_warp (all keep the CTA-wide barrier); unset
-        # means all four do. An empty string must not silently mean "all".
-        self.ws_sites = set("BCDE") if _sites is None else (
-            set() if _sites.upper() in ("", "NONE") else set(_sites.upper()))
+        # "NONE" means no site uses sync_warp (all keep the CTA-wide barrier). Unset
+        # means the default for the layout: on the dealiased layout all four sites
+        # (B and D do not exist there); on the aliased layout only C and E -- B and D
+        # are cross-warp alias guards there (warp w's P/dS store lands under warp
+        # w+4's S/dP read, see agent_space/sync_warp_independence.md) and must keep a
+        # real join. An empty string must not silently mean "all".
+        if _sites is None:
+            self.ws_sites = set("BCDE") if self.split_P_dS else set("CE")
+        else:
+            self.ws_sites = set() if _sites.upper() in ("", "NONE") else set(_sites.upper())
         # Experimental (aliased layout only): at the two alias-guard sites B and D, join
         # only the two warps that share a TMEM lane quad (warp w and w+4) with a
         # 64-thread named barrier instead of the 256-thread compute barrier. The t2r/r2t
@@ -193,16 +199,20 @@ class FlashAttentionBackwardSm100:
         # weakest join that still guards them by construction. Takes precedence over
         # "B"/"D" in ws_sites.
         self.pair_barrier_bd = os.environ.get("FA_PAIR_BARRIER_BD") == "1"
-        # warp_sync on the aliased layout is an experimental/ablation configuration.
-        # The hang previously attributed to it was a missing mbarrier arrive in the
-        # ablation knob (see site C below), since fixed. Sites B and D remain genuine
-        # cross-warp alias guards on this layout (see agent_space/sync_warp_independence.md),
-        # so the combination is gated until that analysis is closed out.
-        if self.warp_sync and not self.split_P_dS:
-            assert os.environ.get("FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC") == "1", (
-                "warp_sync=True with split_P_dS=False is an ablation-only configuration. "
-                "Set FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC=1 to build it."
-            )
+        # warp_sync=True with split_P_dS=False is valid with the default sites (C, E):
+        # every weakened barrier fronts an 8-arrival mbarrier. Weakening B or D on the
+        # aliased layout produces wrong gradients (measured: every site subset containing
+        # both C and D fails bit-exactness), so that is refused unless explicitly
+        # requested for bisection. (An earlier version of this knob hung in this
+        # configuration because its site-C arm omitted the pipeline_S_P arrive; that
+        # was the knob, not the kernel.)
+        if self.warp_sync and not self.split_P_dS and not self.pair_barrier_bd:
+            if self.ws_sites & set("BD"):
+                assert os.environ.get("FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC") == "1", (
+                    "FA_WARPSYNC_SITES includes B or D on the aliased layout (split_P_dS=False): "
+                    "those sites are cross-warp alias guards and sync_warp there races. Set "
+                    "FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC=1 only to reproduce the bisection."
+                )
 
         self.reduce_warp_ids = (0, 1, 2, 3)
         self.compute_warp_ids = (4, 5, 6, 7, 8, 9, 10, 11)

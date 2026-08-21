@@ -248,6 +248,9 @@ refused in this container.
    non-deterministic slice), but **correct its text**: the "deadlocks" claims become the
    B/D-cross-warp statement (already edited into `PR_DESCRIPTION_hd64_bwd.md` and
    `PR_BODY_2804.md`; re-run `update_pr_2804.sh`).
+1b. **Consider sync-only (`warp_sync=True, split_P_dS=False`, now a valid
+   configuration) as the default for `deterministic=True` and for small grids** — it is
+   ≥ the PR there and has no regression cells (section 8).
 2. **Treat the sync-only variant as the hdim-128 follow-up.** `CEpair` delivers most of
    the dense win without TMEM. For hdim 128 the sites and mbarrier arrival counts need
    re-deriving (2-CTA path, different pipelines, `pipeline_dS` doubling as the S-read
@@ -313,6 +316,65 @@ campaign (+1.3% dealias-only, +4-7% both) and it is the one the PR's own regress
 (deterministic dense MQA/GQA) lives in; treat "+4-7% deterministic" in the PR
 description as not robust across days on this box. Not investigated further here
 (out of scope for the sync_warp question; see "Open items").
+
+
+
+## 8. Knob fixed for real: `warp_sync=True, split_P_dS=False` is now a valid configuration
+
+Follow-up to sections 1-5. Two changes:
+
+- `FlashAttentionBackwardSm100.__init__`: with `FA_WARPSYNC_SITES` unset, the aliased
+  layout now defaults to `ws_sites = {C, E}` (the dealiased layout keeps `{B, C, D, E}`,
+  where B and D do not exist). `FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC=1` is required
+  only when `FA_WARPSYNC_SITES` explicitly names B or D on the aliased layout without
+  `FA_PAIR_BARRIER_BD=1` — i.e. the bisection's known-wrong builds.
+- `bench_hd64_2x2.py`: the `warpsync` arm is no longer marked invalid, and a fifth arm
+  `warpsync_pair` (`FA_PAIR_BARRIER_BD=1`) is added. Arms now carry an env dict; the
+  knobs are in the JIT compile key so one process builds all five kernels. The
+  bit-exact-vs-baseline gate on deterministic configs is unchanged, so a regression
+  would show as EXCLUDED rather than a number.
+
+### 2x2 (now 2x2+1) rerun, same regime as the 08-20 campaign
+
+`agent_space/bench_hd64_2x2.py --sweep all --rounds 5` → `artifacts/bench_2x2_all_2026-08-21.json`,
+`bench_2x2_run_2026-08-21.log`; full 124-row TFLOP/s table in
+`artifacts/bench_2x2_table_2026-08-21.md` (`render_2x2_table.py`). `do_bench` 5/10 ms,
+5 rotating rounds, 45 s soak — the same burst-leaning regime as the 08-20 campaign, so
+compare against that table, not against section 5's sustained numbers. **Correctness
+gate: 0 exclusions** — `warpsync` and `warpsync_pair` are bit-exact vs baseline on all
+62 deterministic configs.
+
+| slice (geomean vs baseline) | n | dealias | **warpsync** (C/E) | **warpsync_pair** | both (PR) |
+|---|--:|--:|--:|--:|--:|
+| all | 124 | 1.006x | 1.025x | 1.029x | 1.048x |
+| non-deterministic | 62 | 1.012x | 1.040x | 1.050x | 1.089x |
+| deterministic | 62 | 0.999x | 1.010x | 1.009x | 1.009x |
+| non-det dense (MHA/GQA/MQA) | 26 | 1.000x | 1.057x | 1.064x | 1.080x |
+| non-det causal | 24 | 1.022x | 1.024x | 1.040x | 1.104x |
+| non-det MHA 32:32 dense | 10 | 0.981x | 1.085x | 1.084x | 1.089x |
+| non-det MHA 32:32 causal | 10 | 1.009x | 1.027x | 1.024x | 1.102x |
+| varlen | 12 | 1.004x | 1.036x | 1.035x | 1.047x |
+| local | 12 | 1.015x | 1.008x | 1.010x | 1.043x |
+| fp16 | 12 | 0.990x | 1.035x | 1.035x | 1.053x |
+
+Reading (Inferred):
+
+- Sync-only at C/E captures **essentially all of the PR's dense-MHA win** (1.085x vs
+  1.089x on 32:32 dense; on s4k/s8k it is ahead: 805 vs 781, 810 vs 803 TF/s) and ~70%
+  of the dense win overall; on **causal** it is a quarter of it (1.024x vs 1.104x) — same
+  split as the sustained run in section 5.
+- The pair barrier is worth +1-2 points on GQA/MQA dense and causal (it lets the four
+  lane quads drift independently), nothing on MHA 32:32.
+- The small-grid configs (b1, h4:4) are where `warpsync_pair` **beats** the PR
+  (1.138x vs 1.127x at s16k; 1.096x vs 1.079x at s4k): there the dealiased handshake's
+  extra P pipeline costs more than it gains and per-warp signalling is the whole win.
+- **Deterministic**: `warpsync` is ≥ `both` on 50 of 62 configs and never below 0.995x,
+  whereas `both` regresses to 0.976-0.986x on h4:4 and dense MHA/MQA ≥ 4k. Sync-only is
+  the better deterministic default; the PR's deterministic regressions track the
+  `dealias` arm (0.979-0.987x in those cells), as the 08-20 report already inferred.
+- Whole-campaign drift vs 08-20: `both` 1.048x today vs 1.070x, `dealias` 1.006x vs
+  1.027x; baselines today are 1-3% faster. Unlocked clocks; the arms within a run are
+  paired, the two days are not.
 
 
 ## Corrections to ship

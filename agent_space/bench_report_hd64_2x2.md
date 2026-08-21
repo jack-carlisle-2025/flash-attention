@@ -21,8 +21,12 @@ pre-PV wait could never complete. With that arrive restored, no barrier subset h
 What is true is weaker: `sync_warp` is safe at the two mbarrier-fronted sites (C, E) and
 **unsafe** (wrong gradients, not a hang) at the two alias-guard sites (B, D), because the
 r2t partition makes the P-over-S and dS-over-dP aliases cross-warp. The cell is now
-measured as arms `CE` / `CEpair` / `BCDE` in `agent_space/sync_warp_independence.md`,
-section 5. The paragraph below is kept as originally written for the record.
+measured: under sustained load as arms `CE` / `CEpair` / `BCDE` in
+`agent_space/sync_warp_independence.md`, section 5, and in this harness's own regime
+(arms `warpsync` / `warpsync_pair`, 124 configs) in
+`artifacts/bench_2x2_all_2026-08-21.json` / `bench_2x2_run_2026-08-21.log`, rendered in
+section 8 of the same document. The paragraph below is kept as originally written for
+the record.
 
 `warp_sync` without the dealiasing **hangs** (see erratum above). With P aliased onto S and dS onto dP the CTA-wide barriers are load-bearing, and removing them lets the compute warps drift far enough apart to miss a 1-stage mbarrier phase; the launch never returns. Probed out of process under a timeout: **no completion in 240 s**, forward reached, backward never returned (`agent_space/artifacts/bench_2x2_run.log`). The race audit independently caught this as mutant M9. The kernel now refuses the combination unless `FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC=1` is set, so it cannot be reached by accident.
 

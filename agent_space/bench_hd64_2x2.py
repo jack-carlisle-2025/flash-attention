@@ -9,15 +9,21 @@ they happened to land together:
     arm            split_P_dS  warp_sync   what it is
     baseline           F           F       pre-PR main
     dealias            T           F       optimization 1 alone
-    warpsync           F           T       optimization 2 alone -- INVALID, see below
+    warpsync           F           T       optimization 2 alone, at the two sites where it
+                                           is safe on the aliased layout (C/E; the B/D
+                                           alias guards keep the CTA barrier)
+    warpsync_pair      F           T       as warpsync, but B/D use a 64-thread barrier
+                                           per TMEM lane quad (FA_PAIR_BARRIER_BD=1)
     both               T           T       what the PR currently ships
 
-`warpsync` (dealias off, sync weakened) is not a shippable configuration: with P
-aliased onto S and dS onto dP, the CTA-wide barriers are what stop one warp
-writing P while another still reads S. The race audit's mutant M9 caught it as a
-bit mismatch in 14 s. It is included because a 2x2 with a hole in it invites
-someone to assume the hole is fine; the harness runs it, gates it on correctness,
-and reports the failure instead of a throughput number.
+History: `warpsync` was reported as DEADLOCKING in the first version of this harness.
+That was a bug in the kernel's ablation knob (its site-C sync_warp arm omitted the
+pipeline_S_P arrive), not a property of the kernel; see
+agent_space/sync_warp_independence.md. With the knob fixed, warp_sync on the aliased
+layout defaults to sites C and E and is correct by construction; sync_warp at B or D on
+that layout is wrong (cross-warp alias) and the kernel refuses it unless explicitly
+unlocked for bisection. Every arm is still gated on bit-exactness vs baseline on the
+deterministic configs, so a regression there shows up as EXCLUDED, not as a number.
 
 Method (following the conventions in benchmarks/benchmark_attn.py and the
 reporting style of merged perf PRs, e.g. #2488 / #2642 / #2738):
@@ -68,12 +74,15 @@ from flash_attn.cute.interface import (
 
 BWD_FLOPS_MULT = 2.5  # benchmarks/benchmark_attn.py:516
 
-# (name, split_P_dS, warp_sync, expected_valid)
+# (name, split_P_dS, warp_sync, expected_valid, env)
+# env: knobs the kernel ctor reads; they are part of the JIT compile key, so switching
+# them per arm inside one process builds distinct kernels.
 ARMS = [
-    ("baseline", False, False, True),
-    ("dealias", True, False, True),
-    ("warpsync", False, True, False),
-    ("both", True, True, True),
+    ("baseline", False, False, True, {"FA_PAIR_BARRIER_BD": "0"}),
+    ("dealias", True, False, True, {"FA_PAIR_BARRIER_BD": "0"}),
+    ("warpsync", False, True, True, {"FA_PAIR_BARRIER_BD": "0"}),
+    ("warpsync_pair", False, True, True, {"FA_PAIR_BARRIER_BD": "1"}),
+    ("both", True, True, True, {"FA_PAIR_BARRIER_BD": "0"}),
 ]
 VALID_ARMS = [a[0] for a in ARMS if a[3]]
 INVALID_PROBE = {}   # filled by --probe-invalid, carried into the results json
@@ -286,14 +295,19 @@ def forward(cfg, t):
     return out, lse
 
 
-def bwd_callable(cfg, t, out, lse, split_P_dS, warp_sync):
+def bwd_callable(cfg, t, out, lse, split_P_dS, warp_sync, env=None):
     kw = dict(causal=cfg.causal, window_size_left=cfg.window[0],
               window_size_right=cfg.window[1], deterministic=cfg.deterministic,
               split_P_dS=split_P_dS, warp_sync=warp_sync)
     if cfg.varlen:
         kw.update(cu_seqlens_q=t["cu_seqlens_q"], cu_seqlens_k=t["cu_seqlens_k"],
                   max_seqlen_q=t["max_seqlen_q"], max_seqlen_k=t["max_seqlen_k"])
-    return lambda: _flash_attn_bwd(t["q"], t["k"], t["v"], out, t["dout"], lse, **kw)[:3]
+    env = dict(env or {})
+    os.environ.pop("FA_WARPSYNC_SITES", None)   # always the layout default
+    def fn():
+        os.environ.update(env)
+        return _flash_attn_bwd(t["q"], t["k"], t["v"], out, t["dout"], lse, **kw)[:3]
+    return fn
 
 
 def cfg_flops(cfg):
@@ -333,19 +347,16 @@ def measure_config(cfg, rounds, warmup, rep, arm_timeout_s, verbose=True):
     fns, results = {}, {}
 
     ref = None
-    for name, de, ws, expect_valid in ARMS:
+    for name, de, ws, expect_valid, env in ARMS:
         rec = {"times": [], "valid": True, "note": "", "expected_valid": expect_valid}
         if not expect_valid:
-            # Do NOT run this in-process. The (dealias off, sync on) arm deadlocks:
-            # without the CTA-wide join the compute warps drift apart, a 1-stage
-            # mbarrier phase is missed, and the launch never returns -- it would take
-            # the whole sweep with it. Characterized once, out of process, under a
-            # timeout: see `--probe-invalid`.
+            # Arms marked invalid are not run in-process (a hang would take the sweep
+            # with it); characterize them with `--probe-invalid`. None currently.
             rec.update(valid=False, note="known-invalid arm; probed out of process")
             results[name] = rec
             continue
         try:
-            fn = bwd_callable(cfg, t, out, lse, de, ws)
+            fn = bwd_callable(cfg, t, out, lse, de, ws, env)
             grads = fn()          # compile + one execution
             torch.cuda.synchronize()
             if not all(torch.isfinite(x).all().item() for x in grads):
@@ -562,15 +573,13 @@ def probe_invalid(timeout_s):
     import subprocess
 
     verdicts = {}
-    for name, de, ws, expect_valid in ARMS:
+    for name, de, ws, expect_valid, arm_env in ARMS:
         if expect_valid:
             continue
         cmd = [sys.executable, os.path.abspath(__file__), "--probe-arm",
                f"{int(de)},{int(ws)},1"]
-        # The kernel refuses this combination unless explicitly unlocked, because it
-        # deadlocks. The ablation is the one legitimate reason to build it.
         env = dict(os.environ, PYTHONWARNINGS="ignore",
-                   FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC="1")
+                   FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC="1", **arm_env)
         t0 = time.time()
         try:
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s,

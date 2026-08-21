@@ -59,9 +59,10 @@ differential `compute-sanitizer` pass (all four tools, both knob settings) repor
 signature in the kernel; and the suite's sensitivity was measured with sabotage mutants —
 re-aliasing P or dS with the barriers removed is caught within seconds, while a
 semantically neutral edit passes. The d=64 subsets of
-`test_flash_attn_output` and `test_varlen` pass (4410/4416 runnable cases; the 6
-failures are the bf16 learnable-sink `dSink` tolerance check and fail identically on
-`main` at 0251105, so they are pre-existing).
+`test_flash_attn_output` and `test_varlen` pass (4410/4416 runnable cases), and so does
+the hdim 128/192/256 subset of `test_flash_attn_output` (6390/6396), confirming the other
+head dims are untouched. The 12 failures are all the bf16 learnable-sink `dSink`
+tolerance check and fail identically on `main` at 0251105, so they are pre-existing.
 
 ---
 

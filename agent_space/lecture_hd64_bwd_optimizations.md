@@ -7,8 +7,8 @@ for the shapes where they apply.
 
 ## 0. The math
 
-Forward, per head, with softmax scale $\tau$ (and the forward's saved row log-sum-exp
-$L$):
+Forward, per head, with softmax scale $\tau$ (the API's `softmax_scale`, default
+$1/\sqrt{d}$) and the forward's saved row log-sum-exp $L$:
 
 $$
 S = \tau\, Q K^\top,\qquad P = \mathrm{softmax}(S) = \exp(S - L),\qquad O = P V .

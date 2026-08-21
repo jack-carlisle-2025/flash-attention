@@ -102,5 +102,7 @@ per-warp site fronts an 8-arrival mbarrier; dynamically, bit-exact vs baseline a
 sweep, under SM contention and under a liveness watchdog (405 tests); differential
 `compute-sanitizer` reports no new signature in the kernel; and the suite's sensitivity
 is measured with sabotage mutants — re-aliasing P or dS with the barriers removed is
-caught in under 15 s, a semantically-neutral edit passes. The d=64 subsets of
-`test_flash_attn_output` and `test_varlen` (6936 tests) pass.
+caught in ~15 s, a semantically-neutral edit passes. The d=64 subsets of
+`test_flash_attn_output` and `test_varlen` pass (4410/4416 runnable cases; the 6
+failures are the bf16 learnable-sink `dSink` tolerance check and reproduce identically
+with both knobs off, so they are pre-existing).

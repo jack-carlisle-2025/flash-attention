@@ -283,7 +283,7 @@ so no result can come from a stale cubin.
   four tools. Pre-existing signatures on both paths only (see the table above).
 * **Layer 6** — 20 min soak at `RACE_SOAK=1` (repeat counts x20): 7/7 rounds pass.
 * **Layer 5** — the three address-level mutants (M7, M8, **M9**) are each caught
-  in under 15 s. `CONTROL_neutral_edit` passes, so the suite is not reacting to
+  in about 15 s. `CONTROL_neutral_edit` passes, so the suite is not reacting to
   codegen churn. `ISO_dealias_only` passes, so the two optimizations are
   independently sound rather than mutually compensating.
 

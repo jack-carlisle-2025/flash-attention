@@ -2,7 +2,7 @@
 =================================== FAILURES ===================================
 _ TestDifferentialBitExact.test_split_matches_baseline[b2_sq384_sk384_h4x4_bf16] _
 
-self = <test_hd64_split_pds_race.TestDifferentialBitExact object at 0x7fc44a21a7e0>
+self = <test_hd64_split_pds_race.TestDifferentialBitExact object at 0x7fce6b3534a0>
 cfg = (2, 384, 384, 4, 4, False, ...)
 
     @pytest.mark.parametrize("cfg", DENSE_CONFIGS, ids=_cfg_id)
@@ -13,7 +13,7 @@ cfg = (2, 384, 384, 4, 4, False, ...)
         split = _backward(inp, out, lse, split_P_dS=True)
 >       _assert_bitwise(base, split, "split_P_dS=True vs False", _cfg_id(cfg))
 
-/workspace/wt-bwd/tests/cute/test_hd64_split_pds_race.py:471: 
+/workspace/flash-attention/tests/cute/test_hd64_split_pds_race.py:506: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 a = (tensor([[[[-0.0583,  0.1768,  0.0427,  ...,  0.1992,  0.1436,  0.1196],
@@ -38,10 +38,10 @@ label = 'split_P_dS=True vs False', cfg_id = 'b2_sq384_sk384_h4x4_bf16'
                 f"deterministic=True makes this kernel bitwise reproducible, so any "
                 f"difference is a defect, not numerical noise."
             )
-E           AssertionError: split_P_dS=True vs False [b2_sq384_sk384_h4x4_bf16]: dq differs in 8142/196608 elements; max |delta|=0.246826 at flat index 140241 (-0.306640625 vs -0.059814453125). deterministic=True makes this kernel bitwise reproducible, so any difference is a defect, not numerical noise.
+E           AssertionError: split_P_dS=True vs False [b2_sq384_sk384_h4x4_bf16]: dq differs in 13232/196608 elements; max |delta|=0.193848 at flat index 38205 (-0.158203125 vs 0.03564453125). deterministic=True makes this kernel bitwise reproducible, so any difference is a defect, not numerical noise.
 
-/workspace/wt-bwd/tests/cute/test_hd64_split_pds_race.py:443: AssertionError
+/workspace/flash-attention/tests/cute/test_hd64_split_pds_race.py:478: AssertionError
 =========================== short test summary info ============================
-FAILED ../../workspace/wt-bwd/tests/cute/test_hd64_split_pds_race.py::TestDifferentialBitExact::test_split_matches_baseline[b2_sq384_sk384_h4x4_bf16]
+FAILED ../../workspace/flash-attention/tests/cute/test_hd64_split_pds_race.py::TestDifferentialBitExact::test_split_matches_baseline[b2_sq384_sk384_h4x4_bf16]
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 1 passed, 315 deselected in 12.73s
+1 failed, 1 passed, 443 deselected in 12.94s

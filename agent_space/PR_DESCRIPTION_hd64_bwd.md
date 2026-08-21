@@ -1,5 +1,7 @@
 [CuTe] Speed up SM100 hdim-64 bwd: dedicated P/dS TMEM slots + per-warp signalling
 
+hdim-64 SM100 backward: +4.9% to +10.0% on every non-deterministic config measured (B200, bf16, sustained load; geomean +7.4%), +1–2% with `deterministic=True`, no config slower. MHA dense s16k 768 → 833 TF/s, s32k 778 → 847; GQA 32:8 causal s16k +10.0%. Bit-identical gradients in deterministic mode. hdim 128 and every other path (2CTA, hdim 192/256, SM80/90/120) untouched.
+
 Before. In the hdim-64 1-CTA SM100 backward, P aliases S and dS aliases dP in TMEM,
 and the eight compute warps meet at a CTA-wide barrier four times per KV tile: twice to
 order the overwrites (every warp must finish reading S / dP before any warp writes P /
@@ -18,22 +20,9 @@ per-warp: each warp fences its own stores, `sync_warp`s, and has one elected lan
 on the pipeline mbarrier — which already expects one arrival per compute warp. The main
 loop runs with no CTA-wide barrier at all.
 
-Results (B200, bf16, 64k tokens, 32 q heads, sustained-load CUDA-event medians,
-unlocked clocks): +4.9% to +10.0% on every non-deterministic config measured, geomean
-+7.4%; deterministic +1% to +2%; no config slower. MHA dense s16k 768 → 833 TF/s,
-s32k 778 → 847. hdim 128 and every other path (2CTA, hdim 192/256, SM80/90/120) are
-untouched.
-
-| slice (sustained, 22 configs) | speed-up |
-|---|---|
-| MHA dense, s1k → s32k | +5.0% → +8.8% |
-| MHA causal, s1k → s32k | +4.9% → +7.9% |
-| GQA 32:8 dense / causal, s4k–s16k | +7.6–8.5% / +8.1–10.0% |
-| fp16 s8k dense / causal | +7.8% / +7.7% |
-| deterministic MHA dense / causal, s4k–s16k | +0.9–1.3% / +1.4–1.9% |
-
 Why it works. Two independent mechanisms, each behind its own knob (both in the JIT
-cache key, so the baseline stays selectable for A/B):
+cache key, so the baseline stays selectable for A/B; measured separately in the ablation
+at the end):
 
 1. `split_P_dS` — dedicated TMEM slots for P and dS. Removes the alias guards and the
    QK-after-PV serialisation, at the cost of a second handshake (an S-read release plus
@@ -48,6 +37,42 @@ cache key, so the baseline stays selectable for A/B):
    P (dS) columns under warp w+4's S (dP) lanes, so those hazards are cross-warp and the
    guards must stay CTA-wide. Hence on the aliased layout only two of the four barriers
    can go per-warp; on the dealiased layout all four can.
+
+Default policy. Both knobs default on whenever the shape is eligible (1-CTA, 128×128
+tiles, hdim 64), except deterministic causal, which uses the aliased layout with
+per-warp signalling. There the semaphore-serialised dQ reduce paces the kernel, the two
+arms are within 2% of each other and of baseline, and the aliased layout has no cell
+below 0.995x in the 124-config sweep (below) while the dealiased one has four at 0.985–0.99x (long-sequence
+MQA/GQA/varlen). Under this rule no cell of the 124-config sweep is below 0.994x.
+
+Correctness. Neither knob changes arithmetic or reduction order, so with
+`deterministic=True` dq/dk/dv are bit-identical to baseline under every knob
+combination — checked on every deterministic cell of the 124-config sweep below, and by a
+dedicated race audit (`tests/cute/test_hd64_split_pds_race.py`,
+`AI/RACE_AUDIT_HD64_SPLIT_PDS.md`): by construction the dealiasing shrinks the set of
+overlapping TMEM regions from four pairs to the one pre-existing dP×dQ pair and every
+per-warp site fronts an 8-arrival mbarrier; dynamically, bit-exact vs baseline across
+`main_loop_iters` 0–64, both iteration parities, ragged and varlen seqlens, an occupancy
+sweep, under SM contention and under a liveness watchdog (405 tests); differential
+`compute-sanitizer` reports no new signature in the kernel; and the suite's sensitivity
+is measured with sabotage mutants — re-aliasing P or dS with the barriers removed is
+caught in ~15 s, a semantically-neutral edit passes. The d=64 subsets of
+`test_flash_attn_output` and `test_varlen` pass (4410/4416 runnable cases; the 6
+failures are the bf16 learnable-sink `dSink` tolerance check and reproduce identically
+with both knobs off, so they are pre-existing).
+
+---
+
+Performance. Sustained-load CUDA-event medians, B200, bf16 unless stated, 64k tokens,
+32 q heads, unlocked clocks; speed-up of the default configuration over baseline:
+
+| slice (sustained, 22 configs) | speed-up |
+|---|---|
+| MHA dense, s1k → s32k | +5.0% → +8.8% |
+| MHA causal, s1k → s32k | +4.9% → +7.9% |
+| GQA 32:8 dense / causal, s4k–s16k | +7.6–8.5% / +8.1–10.0% |
+| fp16 s8k dense / causal | +7.8% / +7.7% |
+| deterministic MHA dense / causal, s4k–s16k | +0.9–1.3% / +1.4–1.9% |
 
 Ablation. 2×2 over the two knobs, 124 hdim-64 configs (s512–s32k; MHA/GQA/MQA;
 dense/causal/local/varlen; bf16/fp16; deterministic and not), `do_bench` 5/10 ms, five
@@ -79,32 +104,9 @@ both 1.064x, default 1.063x. Reading:
   cannot, and those are the ones that matter once the tile loop is short (causal, local,
   small grids).
 
-Default policy. Both knobs default on whenever the shape is eligible (1-CTA, 128×128
-tiles, hdim 64), except deterministic causal, which uses the aliased layout with
-per-warp signalling. There the semaphore-serialised dQ reduce paces the kernel, the two
-arms are within 2% of each other and of baseline, and the aliased layout has no cell
-below 0.995x in the sweep while the dealiased one has four at 0.985–0.99x (long-sequence
-MQA/GQA/varlen). Under this rule no cell of the 124-config sweep is below 0.994x.
-
 Measurement. Back-to-back call trains with per-iteration CUDA events, arms
 interleaved with rotating order, first iteration per train dropped, median — the
 training-representative regime on a power-capped part. Bursty timing (≥ 100 ms idle
 between launches, e.g. `do_bench` defaults in a fresh process) credits this kernel with
 extra boost headroom and inflates its ratio to as much as 1.2x at long seqlen; such
 numbers are not quoted here.
-
-Correctness. Neither knob changes arithmetic or reduction order, so with
-`deterministic=True` dq/dk/dv are bit-identical to baseline under every knob
-combination — checked on every deterministic cell of the sweep above, and by a
-dedicated race audit (`tests/cute/test_hd64_split_pds_race.py`,
-`AI/RACE_AUDIT_HD64_SPLIT_PDS.md`): by construction the dealiasing shrinks the set of
-overlapping TMEM regions from four pairs to the one pre-existing dP×dQ pair and every
-per-warp site fronts an 8-arrival mbarrier; dynamically, bit-exact vs baseline across
-`main_loop_iters` 0–64, both iteration parities, ragged and varlen seqlens, an occupancy
-sweep, under SM contention and under a liveness watchdog (405 tests); differential
-`compute-sanitizer` reports no new signature in the kernel; and the suite's sensitivity
-is measured with sabotage mutants — re-aliasing P or dS with the barriers removed is
-caught in ~15 s, a semantically-neutral edit passes. The d=64 subsets of
-`test_flash_attn_output` and `test_varlen` pass (4410/4416 runnable cases; the 6
-failures are the bf16 learnable-sink `dSink` tolerance check and reproduce identically
-with both knobs off, so they are pre-existing).

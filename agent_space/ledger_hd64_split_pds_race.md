@@ -161,6 +161,19 @@ blind" from "there is nothing to see".
   changes. But its absence is *unobservable* from outside the kernel in this
   schedule, which is why M3 is MISSED and why that MISS is not a suite defect.
 
+### T8 — "warp_sync without split_P_dS deadlocks" (added 2026-08-21)
+- **Theory (as shipped in the PR text):** on the aliased layout the CTA-wide barriers
+  are load-bearing and weakening them hangs the kernel.
+- **Predicts:** the hang survives when every mbarrier arrive is kept in place; and a
+  printf bisection shows the MMA warp parked on a wait whose arrivals were all issued.
+- **Falsified by:** finding a site whose `sync_warp` arm simply omits an arrive.
+- **Status: FALSIFIED.** Site C's `sync_warp` arm omitted `pipeline_S_P.consumer_release`
+  (e5d2f8a, 1589002). With the arrive restored no subset of sites hangs; subsets
+  containing both C and D give **wrong values** instead (cross-warp alias at B/D, see
+  `agent_space/sync_warp_independence.md` and `artifacts/bisect_matrix_fixedknob.txt`).
+  The correct statement: C/E are safe per-warp on either layout; B/D are genuine
+  cross-warp guards on the aliased layout.
+
 ### T6 — Suite sensitivity (meta-theory, the load-bearing one)
 - **Theory:** a green race suite means nothing unless the suite has been shown
   to fail on a real race of this exact class.

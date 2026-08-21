@@ -1,3 +1,10 @@
+> **CLOSED 2026-08-21.** The open thread below is resolved in
+> `agent_space/sync_warp_independence.md`: the site-C hang was a missing
+> `pipeline_S_P.consumer_release` in the ablation knob's `sync_warp` arm (not a protocol
+> property), sites C/E are safe per-warp, sites B/D are genuine cross-warp alias guards
+> (`tmem_layout_trace.txt`), and the remaining matrix cells are now measured. Kept for
+> the record; the "leading hypothesis" here is retired.
+
 # WIP — where we stopped, and the open thread
 
 Status at end of session. Nothing here is finished; the bisection below is the live

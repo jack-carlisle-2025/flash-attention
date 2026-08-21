@@ -185,16 +185,23 @@ class FlashAttentionBackwardSm100:
         # means all four do. An empty string must not silently mean "all".
         self.ws_sites = set("BCDE") if _sites is None else (
             set() if _sites.upper() in ("", "NONE") else set(_sites.upper()))
-        # Refuse the deadlocking combination outright. Measured: it hangs -- the
-        # compute warps drift apart without the CTA-wide join and a 1-stage mbarrier
-        # phase is missed, so the launch never returns. Only the 2x2 ablation has any
-        # reason to build it, and it does so out of process under a timeout.
+        # Experimental (aliased layout only): at the two alias-guard sites B and D, join
+        # only the two warps that share a TMEM lane quad (warp w and w+4) with a
+        # 64-thread named barrier instead of the 256-thread compute barrier. The t2r/r2t
+        # partition gives warp w lanes [32w, 32w+32) in both warpgroups, so the P-over-S
+        # and dS-over-dP WAR hazards are confined to that pair; the pair barrier is the
+        # weakest join that still guards them by construction. Takes precedence over
+        # "B"/"D" in ws_sites.
+        self.pair_barrier_bd = os.environ.get("FA_PAIR_BARRIER_BD") == "1"
+        # warp_sync on the aliased layout is an experimental/ablation configuration.
+        # The hang previously attributed to it was a missing mbarrier arrive in the
+        # ablation knob (see site C below), since fixed. Sites B and D remain genuine
+        # cross-warp alias guards on this layout (see agent_space/sync_warp_independence.md),
+        # so the combination is gated until that analysis is closed out.
         if self.warp_sync and not self.split_P_dS:
             assert os.environ.get("FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC") == "1", (
-                "warp_sync=True with split_P_dS=False deadlocks: the CTA-wide barriers "
-                "are load-bearing while P aliases S and dS aliases dP. Set "
-                "FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC=1 only to reproduce the "
-                "ablation."
+                "warp_sync=True with split_P_dS=False is an ablation-only configuration. "
+                "Set FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC=1 to build it."
             )
 
         self.reduce_warp_ids = (0, 1, 2, 3)
@@ -3362,7 +3369,13 @@ class FlashAttentionBackwardSm100:
                             # while another warp is still reading S from tmem. This one is
                             # load-bearing whenever P aliases S, which is why warp_sync
                             # without split_P_dS is invalid.
-                            if const_expr(self.warp_sync and "B" in self.ws_sites):
+                            if const_expr(self.pair_barrier_bd):
+                                cute.arch.barrier(
+                                    barrier_id=int(NamedBarrierBwdSm100.ComputePair0)
+                                    + warp_idx % 4,
+                                    number_of_threads=2 * cute.arch.WARP_SIZE,
+                                )
+                            elif const_expr(self.warp_sync and "B" in self.ws_sites):
                                 cute.arch.sync_warp()
                             else:
                                 self.compute_sync_barrier.arrive_and_wait()
@@ -3383,10 +3396,19 @@ class FlashAttentionBackwardSm100:
                     with cute.arch.elect_one():
                         pipeline_P.producer_commit(producer_state_P)
                     producer_state_P.advance()
-                elif const_expr(self.warp_sync and "C" in self.ws_sites):
-                    cute.arch.sync_warp()
                 else:
-                    self.compute_sync_barrier.arrive_and_wait()
+                    # Aliased layout: the fused S_P handshake. One mbarrier (8 arrivals, one
+                    # per compute warp) signals "this warp has read S and written P"; the MMA
+                    # warp waits on it before PV_i and issues QK_{i+1} only after PV_i, so
+                    # per-warp convergence is sufficient here -- the mbarrier is the join.
+                    # NOTE: an earlier version of this knob put the consumer_release inside
+                    # the barrier arm only, so the sync_warp arm never arrived and the MMA
+                    # warp's pre-PV wait hung. That hang -- not a protocol property -- is
+                    # what was measured as "warp_sync without split_P_dS deadlocks".
+                    if const_expr(self.warp_sync and "C" in self.ws_sites):
+                        cute.arch.sync_warp()
+                    else:
+                        self.compute_sync_barrier.arrive_and_wait()
                     if const_expr(not self.tile_hdim == 192):
                         # Signal tmem store P completion with pipeline_S_P
                         with cute.arch.elect_one():
@@ -3415,7 +3437,12 @@ class FlashAttentionBackwardSm100:
                     if const_expr(not self.split_P_dS):
                         # All warps must load their dP stage before any warp overwrites it with
                         # dS. Load-bearing whenever dS aliases dP.
-                        if const_expr(self.warp_sync and "D" in self.ws_sites):
+                        if const_expr(self.pair_barrier_bd):
+                            cute.arch.barrier(
+                                barrier_id=int(NamedBarrierBwdSm100.ComputePair0) + warp_idx % 4,
+                                number_of_threads=2 * cute.arch.WARP_SIZE,
+                            )
+                        elif const_expr(self.warp_sync and "D" in self.ws_sites):
                             cute.arch.sync_warp()
                         else:
                             self.compute_sync_barrier.arrive_and_wait()

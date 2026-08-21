@@ -314,3 +314,34 @@ catch the injected races listed in Layer 5.
   this kernel at all. That is the single largest hole in the evidence for
   optimization 2, and it is why Layer 0's arrival-count argument is load-bearing
   rather than merely corroborating.
+
+
+---
+
+## Addendum (2026-08-21): the "warp_sync alone deadlocks" claim was wrong
+
+The ablation knob used by the 2x2 harness and by this audit's `FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC`
+gate had a bug: on the aliased layout its `sync_warp` branch at the post-P-store site
+never called `pipeline_S_P.consumer_release`, so the MMA warp's pre-PV wait starved and
+every such build hung. The hang was the knob, not the kernel. Mutant M9 is unaffected
+(it races the MMA's next QK against the P store inside the split path and fails with
+wrong values, as reported above).
+
+What replaces the claim, with evidence in `agent_space/sync_warp_independence.md`:
+
+- `sync_warp` is safe by construction at the two mbarrier-fronted sites (post-P-store
+  S_P/LSE release; dS/dPsum signal) on **either** layout — the T3 arrival-count
+  argument above needs no dealiasing.
+- It is **unsafe** at the two alias-guard sites on the aliased layout: the t2r/r2t
+  partition (`agent_space/artifacts/tmem_layout_trace.txt`) places warp w's P (dS)
+  stores under warp w+4's S (dP) reads in the same TMEM lanes, a cross-warp WAR. The
+  fixed-knob bisection shows wrong gradients for every site subset containing both the
+  post-P-store site and the dP->dS guard, bit-exact otherwise — i.e. the guard's
+  window is only masked while the CTA barrier upstream re-converges the warps.
+- The minimal correct join at those two sites is a 64-thread barrier per TMEM lane quad
+  (`FA_PAIR_BARRIER_BD=1`, experimental), since only warps w and w+4 conflict.
+
+Lesson for this audit's method: a liveness failure in an *ablation arm* must be
+root-caused like any other hang before it is promoted to a design claim. The
+"deadlocks (measured)" sentence skipped the printf-bisection step that
+`AI/DEBUG_METHODOLOGY.md` requires, and a one-line code-reading would have found it.

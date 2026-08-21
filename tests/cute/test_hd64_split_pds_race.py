@@ -354,11 +354,13 @@ class TestStaticInvariants:
                 f"compute_sync_barrier at line {n + 1} is not gated off the shipped path"
             )
 
-        # (f) The deadlocking flag combination must be refused, not merely commented.
-        #     warp_sync without the dealiasing hangs (measured); nobody should be able
-        #     to reach it by passing flags.
+        # (f) The aliased-layout warp_sync combination must stay gated, not merely
+        #     commented. With all four sites per-warp it produces wrong gradients (the
+        #     B/D alias guards are cross-warp, see agent_space/sync_warp_independence.md);
+        #     nobody should be able to reach it by passing flags.
         assert "FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC" in src, (
-            "the warp_sync-without-split_P_dS guard is gone; that combination deadlocks"
+            "the warp_sync-without-split_P_dS gate is gone; that combination is wrong "
+            "at the alias-guard sites"
         )
 
 

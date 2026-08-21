@@ -1,7 +1,8 @@
 This PR contains two coupled optimizations to the hdim-64 SM100 backward.
 Combined, they remove every CTA-wide compute barrier from the main loop. They are
-not independent: the per-warp signaling is only safe on the dealiased layout —
-applying it alone deadlocks (see Ablation) — so both ship behind one knob.
+coupled: the full per-warp signaling is only safe on the dealiased layout — on the
+aliased layout two of the four barriers are genuine cross-warp alias guards (see
+Ablation) — so both ship behind one knob.
 
 **Results on B200 (bf16, 64k tokens, nheads 32, sustained-load CUDA-event medians —
 see Measurement): +4% to +13% across all 30 measured configs, mean +8.5%** (MHA
@@ -45,13 +46,21 @@ before the compute-side pipeline signals are replaced with sync_warp: the remain
 signal mbarriers already expect one arrival per warp (elect_one elects a lane per
 warp), so those barriers were redundant convergence. Each warp fences its own stores
 and signals for itself; the mbarrier performs the cross-warp AND, and the 8 compute
-warps no longer lock-step through the latency-bound softmax/dS section. This is
-valid only on the dealiased layout: with P/dS still aliasing S/dP those barriers are
-load-bearing alias guards, and weakening them deadlocks the kernel (measured).
+warps no longer lock-step through the latency-bound softmax/dS section. Replacing all
+four is valid only on the dealiased layout: with P aliasing S and dS aliasing dP, the
+two barriers in front of the first P store and the first dS store are load-bearing
+cross-warp alias guards (the r2t partition puts warp w's P/dS columns under warp
+w+4's S/dP reads), and weakening them produces wrong gradients (measured). The other
+two sites — the S_P/LSE and dS/dPsum signals — front 8-arrival mbarriers and are
+safe per-warp on either layout.
 
 **Ablation** (2x2, dealias x signaling): dealias alone is +2.5-4.8% non-deterministic
 (~+1.3% deterministic MHA); the per-warp signaling adds +7-8% marginal on top — the
-larger share of the win; signaling alone on the aliased layout deadlocks. The
+larger share of the win. Signaling alone on the aliased layout is possible only at the
+two mbarrier-fronted sites (the alias guards must stay); that half-strength variant
+is measured separately in agent_space/sync_warp_independence.md. (An earlier version
+of this description said "signaling alone deadlocks"; that hang was a missing mbarrier
+arrive in the ablation harness, not a property of the kernel.) The
 deterministic dense MQA/GQA regression tracks the dealias arm (dealias ~= both
 there), i.e. the handshake restructure rather than the signaling.
 

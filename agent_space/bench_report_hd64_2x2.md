@@ -10,14 +10,23 @@ Device **NVIDIA B200** (peak 2250 TFLOP/s BF16 dense) - driver 595.84, CUDA 13.1
 
 | | sync_warp OFF | sync_warp ON |
 |---|---|---|
-| **dealias OFF** | `baseline` - pre-PR main | `warpsync` - **DEADLOCKS**, see below |
+| **dealias OFF** | `baseline` - pre-PR main | `warpsync` - ~~DEADLOCKS~~ **see erratum** |
 | **dealias ON** | `dealias` - optimization 1 alone | `both` - what the PR ships |
 
-### The empty cell is not a missing measurement
+### Erratum (2026-08-21): the empty cell was a harness bug, not a kernel property
 
-`warp_sync` without the dealiasing **hangs**. With P aliased onto S and dS onto dP the CTA-wide barriers are load-bearing, and removing them lets the compute warps drift far enough apart to miss a 1-stage mbarrier phase; the launch never returns. Probed out of process under a timeout: **no completion in 240 s**, forward reached, backward never returned (`agent_space/artifacts/bench_2x2_run.log`). The race audit independently caught this as mutant M9. The kernel now refuses the combination unless `FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC=1` is set, so it cannot be reached by accident.
+The `warpsync` arm hung because the ablation knob's `sync_warp` branch at the
+post-P-store site omitted the `pipeline_S_P.consumer_release` arrive, so the MMA warp's
+pre-PV wait could never complete. With that arrive restored, no barrier subset hangs.
+What is true is weaker: `sync_warp` is safe at the two mbarrier-fronted sites (C, E) and
+**unsafe** (wrong gradients, not a hang) at the two alias-guard sites (B, D), because the
+r2t partition makes the P-over-S and dS-over-dP aliases cross-warp. The cell is now
+measured as arms `CE` / `CEpair` / `BCDE` in `agent_space/sync_warp_independence.md`,
+section 5. The paragraph below is kept as originally written for the record.
 
-**Consequence: the two optimizations are not independent knobs.** Optimization 2 is only safe *given* optimization 1. There is no ship-sync-only option.
+`warp_sync` without the dealiasing **hangs** (see erratum above). With P aliased onto S and dS onto dP the CTA-wide barriers are load-bearing, and removing them lets the compute warps drift far enough apart to miss a 1-stage mbarrier phase; the launch never returns. Probed out of process under a timeout: **no completion in 240 s**, forward reached, backward never returned (`agent_space/artifacts/bench_2x2_run.log`). The race audit independently caught this as mutant M9. The kernel now refuses the combination unless `FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC=1` is set, so it cannot be reached by accident.
+
+**Consequence (as originally stated): the two optimizations are not independent knobs.** Optimization 2 is only safe *given* optimization 1. ~~There is no ship-sync-only option.~~ Erratum: there is a half-strength sync-only option (C/E per-warp, B/D joined); see above.
 
 ## Headline
 
@@ -39,7 +48,7 @@ Marginal effect of `sync_warp` on top of the dealiasing (`both` / `dealias`, per
 | non-deterministic | **1.063x** | 1.015x | 1.149x |
 | deterministic | **1.020x** | 0.993x | 1.083x |
 
-The per-warp signalling contributes **more than the dealiasing does** in the non-deterministic slice (+6.3% vs +4.1%). Since it cannot ship without the dealiasing, part of the dealiasing's value is simply that it *enables* the sync change. In the deterministic slice both effects shrink, and for MQA/GQA neither does much (see the breakdown).
+The per-warp signalling contributes **more than the dealiasing does** in the non-deterministic slice (+6.3% vs +4.1%). Since the *full* sync change cannot ship without the dealiasing (only the dealiasing retires the two alias-guard barriers), part of the dealiasing's value is that it *enables* the rest of the sync change. In the deterministic slice both effects shrink, and for MQA/GQA neither does much (see the breakdown).
 
 ## Breakdown
 
@@ -261,10 +270,10 @@ Possible causes of the gap: different `nheads` (this sweep uses the repo default
 
 ## What this implies for the default
 
-1. **Keep both on together.** `both` >= `dealias` in every cell measured; `dealias` alone never wins. And `sync_warp` alone is not an option (it deadlocks), so the only two shippable states are baseline and both-on.
+1. **Keep both on together.** `both` >= `dealias` in every cell measured; `dealias` alone never wins. `sync_warp` alone at all four sites is not an option (wrong gradients on the aliased layout — erratum: not a deadlock); the half-strength C/E-only variant is a third shippable state, measured in `sync_warp_independence.md`.
 2. **The auto-on gate is right as written.** `split_P_dS` auto-enables on eligible shapes and `warp_sync` follows it, which is exactly the both-on arm.
 3. **Consider gating nothing on determinism.** The deterministic slice is a smaller win (+3.4%) with a <=1.5% regression band on MQA/GQA dense >=4k. Gating that out would be overfitting to noise on an unlocked-clock machine; a re-run with locked clocks should settle whether the band is real.
-4. `warp_sync` is exposed only so this ablation is reproducible. It should stay undocumented in the public API, and the invalid combination stays behind `FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC`.
+4. `warp_sync` is exposed only so this ablation is reproducible. It should stay undocumented in the public API, and the aliased-layout combination stays behind `FLASH_ATTENTION_ALLOW_INVALID_WARP_SYNC` (it is ablation-only; with all four sites per-warp it is wrong, with C/E only it is correct but unreviewed for shipping).
 
 Reproduce:
 
@@ -401,7 +410,8 @@ those two conditions and is not reproducible under any single consistent regime 
   cells), not by the sync weakening.
 - Attribution elsewhere: dealias alone +2.5–4.8%; per-warp signalling contributes the
   larger share (+7–8% marginal) but only exists on top of the dealiasing —
-  `(dealias off, sync on)` deadlocks.
+  `(dealias off, sync on)` at all four sites is wrong (erratum: not a deadlock;
+  the C/E-only subset is correct and is measured in `sync_warp_independence.md`).
 
 ## Numbers recommended for the PR
 

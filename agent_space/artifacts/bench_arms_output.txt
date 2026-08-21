@@ -1,0 +1,32 @@
+=== BENCH ARMS ===
+1965 MHz, 198.77 W, 34
+s1k b64 32:32 dense      bf16  baseline= 564(1.000x)  CE= 588(1.043x)  CEpair= 590(1.048x)  BCDE= 602(1.068x)  dealias= 558(0.990x)  both= 593(1.053x)
+s1k b64 32:32 causal     bf16  baseline= 403(1.000x)  CE= 406(1.007x)  CEpair= 403(1.001x)  BCDE= 413(1.026x)  dealias= 404(1.004x)  both= 420(1.042x)
+s2k b32 32:32 dense      bf16  baseline= 656(1.000x)  CE= 690(1.052x)  CEpair= 693(1.056x)  BCDE= 711(1.085x)  dealias= 645(0.984x)  both= 696(1.062x)
+s2k b32 32:32 causal     bf16  baseline= 525(1.000x)  CE= 532(1.012x)  CEpair= 527(1.004x)  BCDE= 541(1.029x)  dealias= 527(1.003x)  both= 553(1.053x)
+s4k b16 32:32 dense      bf16  baseline= 714(1.000x)  CE= 757(1.060x)  CEpair= 760(1.064x)  BCDE= 783(1.096x)  dealias= 700(0.980x)  both= 763(1.068x)
+s4k b16 32:32 causal     bf16  baseline= 623(1.000x)  CE= 629(1.009x)  CEpair= 628(1.007x)  BCDE= 637(1.022x)  dealias= 624(1.001x)  both= 662(1.062x)
+s8k b8 32:32 dense      bf16  baseline= 747(1.000x)  CE= 794(1.062x)  CEpair= 800(1.071x)  BCDE= 826(1.105x)  dealias= 732(0.979x)  both= 805(1.077x)
+s8k b8 32:32 causal     bf16  baseline= 689(1.000x)  CE= 693(1.005x)  CEpair= 693(1.005x)  BCDE= 704(1.021x)  dealias= 688(0.998x)  both= 736(1.068x)
+s16k b4 32:32 dense      bf16  baseline= 768(1.000x)  CE= 816(1.063x)  CEpair= 824(1.073x)  BCDE= 850(1.107x)  dealias= 749(0.976x)  both= 824(1.074x)
+s16k b4 32:32 causal     bf16  baseline= 727(1.000x)  CE= 735(1.011x)  CEpair= 734(1.010x)  BCDE= 744(1.023x)  dealias= 726(0.998x)  both= 780(1.073x)
+s32k b2 32:32 dense      bf16  baseline= 778(1.000x)  CE= 827(1.064x)  CEpair= 835(1.074x)  BCDE= 865(1.112x)  dealias= 759(0.975x)  both= 838(1.078x)
+s32k b2 32:32 causal     bf16  baseline= 750(1.000x)  CE= 756(1.009x)  CEpair= 757(1.009x)  BCDE= 768(1.024x)  dealias= 747(0.997x)  both= 809(1.079x)
+s4k b16 32:8 dense      bf16  baseline= 763(1.000x)  CE= 787(1.030x)  CEpair= 793(1.038x)  BCDE= 820(1.074x)  dealias= 774(1.014x)  both= 810(1.061x)
+s4k b16 32:8 causal     bf16  baseline= 633(1.000x)  CE= 639(1.010x)  CEpair= 653(1.031x)  BCDE= 693(1.095x)  dealias= 645(1.019x)  both= 684(1.080x)
+s16k b4 32:8 dense      bf16  baseline= 839(1.000x)  CE= 865(1.031x)  CEpair= 872(1.040x)  BCDE= 911(1.086x)  dealias= 850(1.014x)  both= 899(1.072x)
+s16k b4 32:8 causal     bf16  baseline= 759(1.000x)  CE= 765(1.008x)  CEpair= 792(1.043x)  BCDE= 851(1.121x)  dealias= 778(1.025x)  both= 836(1.101x)
+  !! BCDE not bit-exact vs baseline on s4096 b16 det
+s4k b16 32:32 dense  det bf16  baseline= 698(1.000x)  CE= 707(1.012x)  CEpair= 705(1.010x)  BCDE= 709(1.015x)  dealias= 690(0.988x)  both= 696(0.996x)
+  !! BCDE not bit-exact vs baseline on s4096 b16 det
+s4k b16 32:32 causal det bf16  baseline= 601(1.000x)  CE= 610(1.015x)  CEpair= 608(1.011x)  BCDE= 619(1.030x)  dealias= 598(0.995x)  both= 611(1.015x)
+  !! BCDE not bit-exact vs baseline on s16384 b4 det
+s16k b4 32:32 dense  det bf16  baseline= 758(1.000x)  CE= 763(1.007x)  CEpair= 762(1.005x)  BCDE= 766(1.011x)  dealias= 746(0.984x)  both= 747(0.986x)
+  !! BCDE not bit-exact vs baseline on s16384 b4 det
+s16k b4 32:32 causal det bf16  baseline= 702(1.000x)  CE= 715(1.019x)  CEpair= 715(1.019x)  BCDE= 726(1.034x)  dealias= 700(0.997x)  both= 710(1.012x)
+s8k b8 32:32 dense      fp16  baseline= 731(1.000x)  CE= 778(1.065x)  CEpair= 780(1.068x)  BCDE= 806(1.103x)  dealias= 712(0.975x)  both= 784(1.073x)
+s8k b8 32:32 causal     fp16  baseline= 669(1.000x)  CE= 676(1.010x)  CEpair= 675(1.008x)  BCDE= 689(1.029x)  dealias= 669(0.999x)  both= 720(1.076x)
+wrote /tmp/claude-0/-workspace/471ede35-9e27-4eb1-870a-3512a0732830/scratchpad/bench_arms.json
+1965 MHz, 206.88 W, 43
+ARMS_DONE
+[exited with code 0]

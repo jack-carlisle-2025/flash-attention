@@ -45,6 +45,12 @@ class NamedBarrierBwdSm100(enum.IntEnum):
     Compute = enum.auto()
     dQaccReduce = enum.auto()
     TmemPtr = enum.auto()
+    # 64-thread barriers joining the two compute warps that share a TMEM lane quad
+    # (warp w and w+4); 4 consecutive ids, indexed by warp_idx % 4.
+    ComputePair0 = enum.auto()
+    ComputePair1 = enum.auto()
+    ComputePair2 = enum.auto()
+    ComputePair3 = enum.auto()
 
 
 class NamedBarrierFwdSm100_MLA2CTA(enum.IntEnum):

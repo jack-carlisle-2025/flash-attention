@@ -552,6 +552,35 @@ layout and takes only the per-warp signalling.
 
 ## 9. The numbers
 
+### 9.1 Before and after on saturating shapes
+
+hdim 64, 32 query heads, 64k tokens per call, B200 at unlocked clocks, sustained load
+(back-to-back call trains, per-iteration CUDA events, rotating arm order, median;
+`agent_space/bench_hd64_sustained.py`, `artifacts/bench_sustained_clean.json`). "Before"
+is both knobs off (the original kernel); "after" is the shipped default. TFLOP/s count the
+backward as 2.5× the forward's attended-area FLOPs (causal counts the attended half),
+so the bf16 dense rows sit at roughly 36–38% of the 2250 TFLOP/s dense peak.
+
+| shape (64k tokens) | mode | before, TFLOP/s | after, TFLOP/s | speed-up |
+|---|---|--:|--:|--:|
+| b8 s8k h32:32 bf16 | dense | 747 | 808 | 1.082x |
+| b4 s16k h32:32 bf16 | dense | 768 | 833 | 1.085x |
+| b2 s32k h32:32 bf16 | dense | 778 | 847 | 1.088x |
+| b8 s8k h32:32 bf16 | causal | 690 | 735 | 1.065x |
+| b4 s16k h32:32 bf16 | causal | 727 | 782 | 1.075x |
+| b2 s32k h32:32 bf16 | causal | 750 | 809 | 1.079x |
+| b8 s8k h32:32 fp16 | dense | 731 | 788 | 1.078x |
+| b8 s8k h32:32 fp16 | causal | 669 | 721 | 1.077x |
+| b4 s16k h32:8 bf16 | dense | 842 | 913 | 1.085x |
+| b4 s16k h32:8 bf16 | causal | 759 | 835 | 1.100x |
+| b4 s16k h32:32 bf16 | dense, deterministic | 758 | 765 | 1.009x |
+| b4 s16k h32:32 bf16 | causal, deterministic | 702 | 715 | 1.019x |
+
+The long-sequence dense and GQA rows are the headline numbers quoted in the PR; the two
+deterministic rows are the §8.2 story in numbers.
+
+### 9.2 The 2×2 ablation
+
 2×2 over the two knobs on 124 hdim-64 configs (s512–s32k; MHA/GQA/MQA;
 dense/causal/local/varlen; bf16/fp16; deterministic and not), `do_bench` 5/10 ms, five
 interleaved rounds with rotating arm order, every arm gated bit-exact vs baseline on the

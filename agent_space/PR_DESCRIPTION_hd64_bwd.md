@@ -43,7 +43,8 @@ tiles, hdim 64), except deterministic causal, which uses the aliased layout with
 per-warp signalling. There the semaphore-serialised dQ reduce paces the kernel, the two
 arms are within 2% of each other and of baseline, and the aliased layout has no cell
 below 0.995x in the 124-config sweep (below) while the dealiased one has four at 0.985–0.99x (long-sequence
-MQA/GQA/varlen). Under this rule no cell of the 124-config sweep is below 0.994x.
+MQA/GQA/varlen). Under this rule the worst of the 124 cells is 0.990x (deterministic
+dense MQA at s32k) and every non-deterministic cell is at least 1.026x.
 
 Correctness. Neither knob changes arithmetic or reduction order, so with
 `deterministic=True` dq/dk/dv are bit-identical to baseline under every knob
@@ -77,19 +78,21 @@ Performance. Sustained-load CUDA-event medians, B200, bf16 unless stated, 64k to
 Ablation. 2×2 over the two knobs, 124 hdim-64 configs (s512–s32k; MHA/GQA/MQA;
 dense/causal/local/varlen; bf16/fp16; deterministic and not), `do_bench` 5/10 ms, five
 interleaved rounds with rotating arm order, every arm gated bit-exact vs baseline on the
-62 deterministic configs (0 exclusions). Geomean speed-up vs baseline:
+62 deterministic configs (0 exclusions). Geomean speed-up vs baseline; the `default`
+column is the policy resolved per cell (`both`, or `warp_sync` when deterministic and
+causal), which is exactly what the kernel ships:
 
-| slice | n | dealias only | warp_sync only | both | default |
+| slice | n | dealias only | warp_sync only | both | default (policy-resolved) |
 |---|--:|--:|--:|--:|--:|
-| all | 124 | 1.005x | 1.027x | 1.059x | 1.052x |
-| non-deterministic | 62 | 1.010x | 1.043x | 1.102x | 1.094x |
-| deterministic | 62 | 0.999x | 1.011x | 1.017x | 1.012x |
-| non-det MHA dense | 10 | 0.977x | 1.082x | 1.097x | 1.093x |
-| non-det MHA causal | 10 | 1.017x | 1.030x | 1.115x | 1.101x |
-| non-det GQA/MQA dense | 14 | 1.018x | 1.040x | 1.086x | 1.078x |
-| non-det GQA/MQA causal | 14 | 1.024x | 1.027x | 1.111x | 1.098x |
-| varlen / local / fp16 | 12 each | 0.997x / 1.017x / 0.997x | 1.037x / 1.008x / 1.037x | 1.061x / 1.052x / 1.073x | 1.058x / 1.052x / 1.058x |
-| worst cell | | 0.946x | 0.995x | 0.985x | 0.994x |
+| all | 124 | 1.005x | 1.027x | 1.059x | 1.057x |
+| non-deterministic | 62 | 1.010x | 1.043x | 1.102x | 1.102x |
+| deterministic | 62 | 0.999x | 1.011x | 1.017x | 1.013x |
+| non-det MHA dense | 10 | 0.977x | 1.082x | 1.097x | 1.097x |
+| non-det MHA causal | 10 | 1.017x | 1.030x | 1.115x | 1.115x |
+| non-det GQA/MQA dense | 14 | 1.018x | 1.040x | 1.086x | 1.086x |
+| non-det GQA/MQA causal | 14 | 1.024x | 1.027x | 1.111x | 1.111x |
+| varlen / local / fp16 | 12 each | 0.997x / 1.017x / 0.997x | 1.037x / 1.008x / 1.037x | 1.061x / 1.052x / 1.073x | 1.062x / 1.048x / 1.065x |
+| worst cell | | 0.946x | 0.995x | 0.985x | 0.990x |
 
 The same four arms under sustained load (22 configs): dealias 0.992x, warp_sync 1.027x,
 both 1.064x, default 1.063x. Reading:

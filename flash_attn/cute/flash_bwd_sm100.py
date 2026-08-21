@@ -150,12 +150,12 @@ class FlashAttentionBackwardSm100:
             and not self.use_smem_dS_for_mma_dK
         )
         if split_P_dS is None:
-            # The dealiased S/P handshake only pays when dQ accumulation is not
-            # serialized: with deterministic=True the reduce warps gate on a semaphore
-            # and the MMA-side critical path the handshake shortens is not the limiter,
-            # so the extra P pipeline is pure overhead (measured: 0.976-0.996x on
-            # deterministic dense MHA/MQA vs 1.007-1.012x for per-warp signalling
-            # alone; agent_space/sync_warp_independence.md, sections 5, 8, 9).
+            # The dealiasing only pays (by retiring the B/D alias-guard joins, together
+            # with warp_sync) when dQ accumulation is not serialized: with
+            # deterministic=True the reduce warps gate on a semaphore, the compute/MMA
+            # handshake is not the limiter, and the extra P pipeline is pure overhead
+            # (measured 0.976-0.996x on deterministic dense MHA/MQA vs 1.007-1.012x for
+            # per-warp signalling alone; agent_space/sync_warp_independence.md, 5/8/9).
             self.split_P_dS = split_P_dS_eligible and not deterministic
         else:
             assert not split_P_dS or split_P_dS_eligible, (

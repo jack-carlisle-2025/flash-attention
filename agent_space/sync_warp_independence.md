@@ -1,6 +1,7 @@
 # Is the `sync_warp` optimization safe without the TMEM dealiasing?
 
 Status: **answered** (2026-08-21). Supersedes the open thread in `WIP_next_steps.md`.
+Lecture-notes version of this material: `agent_space/lecture_hd64_bwd_optimizations.md`.
 Protocol: `AI/DEBUG_METHODOLOGY.md`. Observed claims cite an artifact; everything else is
 marked Inferred.
 
@@ -268,6 +269,16 @@ refused in this container.
    rather than "deadlocks".
 
 ## Open items
+
+- **The early "S read" release is not on the MMA critical path under the current loop order.**
+  `QK_{t+2}` is issued after the blocking `P_{t+1}` wait before `PV_{t+1}` (`flash_bwd_sm100.py`
+  MMA main loop), so the dealiased handshake cannot let the next QK issue earlier as the PR
+  text claims; the measured ≈0 effect of `dealias` alone is consistent with that. What the
+  dealiasing buys today is retiring sites B/D (in combination with `warp_sync`). What it
+  *enables* is hoisting `QK_{t+2}` above the PV wait (legal only with P off S), which would
+  hide the QK latency compute eats at the top of every iteration; it must fit `Q_stage=2`, so
+  the issue point is after `dK_t` releases `Q_t`. Not attempted. See the lecture notes
+  `agent_space/lecture_hd64_bwd_optimizations.md`, §3.3.
 
 - The deterministic-MHA slice of the PR did not reproduce today (section 6) and the
   `dealias` arm is negative on dense MHA (section 5). Not a sync_warp question; worth a

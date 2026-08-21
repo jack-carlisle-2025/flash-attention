@@ -5,7 +5,58 @@ shipped file). The two optimizations are `split_P_dS` (dedicated TMEM slots for 
 dS) and `warp_sync` (per-warp signalling). Each is one constructor knob; both default on
 for the shapes where they apply.
 
-## 0. The setting
+## 0. The math
+
+Forward, per head, with softmax scale $\tau$ (and the forward's saved row log-sum-exp
+$L$):
+
+$$
+S = \tau\, Q K^\top,\qquad P = \mathrm{softmax}(S) = \exp(S - L),\qquad O = P V .
+$$
+
+Backward, given $dO$:
+
+$$
+\begin{aligned}
+dV &= P^\top dO, \\
+dP &= dO\, V^\top, \\
+D  &= \mathrm{rowsum}(dO \circ O) \;=\; \mathrm{rowsum}(P \circ dP), \\
+dS &= P \circ (dP - D), \\
+dQ &= \tau\, dS\, K, \\
+dK &= \tau\, dS^\top Q .
+\end{aligned}
+$$
+
+The kernel computes these in the recompute form: it never stores $P$; it recomputes $S$
+from $Q$ and $K$ and forms $P$ from $S$ and the saved $L$. Two things are done outside
+the main kernel: $D$ is computed by the preprocess (`flash_bwd_preprocess.py`,
+$D_i = \sum_d dO_{id} O_{id}$), and the final $\tau$ on $dQ$ is applied by the
+postprocess when it converts the fp32 accumulator to bf16 (`flash_bwd_postprocess.py`).
+
+**How the kernel tiles it.** One CTA owns one KV tile (128 rows of $K$, $V$; it
+accumulates $dK$, $dV$ for that tile) and loops over the Q tiles (128 rows of $Q$, $dO$)
+that attend to it. Everything is stored KV-major, i.e. transposed relative to the
+formulas above, so no transposes are ever materialised:
+
+$$
+\begin{aligned}
+S^\top &= K Q^\top &&\text{(TMEM, fp32)} \\
+P^\top &= \exp_2\!\big(\log_2 e\,\tau\, S^\top - L\log_2 e\big) &&\text{(registers, then bf16 to TMEM)} \\
+dP^\top &= V\, dO^\top &&\text{(TMEM, fp32)} \\
+dS^\top &= P^\top \circ (dP^\top - D) &&\text{(registers, then bf16 to TMEM and to smem)} \\
+dV &\mathrel{+}= P^\top dO &&\text{(TMEM, accumulated over Q tiles)} \\
+dK &\mathrel{+}= dS^\top Q &&\text{(TMEM, accumulated over Q tiles; } \tau \text{ at the epilogue)} \\
+dQ_{\text{partial}} &= dS\, K &&\text{(TMEM; reduce-added into } dQ_{\text{accum}} \text{ across KV tiles)}
+\end{aligned}
+$$
+
+The first four lines are the element-wise work of the compute warps between GEMMs; the
+last three are the accumulations the MMA warp issues. $dQ$ is the only quantity that
+every KV-tile CTA contributes to for the same rows, which is why it leaves the CTA as a
+partial sum — and why its reduction order is what `deterministic=True` has to pin down
+(§8.2).
+
+## 1. The setting
 
 One CTA is 16 warps with fixed roles (`:185-188`):
 
@@ -46,7 +97,7 @@ pipeline_PdS_consumer_group = cutlass.pipeline.CooperativeGroup(
 `pipeline_dPsum` all expect **eight arrivals, one per compute warp**. The mbarrier
 itself performs the cross-warp AND of "every compute warp is done with X".
 
-## 1. Before
+## 2. Before
 
 The baseline TMEM map for hdim 64 (the `else` branches at `:237-254`):
 
@@ -120,7 +171,7 @@ until the compute warps have finished the entire softmax of tile t. Per tile the
 warp idles for a softmax, and the eight compute warps lock-step through the
 latency-bound softmax/dS section.
 
-## 2. After, knob 1: `split_P_dS` — dedicated TMEM slots
+## 3. After, knob 1: `split_P_dS` — dedicated TMEM slots
 
 hdim 64 only uses columns [0, 384). P and dS take the two spare slots (`:247-251`):
 
@@ -243,9 +294,9 @@ Q_{t+2} loads only after dK_t releases Q_t. The next S tile is now computed unde
 current softmax instead of after it.
 
 Cost: a second handshake per tile (S release + P acquire/commit instead of one fused
-mbarrier). On its own that roughly cancels what the earlier QK buys — see §4.
+mbarrier). On its own that roughly cancels what the earlier QK buys — see §5.
 
-## 3. After, knob 2: `warp_sync` — per-warp signalling
+## 4. After, knob 2: `warp_sync` — per-warp signalling
 
 At every site where the compute warps *signal* a pipeline, the CTA-wide barrier is
 replaced by `sync_warp`. There are three such sites: the S release above, the P-commit /
@@ -285,7 +336,7 @@ if const_expr(not (self.use_2cta_instrs and self.tile_hdim == 128)):
     producer_state_dS.advance()
 ```
 
-Why this is legal: each of those mbarriers expects one arrival per compute warp (§0), so
+Why this is legal: each of those mbarriers expects one arrival per compute warp (§1), so
 the mbarrier *is* the cross-warp join. The barrier in front of it added nothing except
 forcing all eight warps to wait for the slowest before every signal. What `sync_warp`
 must still provide is per-warp: the warp's own stores are fenced and complete before its
@@ -299,9 +350,9 @@ about warp w+4. So on the aliased layout the two alias guards stay CTA-wide and 
 the two signalling barriers become per-warp; on the dealiased layout the guards do not
 exist and the main loop runs with **no CTA-wide barrier at all**.
 
-## 4. Ablation
+## 5. Ablation
 
-The 2×2 over 124 configs is the last table in these notes (§8); the headline numbers from
+The 2×2 over 124 configs is the last table in these notes (§9); the headline numbers from
 it: dealias alone 1.005x, warp_sync alone 1.027x, both 1.059x, the shipped policy 1.057x
 (1.102x non-deterministic, 1.013x deterministic, worst cell 0.990x).
 
@@ -327,7 +378,7 @@ Reading:
 - **Together ≈1.10x non-deterministic.** The dealiasing's value is that it makes the
   signalling complete: it retires the two barriers signalling cannot.
 
-## 5. Default policy
+## 6. Default policy
 
 `:141-183`:
 
@@ -357,7 +408,7 @@ the dealiased one has four at 0.985–0.99x (long-sequence MQA/GQA/varlen). Unde
 rule the worst of the 124 cells is 0.990x (deterministic dense MQA at s32k). Both knobs are in the JIT cache key
 (`interface.py`), so any arm can be selected for an A/B.
 
-## 6. Correctness
+## 7. Correctness
 
 Neither knob changes arithmetic or reduction order, so with `deterministic=True` the
 gradients are bit-identical to baseline under every knob combination. That is enforced
@@ -374,9 +425,9 @@ as a gate in the benchmark sweep and by `tests/cute/test_hd64_split_pds_race.py`
   or dS with the barriers removed and checks the suite catches it; a semantically
   neutral edit must pass.
 
-## 7. Two questions that come up
+## 8. Two questions that come up
 
-### 7.1 Why not `warp_sync` on the 2-CTA kernels?
+### 8.1 Why not `warp_sync` on the 2-CTA kernels?
 
 Two reasons, one per knob.
 
@@ -426,7 +477,7 @@ layout with the alias guards in place that is one barrier out of four, the small
 share of the 1-CTA sync-only win, and it was not pursued. Hence the knob is gated on
 1-CTA.
 
-### 7.2 Why do the optimizations barely register with `deterministic=True`?
+### 8.2 Why do the optimizations barely register with `deterministic=True`?
 
 Because in deterministic mode the kernel is paced by something the optimizations do not
 touch: the order of the dQ reduction. Every KV-tile CTA adds its partial dQ for Q block
@@ -475,7 +526,7 @@ the aliased layout has no cell below 0.995x while the dealiased one has four at
 i.e. long chains and few of them — so that is where the default keeps the aliased
 layout and takes only the per-warp signalling.
 
-## 8. The numbers
+## 9. The numbers
 
 2×2 over the two knobs on 124 hdim-64 configs (s512–s32k; MHA/GQA/MQA;
 dense/causal/local/varlen; bf16/fp16; deterministic and not), `do_bench` 5/10 ms, five

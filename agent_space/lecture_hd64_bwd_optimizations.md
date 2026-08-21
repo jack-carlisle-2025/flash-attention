@@ -305,18 +305,21 @@ exist and the main loop runs with **no CTA-wide barrier at all**.
 dense/causal/local/varlen; bf16/fp16; deterministic and not), `do_bench` 5/10 ms, five
 interleaved rounds with rotating arm order, every arm gated bit-exact vs baseline on the
 62 deterministic configs (0 exclusions). B200, unlocked clocks. Geomean vs baseline
-(`agent_space/bench_hd64_2x2.py`, `artifacts/bench_2x2_table_clean.md`):
+(`agent_space/bench_hd64_2x2.py`, `artifacts/bench_2x2_table_clean.md`); the `default`
+column is the policy resolved per cell (`both`, or `warp_sync` when deterministic and
+causal), i.e. what the kernel ships:
 
-| slice | n | dealias only | warp_sync only | both | default |
+| slice | n | dealias only | warp_sync only | both | default (policy-resolved) |
 |---|--:|--:|--:|--:|--:|
-| all | 124 | 1.005x | 1.027x | 1.059x | **1.052x** |
-| non-deterministic | 62 | 1.010x | 1.043x | 1.102x | **1.094x** |
-| deterministic | 62 | 0.999x | 1.011x | 1.017x | **1.012x** |
-| non-det MHA dense | 10 | 0.977x | 1.082x | 1.097x | 1.093x |
-| non-det MHA causal | 10 | 1.017x | 1.030x | 1.115x | 1.101x |
-| non-det GQA/MQA dense | 14 | 1.018x | 1.040x | 1.086x | 1.078x |
-| non-det GQA/MQA causal | 14 | 1.024x | 1.027x | 1.111x | 1.098x |
-| worst cell | | 0.946x | 0.995x | 0.985x | **0.994x** |
+| all | 124 | 1.005x | 1.027x | 1.059x | **1.057x** |
+| non-deterministic | 62 | 1.010x | 1.043x | 1.102x | **1.102x** |
+| deterministic | 62 | 0.999x | 1.011x | 1.017x | **1.013x** |
+| non-det MHA dense | 10 | 0.977x | 1.082x | 1.097x | 1.097x |
+| non-det MHA causal | 10 | 1.017x | 1.030x | 1.115x | 1.115x |
+| non-det GQA/MQA dense | 14 | 1.018x | 1.040x | 1.086x | 1.086x |
+| non-det GQA/MQA causal | 14 | 1.024x | 1.027x | 1.111x | 1.111x |
+| varlen / local / fp16 | 12 each | 0.997x / 1.017x / 0.997x | 1.037x / 1.008x / 1.037x | 1.061x / 1.052x / 1.073x | 1.062x / 1.048x / 1.065x |
+| worst cell | | 0.946x | 0.995x | 0.985x | **0.990x** |
 
 Same arms under sustained load — back-to-back call trains, per-iteration CUDA events,
 22 configs at 64k tokens (`agent_space/bench_hd64_sustained.py`,
@@ -367,7 +370,7 @@ Both knobs on whenever the shape is eligible, except deterministic causal, which
 the aliased layout with per-warp signalling: there the two arms are within 2% of each
 other and of baseline, and the aliased one has no cell below 0.995x in the sweep where
 the dealiased one has four at 0.985–0.99x (long-sequence MQA/GQA/varlen). Under this
-rule the worst of the 124 cells is 0.994x. Both knobs are in the JIT cache key
+rule the worst of the 124 cells is 0.990x (deterministic dense MQA at s32k). Both knobs are in the JIT cache key
 (`interface.py`), so any arm can be selected for an A/B.
 
 ## 6. Correctness

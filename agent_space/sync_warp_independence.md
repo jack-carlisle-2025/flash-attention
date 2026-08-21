@@ -37,10 +37,11 @@ nvidia-cutlass-dsl 4.6.2, quack-kernels 0.6.4, venv `/workspace/fa4env`, JIT dis
    fast warp's dS store to land before a slow warp's dP load.
 
 3. **So the two optimizations *can* be decoupled, at half strength.**
-   (Follow-up, sections 8-9: `warp_sync` without `split_P_dS` is now a valid
-   configuration defaulting to the C/E sites, and the shipped default is
-   `warp_sync` whenever eligible + `split_P_dS` only when `deterministic=False`,
-   which keeps the PR's full win and removes its regression slice.) The shippable
+   (Follow-up, sections 8-10: `warp_sync` without `split_P_dS` is now a valid
+   configuration defaulting to the C/E sites; the MMA loop issues the next QK before the
+   PV wait on the dealiased layout (`mma_qk_first`); and the shipped default is
+   `warp_sync` whenever eligible + `split_P_dS` (with the reorder) everywhere except
+   deterministic causal — no cell of the 124-config ablation below 0.994x.) The shippable
    sync-only variant on the aliased layout is `sync_warp` at C and E with B and D kept
    as real joins. The join at B/D need not be CTA-wide: the hazard is confined to the
    pair of warps sharing a TMEM lane quad (warp `w` and `w+4`), so a 64-thread named

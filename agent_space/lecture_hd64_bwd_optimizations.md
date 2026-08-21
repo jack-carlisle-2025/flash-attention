@@ -270,21 +270,30 @@ flowchart TB
 
 ### 1.6 One iteration, both sides (3 min)
 
-**MMA warp**, main loop (`:2802-2811` comment, body `:2821-2879`; prologue `:2764-2799`). Per
-trip $t$ the MMA warp issues, in this order:
+**MMA warp**, main loop (`:2802-2811` comment, body `:2821-2879`; prologue `:2764-2799`,
+tail `:2880-2893`). The kernel has two orders, selected by `mma_qk_first` (`:210`; on by
+default on the dealiased layout, and the only legal order on the aliased one). Shipped
+order, per trip $t$:
 
 ```python
 for _ in cutlass.range(main_loop_iters, unroll=1):
-    # (1) S.T = K @ Q.T            -- for Q tile t+1
+    # (1) S.T = K @ Q.T            -- for Q tile t+1; gated on "S_t read" only
     handle_Q_next = pipeline_Q_consumer.wait_and_advance()
     if const_expr(self.split_P_dS):
-        pipeline_S_P.sync_object_empty.wait(0, producer_phase_S)     # "S_t read"
+        pipeline_S_P.sync_object_empty.wait(0, producer_phase_S)
     mma_qk_fn(B_idx=handle_Q_next.index)
     pipeline_S_P.sync_object_full.arrive(0, pipeline_S_P.producer_mask, cta_group)
+    if const_expr(self.mma_qk_first):
+        # (1b) dV += P_t.T @ dO_t  -- the previous tile's PV; blocks until P_t is written
+        pipeline_P.consumer_wait(consumer_state_P)
+        mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=not accumulate_dV)
+        accumulate_dV = True
+        pipeline_P.consumer_release(consumer_state_P)
+        pipeline_dO.consumer_release(consumer_state_dO)
     # (2) dK += dS.T @ Q           -- dS_t
     pipeline_dS.consumer_wait(consumer_state_dS)
     mma_dsq_fn(B_idx=handle_Q.index, zero_init=not accumulate_dK)
-    handle_Q.release()
+    handle_Q.release()                                              # frees the slot for Q_{t+2}
     # (3) dQ = dS @ K              -- dQ_t, handed to the reduce warps
     mma_dsk_fn()
     pipeline_dQ.sync_object_full.arrive(0, pipeline_dQ.producer_mask, cta_group)
@@ -294,21 +303,18 @@ for _ in cutlass.range(main_loop_iters, unroll=1):
     pipeline_dQ.sync_object_empty.wait(0, producer_phase_acc)       # dQ aliases dP
     mma_dov_fn(B_idx=consumer_state_dO.index)
     pipeline_dP.sync_object_full.arrive(0, pipeline_dP.producer_mask, cta_group)
-    # (5) dV += P.T @ dO           -- P_{t+1}: blocks until compute has written it
-    if const_expr(self.split_P_dS):
-        pipeline_P.consumer_wait(consumer_state_P)
-        mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=False)
-        pipeline_P.consumer_release(consumer_state_P)
-    else:
-        pipeline_S_P.sync_object_empty.wait(0, producer_phase_acc)   # fused "S read & P written"
-        mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=False)
-    pipeline_dO.consumer_release(consumer_state_dO)
+    # (5) original order only: dV += P_{t+1}.T @ dO here, behind a blocking wait for P_{t+1}
+    if const_expr(not self.mma_qk_first):
+        ...  # pipeline_P (dealiased) or the fused pipeline_S_P empty wait (aliased), then mma_pdo_fn
 ```
 
-So one trip straddles two compute iterations: it finishes tile $t$ (dK, dQ from $dS_t$) and
-starts tile $t+1$ (S, dP, then PV once $P_{t+1}$ exists). Step (5) is a **blocking wait in the
-MMA warp**, and everything after it in program order — including the next trip's QK — waits
-with it. Remember this for §3.
+The prologue issues $QK_0$ and $dP_0$ (and, in the original order, $PV_0$); the tail issues
+the last PV in the shipped order. So one trip straddles two compute iterations: it finishes
+tile $t$ (PV, dK, dQ) and starts tile $t+1$ (S, dP). The one **blocking wait on the compute
+warps** in the MMA body is the P wait in front of PV. In the *original* order it sits at
+step (5), and the next trip's QK is behind it in program order; in the shipped order QK
+comes first and only the PV waits. Why that matters, and why the aliased layout cannot use
+the shipped order, is §3.
 
 **Compute warps**, one iteration (`:3291-3598`). Eight warps, each thread owning one KV row
 and 64 Q columns in two 32-column *stages* (`num_stages = 2`):
@@ -341,7 +347,7 @@ possible — then stage through SMEM and issue the bulk reduce-add. In determini
 the reduce waits on a per-m-block semaphore before the reduce-add and increments it after,
 so partials land in a fixed order.
 
-Timeline of the baseline handshake, two lanes:
+Timeline of the baseline (aliased layout, original order), two lanes:
 
 ```
    MMA   ──QK(t+1)──dK(t)──dQ(t)──dP(t+1)──▌wait P(t+1)▐──PV(t+1)──QK(t+2)──dK(t+1)── ...
@@ -350,6 +356,9 @@ Timeline of the baseline handshake, two lanes:
                                   AND P(t+1) written"                  ▼
  compute ──▌wait S(t+1)▐─t2r S─softmax─[B]─st P─[C]──dS(t+1)...──[E]──▌wait S(t+2)▐─ ...
 ```
+
+Note the compute lane: after site E it waits for $S_{t+2}$, which the MMA only starts
+issuing after $P_{t+1}$ was complete — a QK latency of pure stall per iteration.
 
 <details><summary><b>Checkpoints §1</b></summary>
 
@@ -636,53 +645,44 @@ sequenceDiagram
     C->>P: producer_acquire (slot free of PV(t))
     C->>C: tcgen05.st P, fence
     C->>P: elect_one: producer_commit ("P written", 8 arrivals)
-    M->>M: dK(t), dQ(t), dP(t+1)
+    SP-->>M: "S(t+1) read" -> QK(t+2) issued (shipped order: before the PV wait)
     P-->>M: P full
     M->>P: PV(t+1) issued, consumer_release on commit
-    M->>SP: wait "S read" (already satisfied), QK(t+2)
+    M->>M: dK(t+1), dQ(t+1), dP(t+2)
 ```
 
-**A program-order caveat you should teach rather than hide.** The PR text says the early
-"S read" release lets the MMA "issue the next QK a whole softmax earlier". Read the MMA loop
-again (§1.6): step (5) waits for $P_{t+1}$ and *then* the next trip's step (1) issues
-$QK_{t+2}$. In program order $QK_{t+2}$ is behind the PV wait either way, so the "S read" wait
-in front of it is always already satisfied, and the next QK is issued at the same moment in
-both layouts. What the dealiasing actually changes *today* is (i) sites B and D disappear,
-(ii) the one-stage P pipeline adds an acquire/commit pair. The measurements agree: dealiasing
-**alone** is worth ≈ 0 (+1.7 % geomean in the 2x2 harness, −1.3 % on dense MHA under
-sustained load), while `both` beats `CE` by retiring B and D on top of per-warp C/E
-(+1.0 point dense, +5.7 points causal). What the dealiasing *enables* is to reorder the MMA loop
-so that $QK_{t+1}$ is issued before the PV$_t$ wait — legal only when P does not alias S —
-which hides the QK latency the compute warps used to eat at the top of every iteration.
-**This is now done** (`mma_qk_first`, default on with `split_P_dS`; `FA_MMA_QK_FIRST=0`
-restores the old order): trip $t$ becomes `[QK_{t+1}, PV_t, dK_t, dQ_t, dP_{t+1}]`, the
-prologue issues only `QK_0`, `dP_0`, and the last PV moves to the tail; `Q_stage = 2` is
-respected because `Q_{t+2}` loads after `dK_t` releases `Q_t`. Bit-exact vs the old order on
-9 configs; sustained +0.7 % overall on top of `both`, +0.8 % dense (s32k 1.077x → 1.088x),
-neutral on causal, and **+2.0 % on deterministic MHA**, where the old `both` regressed
-(0.987x → 1.009x at s16k dense). Table A' below has the 124-config picture.
+**The part the PR got wrong, and the fix.** The PR text said the early "S read" release
+lets the MMA "issue the next QK a whole softmax earlier". In the *original* loop order that
+was not true: step (5) waited for $P_{t+1}$ and only *then* did the next trip issue
+$QK_{t+2}$, so the "S read" wait in front of QK was always already satisfied and QK was
+issued at the same moment on both layouts. What the dealiasing changed in that version was
+only (i) sites B and D disappear, (ii) a one-stage P pipeline adds an acquire/commit pair —
+and the measurements agreed: dealiasing **alone** was worth ≈ 0 (+1.7 % in the 2x2 harness,
+−1.3 % on dense MHA sustained), while `both` beat `CE` by retiring B and D on top of per-warp
+C/E (+1.0 point dense, +5.7 points causal).
+
+What the dealiasing *enables* — and what ships now as `mma_qk_first` (§1.6) — is to issue
+$QK_{t+1}$ **before** the PV$_t$ wait. That is legal only when P does not alias S (otherwise
+$QK_{t+1}$ would overwrite $P_t$ underneath PV$_t$), which is why the aliased layout keeps the
+original order. Trip $t$ becomes `[QK_{t+1}, PV_t, dK_t, dQ_t, dP_{t+1}]`; the prologue
+issues only `QK_0`, `dP_0`; the last PV moves to the tail; `Q_stage = 2` holds because
+`Q_{t+2}` loads after `dK_t` releases `Q_t`; dV takes a dynamic `zero_init` like dK.
+`FA_MMA_QK_FIRST=0` restores the original order. Bit-exact vs the original order on 9
+configs (incl. `main_loop_iters == 0`); sustained **+0.7 % on top of `both`**, +0.8 % dense
+(s32k 1.077x → 1.088x), neutral on causal, and **+2.0 % on deterministic MHA**, where the
+old `both` regressed (0.987x → 1.009x at s16k dense) — exactly where the compute warps used
+to stall on S-full. Table A′ below has the 124-config picture.
 
 **About the acquire.** `pipeline_P.producer_acquire` looks redundant: $QK_{t+1}$ is issued
 before $PV_t$ and same-warp MMAs complete in order, so by the time compute sees $S_{t+1}$ full,
 $PV_t$ has necessarily consumed $P_t$. Ledger theory T7 confirmed this empirically (stalling
 the MMA 45× between "P ready" and PV changes nothing; deleting the acquire buys no time). Keep
-it anyway: it is what makes the design safe if the MMA body's QK/PV order ever changes — which
-is exactly what the follow-up above would do.
+it anyway: it is what makes the design safe if the MMA body's QK/PV order changes — and with
+`mma_qk_first` it now has a job in the tail, where the last PV follows no QK.
 
-### 3.4 Why it is the default only for `deterministic=False` (3 min)
+### 3.4 Which configuration is the default, and why (3 min)
 
-Measured across 124 configurations (§3.5, table A), `both` is the best arm in 77 cells and the
-only arm with regression cells — six cells below 0.99×, worst 0.974×, all deterministic dense
-MHA/MQA at ≥ 4k. Sync-only (`warpsync`) is never below 0.995× and is ≥ `both` on 50 of the 62
-deterministic cells. Scoring simple selection rules against the per-cell oracle (1.052×):
-`both` everywhere 1.048×; `deterministic → sync-only, else both` 1.049× with **no** cell below
-0.99×; finer branches buy ≤ 0.1 point. Hence the policy shipped *before* the loop reorder:
-`split_P_dS = eligible and not deterministic`. With the reorder (§3.3) the dealiased arm
-wins the deterministic slice too (1.017x vs 1.011x for sync-only) except on long
-deterministic **causal** sequences, where the semaphore-serialized dQ reduce paces the kernel
-and sync-only stays 1–2 % ahead. Rescoring the rules (`artifacts/score_policies.py`):
-`both_qkfirst` everywhere 1.056x with one cell at 0.983x; `det & causal → sync-only, else
-both_qkfirst` 1.054x with **no** cell below 0.994x. The shipped policy (`:142-164`):
+The shipped policy (`:142-224`):
 
 ```python
 if split_P_dS is None:
@@ -694,12 +694,30 @@ if warp_sync is None:
 self.mma_qk_first = self.split_P_dS and os.environ.get("FA_MMA_QK_FIRST", "1") == "1"
 ```
 
+i.e. per-warp signalling whenever the shape is eligible; the dealiased layout with the
+reordered MMA loop everywhere except **deterministic causal**, which runs the aliased layout
+with `sync_warp` at C/E. How the data got there, in two steps:
+
+1. *Before the loop reorder*, `both` was the best arm in 77 of 124 cells but the only arm with
+   regression cells — six below 0.99×, worst 0.974×, all deterministic dense MHA/MQA ≥ 4k —
+   while sync-only was never below 0.995× and ≥ `both` on 50/62 deterministic cells. Rule
+   scoring against the per-cell oracle (1.052×): `both` everywhere 1.048×;
+   `deterministic → sync-only, else both` 1.049× with no cell below 0.99×. That became the
+   interim default (`split_P_dS = eligible and not deterministic`).
+2. *With the reorder* (§3.3) the dealiased arm wins the deterministic slice too (1.017× vs
+   1.011× for sync-only; the dense-det regression cells flip to gains) — except on long
+   deterministic **causal** sequences, where sync-only stays 1–2 % ahead (6 cells, worst
+   0.983×). Rescoring (`artifacts/score_policies.py`, oracle 1.061×): `both_qkfirst`
+   everywhere 1.056× with one cell at 0.983×; **`det & causal → sync-only, else
+   both_qkfirst` 1.054× with no cell below 0.994×**. A seqlen-gated variant scores 1.056×
+   but is a noise-level heuristic and was not adopted. `test_default_policy` pins the rule.
+
 Mechanism, as far as it is established: in deterministic mode the reduce warps serialize the
-dQ reduce-add behind a per-m-block semaphore, so the kernel is paced by that chain rather than
-by the compute/MMA handshake; the extra P pipeline is then overhead without an offsetting
-gain, while removing CTA-wide barriers from the compute warps still helps a little.
-(The deterministic slice is also the least reproducible day to day on this box — flat today,
-+4–7 % on an earlier day — so do not quote a deterministic speed-up for the PR.)
+dQ reduce-add behind a per-m-block semaphore, so the kernel is paced by that chain; the
+reorder still helps there by removing the S-full stall, but on long causal tiles the
+aliased/sync-only arm's cheaper handshake wins by a point or two. (The deterministic slice is
+also the least reproducible day to day on this box — do not quote a deterministic speed-up
+for the PR without re-measuring.)
 
 ### 3.5 Verification, and the evidence (4 min)
 

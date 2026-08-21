@@ -7,11 +7,13 @@ for the shapes where they apply.
 
 ## 0. The math
 
-Forward, per head, with softmax scale $\tau$ (the API's `softmax_scale`, default
-$1/\sqrt{d}$) and the forward's saved row log-sum-exp $L$:
+Per head, with $L$ the row log-sum-exp saved by the forward. Constant scalings (softmax
+scale and the like) are omitted for brevity.
+
+Forward:
 
 $$
-S = \tau\, Q K^\top,\qquad P = \mathrm{softmax}(S) = \exp(S - L),\qquad O = P V .
+S = Q K^\top,\qquad P = \mathrm{softmax}(S) = \exp(S - L),\qquad O = P V .
 $$
 
 Backward, given $dO$:
@@ -22,16 +24,14 @@ dV &= P^\top dO, \\
 dP &= dO\, V^\top, \\
 D  &= \mathrm{rowsum}(dO \circ O) \;=\; \mathrm{rowsum}(P \circ dP), \\
 dS &= P \circ (dP - D), \\
-dQ &= \tau\, dS\, K, \\
-dK &= \tau\, dS^\top Q .
+dQ &= dS\, K, \\
+dK &= dS^\top Q .
 \end{aligned}
 $$
 
 The kernel computes these in the recompute form: it never stores $P$; it recomputes $S$
-from $Q$ and $K$ and forms $P$ from $S$ and the saved $L$. Two things are done outside
-the main kernel: $D$ is computed by the preprocess (`flash_bwd_preprocess.py`,
-$D_i = \sum_d dO_{id} O_{id}$), and the final $\tau$ on $dQ$ is applied by the
-postprocess when it converts the fp32 accumulator to bf16 (`flash_bwd_postprocess.py`).
+from $Q$ and $K$ and forms $P$ from $S$ and the saved $L$. $D$ is computed ahead of the
+main kernel by the preprocess (`flash_bwd_preprocess.py`, $D_i = \sum_d dO_{id} O_{id}$).
 
 **How the kernel tiles it.** One CTA owns one KV tile (128 rows of $K$, $V$; it
 accumulates $dK$, $dV$ for that tile) and loops over the Q tiles (128 rows of $Q$, $dO$)
@@ -41,11 +41,11 @@ formulas above, so no transposes are ever materialised:
 $$
 \begin{aligned}
 S^\top &= K Q^\top &&\text{(TMEM, fp32)} \\
-P^\top &= \exp_2\!\big(\log_2 e\,\tau\, S^\top - L\log_2 e\big) &&\text{(registers, then bf16 to TMEM)} \\
+P^\top &= \exp(S^\top - L) &&\text{(registers, then bf16 to TMEM)} \\
 dP^\top &= V\, dO^\top &&\text{(TMEM, fp32)} \\
 dS^\top &= P^\top \circ (dP^\top - D) &&\text{(registers, then bf16 to TMEM and to smem)} \\
 dV &\mathrel{+}= P^\top dO &&\text{(TMEM, accumulated over Q tiles)} \\
-dK &\mathrel{+}= dS^\top Q &&\text{(TMEM, accumulated over Q tiles; } \tau \text{ at the epilogue)} \\
+dK &\mathrel{+}= dS^\top Q &&\text{(TMEM, accumulated over Q tiles)} \\
 dQ_{\text{partial}} &= dS\, K &&\text{(TMEM; reduce-added into } dQ_{\text{accum}} \text{ across KV tiles)}
 \end{aligned}
 $$

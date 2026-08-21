@@ -301,25 +301,9 @@ exist and the main loop runs with **no CTA-wide barrier at all**.
 
 ## 4. Ablation
 
-2×2 over the two knobs on 124 hdim-64 configs (s512–s32k; MHA/GQA/MQA;
-dense/causal/local/varlen; bf16/fp16; deterministic and not), `do_bench` 5/10 ms, five
-interleaved rounds with rotating arm order, every arm gated bit-exact vs baseline on the
-62 deterministic configs (0 exclusions). B200, unlocked clocks. Geomean vs baseline
-(`agent_space/bench_hd64_2x2.py`, `artifacts/bench_2x2_table_clean.md`); the `default`
-column is the policy resolved per cell (`both`, or `warp_sync` when deterministic and
-causal), i.e. what the kernel ships:
-
-| slice | n | dealias only | warp_sync only | both | default (policy-resolved) |
-|---|--:|--:|--:|--:|--:|
-| all | 124 | 1.005x | 1.027x | 1.059x | **1.057x** |
-| non-deterministic | 62 | 1.010x | 1.043x | 1.102x | **1.102x** |
-| deterministic | 62 | 0.999x | 1.011x | 1.017x | **1.013x** |
-| non-det MHA dense | 10 | 0.977x | 1.082x | 1.097x | 1.097x |
-| non-det MHA causal | 10 | 1.017x | 1.030x | 1.115x | 1.115x |
-| non-det GQA/MQA dense | 14 | 1.018x | 1.040x | 1.086x | 1.086x |
-| non-det GQA/MQA causal | 14 | 1.024x | 1.027x | 1.111x | 1.111x |
-| varlen / local / fp16 | 12 each | 0.997x / 1.017x / 0.997x | 1.037x / 1.008x / 1.037x | 1.061x / 1.052x / 1.073x | 1.062x / 1.048x / 1.065x |
-| worst cell | | 0.946x | 0.995x | 0.985x | **0.990x** |
+The 2×2 over 124 configs is the last table in these notes (§8); the headline numbers from
+it: dealias alone 1.005x, warp_sync alone 1.027x, both 1.059x, the shipped policy 1.057x
+(1.102x non-deterministic, 1.013x deterministic, worst cell 0.990x).
 
 Same arms under sustained load — back-to-back call trains, per-iteration CUDA events,
 22 configs at 64k tokens (`agent_space/bench_hd64_sustained.py`,
@@ -389,3 +373,126 @@ as a gate in the benchmark sweep and by `tests/cute/test_hd64_split_pds_race.py`
 - **sensitivity is measured** — `agent_space/race_hd64_verify.py mutate` re-aliases P
   or dS with the barriers removed and checks the suite catches it; a semantically
   neutral edit must pass.
+
+## 7. Two questions that come up
+
+### 7.1 Why not `warp_sync` on the 2-CTA kernels?
+
+Two reasons, one per knob.
+
+**There is no TMEM to dealias.** The 2-CTA hdim-128 map is full: S [0,128), dV [128,256),
+dP [256,384), dK [384,512), with dQ aliased onto the second half of S (`:241-245`,
+`tmem_dQ_offset = tmem_S_offset + tile_hdim // 2` when `use_2cta_instrs`), and hdim 192
+likewise fills all 512 columns (`:227-236`). So P stays on S and dS on dP, both alias
+guards stay, and only the two signalling sites are even candidates.
+
+**The dS signalling site is not per-warp in 2-CTA, because of the DSMEM exchange.** In
+1-CTA the consumer of the dS smem tile is the MMA warp, via `pipeline_dS` (8 arrivals), so
+each warp can fence its own slice and commit for itself. In 2-CTA the peer CTA also needs
+the tile, and it gets it by one thread bulk-copying the *whole* `sdS_xchg` buffer — written
+by all 256 compute threads — into the peer's smem (`:3513-3531`):
+
+```python
+# 2-CTA: DSMEM copy from sdS_xchg to peer's sdS buffer
+if const_expr(self.use_2cta_instrs):
+    stage_copy_bytes = const_expr(self.tma_copy_bytes["dS"] // 2)
+    ...
+    if tidx == 0:
+        peer_cta_rank_in_cluster = cta_rank_in_cluster ^ 1
+        smem_src_ptr = sdS_xchg.iterator
+        smem_dst_ptr = sdS.iterator + cta_rank_in_cluster * stage_copy_elems
+        cute.arch.mbarrier_arrive_and_expect_tx(
+            dS_cluster_full_mbar_ptr, stage_copy_bytes,
+            peer_cta_rank_in_cluster=peer_cta_rank_in_cluster,
+        )
+        copy_utils.cpasync_bulk_s2cluster(
+            smem_src_ptr, smem_dst_ptr, dS_cluster_full_mbar_ptr, stage_copy_bytes,
+            peer_cta_rank_in_cluster=peer_cta_rank_in_cluster,
+        )
+```
+
+A bulk copy issued by thread 0 of data written by the other seven warps needs every
+warp's stores complete and fenced *before thread 0 issues it*. That is a CTA-wide join,
+and the `fence_view_async_shared` + `compute_sync_barrier` at the dS site are what provide
+it; `sync_warp` in warp 4 says nothing about warp 9's stores. (On the receiving side the
+peer's relay warp waits on `dS_cluster_full_mbar_ptr` and arrives on the MMA leader,
+`:1742-1749`; the leader's dQ GEMM waits on that, `:2579-2580`.) The same site also
+carries the "S read" release on 2-CTA hdim 128, because dQ overlaps S there
+(`:3281-3288`), so the handshake is fused differently to begin with.
+
+That leaves the post-P-store site. Its mbarrier takes 16 arrivals (8 warps × 2 CTAs),
+one per warp, so per-warp signalling there is legal in principle — but on an aliased
+layout with the alias guards in place that is one barrier out of four, the smallest
+share of the 1-CTA sync-only win, and it was not pursued. Hence the knob is gated on
+1-CTA.
+
+### 7.2 Why do the optimizations barely register with `deterministic=True`?
+
+Because in deterministic mode the kernel is paced by something the optimizations do not
+touch: the order of the dQ reduction. Every KV-tile CTA adds its partial dQ for Q block
+`m` into `dq_accum` with a `cp.reduce.async.bulk` add. Non-deterministically those adds
+land in whatever order the CTAs reach them. Deterministically they must land in a fixed
+order, so the reduce warps of the CTA on KV tile `n` wait for the CTA on tile `n-1` to
+have finished its add for the same `m`, add, then release (`:3901-3920`, `:3955-3968`):
+
+```python
+# semaphore acquire
+if const_expr(self.deterministic and stage == 0):
+    if not m_block_oob_upper:
+        lock_value = self._dq_semaphore_lock_value(...)      # == n_block (reversed for causal)
+        barrier.wait_eq(mdQ_semaphore_cur[(m_block, None)].iterator, tidx,
+                        cta_rank_in_cluster, lock_value)
+self.reduce_sync_barrier.arrive_and_wait()
+if is_tma_warp and not m_block_oob_upper:
+    with cute.arch.elect_one():
+        copy_utils.cpasync_reduce_bulk_add_f32(...)         # dq_accum[m] += dQ partial
+...
+# semaphore release
+barrier.arrive_inc(mdQ_semaphore_cur[m_block, None].iterator, tidx, cta_rank_in_cluster,
+                   dq_sem_release_inc)
+```
+
+So for each Q block there is a serial chain through all the KV-tile CTAs, and the chain
+runs at the speed of one reduce step per link. Inside a CTA the wait propagates
+backwards: while the reduce warps sit in `wait_eq`, the single dQ TMEM slot is not
+released, so the MMA warp blocks in `pipeline_dQ.sync_object_empty.wait` before it can
+issue the next dP (`:2810`), and the compute warps then block on dP-full. The tile loop
+therefore advances at the pace of the semaphore chain, not at the pace of the
+compute/MMA path.
+
+Both optimizations shorten the compute/MMA path — the early QK, the removed barriers.
+Shortening a path that is not the critical one only recovers whatever slack there was,
+which is the +1–2% in the tables. (The deterministic scheduler is also different,
+`SingleTileLPTBwdScheduler`, and for causal/local the chain runs in reverse,
+`lock_value = n_block_max - 1 - n_block`, but neither changes this picture.)
+
+It also explains the one policy exception. With the chain pacing the kernel the
+dealiased layout's earlier QK buys nothing, while its extra per-tile handshake (S
+release + P acquire/commit instead of one fused mbarrier) is a small fixed cost. The two
+arms measure within 2% of each other on deterministic cells; on deterministic causal
+the aliased layout has no cell below 0.995x while the dealiased one has four at
+0.985–0.99x, all long-sequence MQA/GQA/varlen — many Q blocks per CTA and few heads,
+i.e. long chains and few of them — so that is where the default keeps the aliased
+layout and takes only the per-warp signalling.
+
+## 8. The numbers
+
+2×2 over the two knobs on 124 hdim-64 configs (s512–s32k; MHA/GQA/MQA;
+dense/causal/local/varlen; bf16/fp16; deterministic and not), `do_bench` 5/10 ms, five
+interleaved rounds with rotating arm order, every arm gated bit-exact vs baseline on the
+62 deterministic configs (0 exclusions). B200, unlocked clocks. Geomean vs baseline
+(`agent_space/bench_hd64_2x2.py`, `artifacts/bench_2x2_table_clean.md`); the `default`
+column is the policy resolved per cell (`both`, or `warp_sync` when deterministic and
+causal), i.e. what the kernel ships:
+
+| slice | n | dealias only | warp_sync only | both | default (policy-resolved) |
+|---|--:|--:|--:|--:|--:|
+| all | 124 | 1.005x | 1.027x | 1.059x | **1.057x** |
+| non-deterministic | 62 | 1.010x | 1.043x | 1.102x | **1.102x** |
+| deterministic | 62 | 0.999x | 1.011x | 1.017x | **1.013x** |
+| non-det MHA dense | 10 | 0.977x | 1.082x | 1.097x | 1.097x |
+| non-det MHA causal | 10 | 1.017x | 1.030x | 1.115x | 1.115x |
+| non-det GQA/MQA dense | 14 | 1.018x | 1.040x | 1.086x | 1.086x |
+| non-det GQA/MQA causal | 14 | 1.024x | 1.027x | 1.111x | 1.111x |
+| varlen / local / fp16 | 12 each | 0.997x / 1.017x / 0.997x | 1.037x / 1.008x / 1.037x | 1.061x / 1.052x / 1.073x | 1.062x / 1.048x / 1.065x |
+| worst cell | | 0.946x | 0.995x | 0.985x | **0.990x** |

@@ -212,11 +212,35 @@ class TestStaticInvariants:
     @pytest.mark.parametrize("cfg", _STATIC_CONFIGS, ids=lambda c: "_".join(map(str, c.values())))
     def test_forcing_split_on_ineligible_config_is_rejected(self, cfg):
         """A forced `split_P_dS=True` on an ineligible config must assert, not
-        silently produce an overlapping or out-of-range TMEM map."""
-        if _kernel_or_skip(None, **cfg).split_P_dS:
-            return  # eligible, nothing to reject
+        silently produce an overlapping or out-of-range TMEM map. Eligibility is
+        the shape gate, not the default (the default is also off for deterministic
+        runs, where forcing it on is allowed)."""
+        k = _kernel_or_skip(None, **cfg)
+        eligible = (not k.use_2cta_instrs and k.tile_m == 128 and k.tile_n == 128
+                    and k.tile_hdim == 64 and k.tile_hdimv == 64)
+        if eligible:
+            _kernel(True, **cfg)  # must construct
+            return
         with pytest.raises(AssertionError):
             _kernel(True, **cfg)
+
+    @pytest.mark.parametrize("cfg", _STATIC_CONFIGS, ids=lambda c: "_".join(map(str, c.values())))
+    def test_default_policy(self, cfg):
+        """The shipped default: per-warp signalling whenever the shape is eligible;
+        the dealiased S/P handshake only when dQ accumulation is not serialized
+        (deterministic=False). Measured basis: agent_space/sync_warp_independence.md
+        sections 5 and 8 -- `both` regresses to 0.976-0.996x on deterministic dense
+        MHA/MQA where sync-only is 1.007-1.012x and never below 0.995x."""
+        k = _kernel_or_skip(None, **cfg)
+        eligible = (not k.use_2cta_instrs and k.tile_m == 128 and k.tile_n == 128
+                    and k.tile_hdim == 64 and k.tile_hdimv == 64)
+        assert k.warp_sync == eligible
+        assert k.split_P_dS == (eligible and not cfg["deterministic"])
+        if k.warp_sync and not k.split_P_dS:
+            # aliased layout: only the mbarrier-fronted sites are per-warp
+            assert k.ws_sites == {"C", "E"}, k.ws_sites
+        if k.split_P_dS:
+            assert k.ws_sites == {"B", "C", "D", "E"}
 
     def test_weakened_barriers_front_full_warp_arrival_mbarriers(self):
         """The load-bearing premise of optimization (2).

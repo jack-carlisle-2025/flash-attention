@@ -150,7 +150,13 @@ class FlashAttentionBackwardSm100:
             and not self.use_smem_dS_for_mma_dK
         )
         if split_P_dS is None:
-            self.split_P_dS = split_P_dS_eligible
+            # The dealiased S/P handshake only pays when dQ accumulation is not
+            # serialized: with deterministic=True the reduce warps gate on a semaphore
+            # and the MMA-side critical path the handshake shortens is not the limiter,
+            # so the extra P pipeline is pure overhead (measured: 0.976-0.996x on
+            # deterministic dense MHA/MQA vs 1.007-1.012x for per-warp signalling
+            # alone; agent_space/sync_warp_independence.md, sections 5, 8, 9).
+            self.split_P_dS = split_P_dS_eligible and not deterministic
         else:
             assert not split_P_dS or split_P_dS_eligible, (
                 "split_P_dS requires 1-CTA hdim64 with 128x128 tiles"
@@ -158,18 +164,13 @@ class FlashAttentionBackwardSm100:
             self.split_P_dS = split_P_dS
         # Whether the compute warps join with sync_warp (per-warp; the mbarriers behind
         # each site already expect one arrival per warp) or with the CTA-wide
-        # compute_sync_barrier. Independent of the dealiasing so the two can be
-        # benchmarked and shipped separately. Defaults to following split_P_dS, which
-        # reproduces the coupled behavior.
-        #
-        # WARNING: warp_sync=True with split_P_dS=False is NOT a valid configuration.
-        # With P aliased onto S and dS aliased onto dP, the CTA-wide barriers are
-        # load-bearing -- they are what stops one warp writing P while another still
-        # reads S. Weakening them on the aliased layout is a real race and produces
-        # wrong gradients. It is selectable only so that the 2x2 ablation can measure
-        # it and show it failing; never ship it.
+        # compute_sync_barrier. Independent of the dealiasing. On the dealiased layout
+        # all four barrier sites are replaced; on the aliased layout only the two
+        # mbarrier-fronted sites (C, E) are -- the S/P and dP/dS alias guards (B, D)
+        # are cross-warp and keep a real join (see ws_sites below). Defaults to on
+        # whenever eligible, on either layout.
         if warp_sync is None:
-            self.warp_sync = self.split_P_dS
+            self.warp_sync = split_P_dS_eligible
         else:
             assert not warp_sync or split_P_dS_eligible, (
                 "warp_sync requires 1-CTA hdim64 with 128x128 tiles"

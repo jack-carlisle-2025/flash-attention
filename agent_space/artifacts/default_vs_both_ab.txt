@@ -1,0 +1,5 @@
+# Sustained alternating A/B, s8192 b4 h32:1 causal bf16 non-det (the 2x2 harness's worst
+# default/both cell, ratio 0.954 there). 6 rounds x 119 iters, CUDA events, rotating order.
+both                   median 3.4663 ms  p25-p75 3.4490-3.4739  rel 1.0000
+default                median 3.4677 ms  p25-p75 3.4629-3.4880  rel 0.9996
+default_explicitNone   median 3.4670 ms  p25-p75 3.4578-3.4745  rel 0.9998

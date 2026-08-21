@@ -35,7 +35,11 @@ nvidia-cutlass-dsl 4.6.2, quack-kernels 0.6.4, venv `/workspace/fa4env`, JIT dis
    re-converges the warps each iteration; weaken C and the warps drift far enough for a
    fast warp's dS store to land before a slow warp's dP load.
 
-3. **So the two optimizations *can* be decoupled, at half strength.** The shippable
+3. **So the two optimizations *can* be decoupled, at half strength.**
+   (Follow-up, sections 8-9: `warp_sync` without `split_P_dS` is now a valid
+   configuration defaulting to the C/E sites, and the shipped default is
+   `warp_sync` whenever eligible + `split_P_dS` only when `deterministic=False`,
+   which keeps the PR's full win and removes its regression slice.) The shippable
    sync-only variant on the aliased layout is `sync_warp` at C and E with B and D kept
    as real joins. The join at B/D need not be CTA-wide: the hazard is confined to the
    pair of warps sharing a TMEM lane quad (warp `w` and `w+4`), so a 64-thread named
@@ -375,6 +379,64 @@ Reading (Inferred):
 - Whole-campaign drift vs 08-20: `both` 1.048x today vs 1.070x, `dealias` 1.006x vs
   1.027x; baselines today are 1-3% faster. Unlocked clocks; the arms within a run are
   paired, the two days are not.
+
+
+
+## 9. Default policy change and its validation
+
+Change (`flash_bwd_sm100.py`): `warp_sync` defaults to on whenever the shape is eligible;
+`split_P_dS` defaults to on only when eligible **and** `deterministic=False`. Rationale:
+section 8's rule scoring — the per-cell oracle over 124 configs is 1.052x, `both`
+everywhere 1.048x with six cells < 0.99x (worst 0.976x), `det -> sync-only else both`
+1.049x with **no** cell < 0.99x (worst 0.997x), i.e. within 0.3 points of the oracle;
+finer branches (small grids, dense-vs-causal in the deterministic slice) buy ≤ 0.1 point
+and were not adopted. `test_default_policy` in `tests/cute/test_hd64_split_pds_race.py`
+pins the rule and the per-layout `ws_sites`.
+
+Validation: the 2x2 harness gained a `default` arm (`split_P_dS=None, warp_sync=None`)
+that is gated bit-exact against `baseline` on every deterministic config like the others.
+
+Rerun: `bench_hd64_2x2.py --sweep all --rounds 5`, six arms →
+`artifacts/bench_2x2_all_default_2026-08-21.{json,log}`, table
+`bench_2x2_table_default_2026-08-21.md`, checker `check_default_arm.py`.
+**0 exclusions**: `default` is bit-exact vs `baseline` on all 62 deterministic configs.
+
+| slice (geomean vs baseline) | n | dealias | warpsync | warpsync_pair | both | **default** |
+|---|--:|--:|--:|--:|--:|--:|
+| all | 124 | 1.008x | 1.028x | 1.031x | 1.051x | 1.047x |
+| non-deterministic | 62 | 1.017x | 1.044x | 1.054x | 1.095x | 1.086x |
+| deterministic | 62 | 0.999x | 1.011x | 1.009x | 1.009x | 1.009x |
+| non-det dense | 26 | 1.003x | 1.063x | 1.069x | 1.085x | 1.079x |
+| non-det causal | 24 | 1.029x | 1.028x | 1.044x | 1.111x | 1.096x |
+| varlen | 12 | 1.008x | 1.040x | 1.039x | 1.052x | 1.049x |
+| local | 12 | 1.015x | 1.008x | 1.010x | 1.043x | 1.037x |
+| fp16 | 12 | 0.996x | 1.041x | 1.038x | 1.057x | 1.055x |
+
+Cells < 0.99x: `both` 6 (worst 0.974x), **`default` 0 (worst 0.995x)** — the regression
+slice is gone, which was the point of the change.
+
+`default` vs the arm it resolves to (`check_default_arm.py`): deterministic →
+`warpsync`, ratio 0.998 (0.975..1.007); non-deterministic → `both`, ratio **0.992**
+(0.954..1.008), 14 cells more than 2% apart, all in the same direction. Since those are
+the same resolved flags, same `ws_sites`, same compile inputs (`interface.py` passes
+`None` straight through), that had to be either a codegen difference or a measurement
+artifact. Checked on the worst cell (s8k b4 32:1 causal, 0.954 in the sweep) with a
+sustained alternating A/B, 6 rounds x 119 iterations, CUDA events
+(`artifacts/default_vs_both_ab.txt`): `both` 3.4663 ms, `default` 3.4677 ms, explicit
+`split_P_dS=None, warp_sync=None` 3.4670 ms — **0.04% apart**. So the kernels are
+identical and the 0.8% sweep-level gap is positional: with `do_bench` at 5/10 ms
+windows each arm is timed for ~1-2 iterations, and `default` is always the last arm,
+immediately after `both`. The rotating start shares drift *across rounds*; it does not
+remove the within-round neighbour effect at such short windows. This is the same
+short-window fragility documented in `draft_dobench_units_note.md`, now seen from the
+other side. Consequence for reading any table from this harness: differences of ≤ 1%
+between adjacent arms are not resolvable; the section-5 sustained numbers are the ones
+to quote for sub-percent claims.
+
+Net: the shipped default now measures 1.086x non-deterministic / 1.009x deterministic
+in this regime (identical to `both` / `warpsync` within measurement), with no
+regression cell. Remaining headroom to the per-cell oracle is 0.8 points and is
+noise-level per cell.
 
 
 ## Corrections to ship

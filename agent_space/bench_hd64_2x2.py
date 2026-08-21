@@ -14,7 +14,9 @@ they happened to land together:
                                            alias guards keep the CTA barrier)
     warpsync_pair      F           T       as warpsync, but B/D use a 64-thread barrier
                                            per TMEM lane quad (FA_PAIR_BARRIER_BD=1)
-    both               T           T       what the PR currently ships
+    both               T           T       dealias + signalling
+    default          auto        auto      the kernel's own choice (both unless
+                                           deterministic, then warpsync)
 
 History: `warpsync` was reported as DEADLOCKING in the first version of this harness.
 That was a bug in the kernel's ablation knob (its site-C sync_warp arm omitted the
@@ -83,6 +85,9 @@ ARMS = [
     ("warpsync", False, True, True, {"FA_PAIR_BARRIER_BD": "0"}),
     ("warpsync_pair", False, True, True, {"FA_PAIR_BARRIER_BD": "1"}),
     ("both", True, True, True, {"FA_PAIR_BARRIER_BD": "0"}),
+    # split_P_dS=None, warp_sync=None: whatever the kernel picks on its own. Should
+    # coincide with `both` for deterministic=False and `warpsync` for deterministic=True.
+    ("default", None, None, True, {"FA_PAIR_BARRIER_BD": "0"}),
 ]
 VALID_ARMS = [a[0] for a in ARMS if a[3]]
 INVALID_PROBE = {}   # filled by --probe-invalid, carried into the results json

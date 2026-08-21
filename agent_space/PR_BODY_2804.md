@@ -78,9 +78,15 @@ version of this description quoted "+8% to +29%"; those were burst-regime
 measurements and do not reproduce under any single sustained regime, so burst
 numbers are reported separately here and never blended.
 
-The knob (`split_P_dS`) defaults to auto (on when eligible: 1-CTA, 128x128
-tiles, hdim 64) and is part of the JIT cache key, so the baseline stays
-selectable for A/B testing.
+Defaults. Both knobs are part of the JIT cache key, so the baseline stays
+selectable for A/B testing. `warp_sync` defaults to on whenever the shape is
+eligible (1-CTA, 128x128 tiles, hdim 64), on either layout. `split_P_dS` defaults
+to on when eligible and deterministic=False: with deterministic=True the reduce warps
+serialize dQ behind a semaphore, the MMA-side critical path the dealiased handshake
+shortens is not the limiter, and the extra P pipeline measures as 0.976-0.996x on
+deterministic dense MHA/MQA where per-warp signalling alone is 1.007-1.012x and never
+below 0.995x (124-config 2x2+1 ablation). So deterministic runs get the signalling
+without the dealiasing, which removes the one regression slice reported above.
 
 Correctness: neither optimization alters arithmetic or reduction order, so with
 deterministic=True dq/dk/dv are bit-identical to baseline — verified across 14

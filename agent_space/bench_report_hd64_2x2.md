@@ -274,6 +274,11 @@ Possible causes of the gap: different `nheads` (this sweep uses the repo default
 
 ## What this implies for the default
 
+> **Superseded 2026-08-21.** With the `warpsync` arm measurable (erratum above) the
+> default became: `warp_sync` on whenever eligible; `split_P_dS` on only when
+> `deterministic=False`. Basis and numbers: `agent_space/sync_warp_independence.md`,
+> sections 8-9. Items 1 and 4 below are therefore out of date.
+
 1. **Keep both on together.** `both` >= `dealias` in every cell measured; `dealias` alone never wins. `sync_warp` alone at all four sites is not an option (wrong gradients on the aliased layout — erratum: not a deadlock); the half-strength C/E-only variant is a third shippable state, measured in `sync_warp_independence.md`.
 2. **The auto-on gate is right as written.** `split_P_dS` auto-enables on eligible shapes and `warp_sync` follows it, which is exactly the both-on arm.
 3. **Consider gating nothing on determinism.** The deterministic slice is a smaller win (+3.4%) with a <=1.5% regression band on MQA/GQA dense >=4k. Gating that out would be overfitting to noise on an unlocked-clock machine; a re-run with locked clocks should settle whether the band is real.

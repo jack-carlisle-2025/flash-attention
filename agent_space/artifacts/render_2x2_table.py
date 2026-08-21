@@ -1,7 +1,7 @@
 """Render a bench_hd64_2x2.py results json as markdown: TFLOP/s per arm + slice geomeans."""
 import json, math, sys
 d = json.load(open(sys.argv[1])); R = d["rows"]
-arms = [a for a in ("baseline", "dealias", "warpsync", "warpsync_pair", "both") if any(a in r["arms"] for r in R)]
+arms = [a for a in ("baseline", "dealias", "warpsync", "warpsync_pair", "both", "default") if any(a in r["arms"] for r in R)]
 gm = lambda xs: math.exp(sum(map(math.log, xs)) / len(xs))
 def key(r):
     c = r["cfg"]; return (c["deterministic"], c["varlen"], c["window"][0] is not None, c["dtype"], c["nheads_kv"], c["causal"], c["seqlen"])

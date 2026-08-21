@@ -47,8 +47,10 @@ dense MQA at s32k) and every non-deterministic cell is at least 1.026x.
 **Correctness.** Neither knob changes arithmetic or reduction order, so with
 `deterministic=True` dq/dk/dv are bit-identical to baseline under every knob
 combination — checked on every deterministic cell of the 124-config sweep below, and by a
-dedicated race audit (`tests/cute/test_hd64_split_pds_race.py`,
-`AI/RACE_AUDIT_HD64_SPLIT_PDS.md`): by construction the dealiasing shrinks the set of
+dedicated race audit kept out of this PR on the companion branch
+[`hd64-bwd-split-tmem-audit`](https://github.com/jack-carlisle-2025/flash-attention/tree/hd64-bwd-split-tmem-audit)
+(`tests/cute/test_hd64_split_pds_race.py`, `AI/RACE_AUDIT_HD64_SPLIT_PDS.md`, the
+benchmark harnesses and raw data): by construction the dealiasing shrinks the set of
 overlapping TMEM regions from four pairs to the one pre-existing dP×dQ pair and every
 per-warp site fronts an 8-arrival mbarrier; dynamically, bit-exact vs baseline across
 `main_loop_iters` 0–64, both iteration parities, ragged and varlen seqlens, an occupancy
@@ -57,8 +59,8 @@ sweep, under SM contention and under a liveness watchdog (405 tests); differenti
 is measured with sabotage mutants — re-aliasing P or dS with the barriers removed is
 caught in ~15 s, a semantically-neutral edit passes. The d=64 subsets of
 `test_flash_attn_output` and `test_varlen` pass (4410/4416 runnable cases; the 6
-failures are the bf16 learnable-sink `dSink` tolerance check and reproduce identically
-with both knobs off, so they are pre-existing).
+failures are the bf16 learnable-sink `dSink` tolerance check and fail identically on
+`main` at 0251105, so they are pre-existing).
 
 ---
 

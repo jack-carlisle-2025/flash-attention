@@ -17,13 +17,14 @@ os.environ.pop("FLASH_ATTENTION_CUTE_DSL_CACHE_ENABLED", None)
 from flash_attn.cute.interface import flash_attn_func, _flash_attn_bwd
 
 D = 64
-ARMS = {
-    "baseline": (False, False, "NONE", "0"),
-    "CE":       (False, True,  "CE",   "0"),
-    "CEpair":   (False, True,  "CE",   "1"),
-    "BCDE":     (False, True,  "BCDE", "0"),
-    "dealias":  (True,  False, "NONE", "0"),
-    "both":     (True,  True,  "BCDE", "0"),
+ARMS = {  # (split_P_dS, warp_sync, FA_WARPSYNC_SITES, FA_PAIR_BARRIER_BD, FA_MMA_QK_FIRST)
+    "baseline": (False, False, "NONE", "0", "0"),
+    "CE":       (False, True,  "CE",   "0", "0"),
+    "CEpair":   (False, True,  "CE",   "1", "0"),
+    "BCDE":     (False, True,  "BCDE", "0", "0"),
+    "dealias":  (True,  False, "NONE", "0", "0"),
+    "both":     (True,  True,  "BCDE", "0", "0"),
+    "qkfirst":  (True,  True,  "BCDE", "0", "1"),   # both + MMA loop reordered: QK_{t+1} before PV_t
 }
 CFG = []  # (s, b, hkv, causal, det, dtype)
 for s, b in [(1024,64),(2048,32),(4096,16),(8192,8),(16384,4),(32768,2)]:
@@ -60,10 +61,11 @@ for s, b, hkv, causal, det, dt in CFG:
     k, v = mk(b,s,hkv,D), mk(b,s,hkv,D)
     out, lse, *_ = flash_attn_func(q, k, v, causal=causal, return_lse=True)
     def make_arm(name):
-        split, ws, sites, pair = ARMS[name]
+        split, ws, sites, pair, qkf = ARMS[name]
         def fn():
             os.environ["FA_WARPSYNC_SITES"] = sites
             os.environ["FA_PAIR_BARRIER_BD"] = pair
+            os.environ["FA_MMA_QK_FIRST"] = qkf
             return _flash_attn_bwd(q,k,v,out,do_,lse,causal=causal,deterministic=det,
                                    split_P_dS=split, warp_sync=ws)[:3]
         return fn
@@ -91,6 +93,6 @@ for s, b, hkv, causal, det, dt in CFG:
           f"{'fp16' if dt==torch.float16 else 'bf16'}  " +
           "  ".join(f"{a}={tf[a]:4.0f}({base/med[a]:.3f}x)" for a in arm_names), flush=True)
     del q,k,v,do_,out,lse; torch.cuda.empty_cache()
-out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bench_arms.json")
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.environ.get("BENCH_ARMS_OUT", "bench_arms.json"))
 json.dump(rows, open(out, "w"), indent=1)
 print("wrote", out)

@@ -150,13 +150,13 @@ class FlashAttentionBackwardSm100:
             and not self.use_smem_dS_for_mma_dK
         )
         if split_P_dS is None:
-            # The dealiasing only pays (by retiring the B/D alias-guard joins, together
-            # with warp_sync) when dQ accumulation is not serialized: with
-            # deterministic=True the reduce warps gate on a semaphore, the compute/MMA
-            # handshake is not the limiter, and the extra P pipeline is pure overhead
-            # (measured 0.976-0.996x on deterministic dense MHA/MQA vs 1.007-1.012x for
-            # per-warp signalling alone; agent_space/sync_warp_independence.md, 5/8/9).
-            self.split_P_dS = split_P_dS_eligible and not deterministic
+            # With the reordered MMA loop (mma_qk_first) the dealiased layout is the best
+            # arm everywhere except deterministic causal, where the semaphore-serialized dQ
+            # reduce paces the kernel and per-warp signalling alone measures 1-2% better at
+            # long seqlen (agent_space/sync_warp_independence.md, sections 8-10). There the
+            # aliased layout with sync_warp at the C/E sites is used instead (no cell of
+            # the 124-config ablation is below 0.994x under this rule).
+            self.split_P_dS = split_P_dS_eligible and not (deterministic and is_causal)
         else:
             assert not split_P_dS or split_P_dS_eligible, (
                 "split_P_dS requires 1-CTA hdim64 with 128x128 tiles"
@@ -200,6 +200,14 @@ class FlashAttentionBackwardSm100:
         # weakest join that still guards them by construction. Takes precedence over
         # "B"/"D" in ws_sites.
         self.pair_barrier_bd = os.environ.get("FA_PAIR_BARRIER_BD") == "1"
+        # Dealiased layout only: the MMA warp issues QK_{t+1} before the blocking wait for
+        # P_t / PV_t, so the next S tile is computed while the compute warps are still in
+        # the softmax of the current one. Legal only when P does not alias S (QK_{t+1}
+        # overwrites S while PV_t still reads P). With the original order every QK sat
+        # behind the previous PV's wait and the early "S read" release shortened nothing.
+        # Measured (sustained, 22 configs): >= the original order everywhere, +0.8% dense,
+        # +2% deterministic; bit-exact. FA_MMA_QK_FIRST=0 restores the original order.
+        self.mma_qk_first = self.split_P_dS and os.environ.get("FA_MMA_QK_FIRST", "1") == "1"
         # warp_sync=True with split_P_dS=False is valid with the default sites (C, E):
         # every weakened barrier fronts an 8-arrival mbarrier. Weakening B or D on the
         # aliased layout produces wrong gradients (measured: every site subset containing
@@ -2751,6 +2759,7 @@ class FlashAttentionBackwardSm100:
             else:
                 if is_leader_cta and process_tile:
                     accumulate_dK = False
+                    accumulate_dV = False  # used by the mma_qk_first order (PV_0 is deferred)
                     # -----------------------------------------------------------
                     ###### Prologue
                     # -----------------------------------------------------------
@@ -2777,17 +2786,19 @@ class FlashAttentionBackwardSm100:
                     pipeline_dP.sync_object_full.arrive(0, pipeline_dP.producer_mask, cta_group)
 
                     producer_phase_acc ^= 1
-                    # 3) dV = P.T @ dO
-                    if const_expr(self.split_P_dS):
-                        pipeline_P.consumer_wait(consumer_state_P)
-                        mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=True)
-                        pipeline_P.consumer_release(consumer_state_P)
-                        consumer_state_P.advance()
-                    else:
-                        pipeline_S_P.sync_object_empty.wait(0, producer_phase_acc)
-                        mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=True)
-                    pipeline_dO.consumer_release(consumer_state_dO)
-                    consumer_state_dO.advance()
+                    # 3) dV = P.T @ dO   (mma_qk_first: deferred to the first main-loop trip,
+                    #    after QK_1 has been issued; or to the tail if there is no trip)
+                    if const_expr(not self.mma_qk_first):
+                        if const_expr(self.split_P_dS):
+                            pipeline_P.consumer_wait(consumer_state_P)
+                            mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=True)
+                            pipeline_P.consumer_release(consumer_state_P)
+                            consumer_state_P.advance()
+                        else:
+                            pipeline_S_P.sync_object_empty.wait(0, producer_phase_acc)
+                            mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=True)
+                        pipeline_dO.consumer_release(consumer_state_dO)
+                        consumer_state_dO.advance()
 
                     # -----------------------------------------------------------
                     ###### MAIN LOOP
@@ -2820,6 +2831,17 @@ class FlashAttentionBackwardSm100:
                         if const_expr(self.split_P_dS):
                             producer_phase_S ^= 1
 
+                        if const_expr(self.mma_qk_first):
+                            # (1b) dV += P_t.T @ dO_t -- the previous tile's PV, issued only
+                            # now so that QK_{t+1} above was gated on "S_t read" alone
+                            pipeline_P.consumer_wait(consumer_state_P)
+                            mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=not accumulate_dV)
+                            accumulate_dV = True
+                            pipeline_P.consumer_release(consumer_state_P)
+                            consumer_state_P.advance()
+                            pipeline_dO.consumer_release(consumer_state_dO)
+                            consumer_state_dO.advance()
+
                         # (2) dK += dS.T @ Q
                         pipeline_dS.consumer_wait(consumer_state_dS)
                         mma_dsq_fn(B_idx=handle_Q.index, zero_init=not accumulate_dK)
@@ -2838,18 +2860,19 @@ class FlashAttentionBackwardSm100:
                         mma_dov_fn(B_idx=consumer_state_dO.index)
                         pipeline_dP.sync_object_full.arrive(0, pipeline_dP.producer_mask, cta_group)
 
-                        # (5) dV += P.T @ dO
+                        # (5) dV += P.T @ dO   (mma_qk_first: done at (1b) of the next trip)
                         producer_phase_acc ^= 1
-                        if const_expr(self.split_P_dS):
-                            pipeline_P.consumer_wait(consumer_state_P)
-                            mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=False)
-                            pipeline_P.consumer_release(consumer_state_P)
-                            consumer_state_P.advance()
-                        else:
-                            pipeline_S_P.sync_object_empty.wait(0, producer_phase_acc)
-                            mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=False)
-                        pipeline_dO.consumer_release(consumer_state_dO)
-                        consumer_state_dO.advance()
+                        if const_expr(not self.mma_qk_first):
+                            if const_expr(self.split_P_dS):
+                                pipeline_P.consumer_wait(consumer_state_P)
+                                mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=False)
+                                pipeline_P.consumer_release(consumer_state_P)
+                                consumer_state_P.advance()
+                            else:
+                                pipeline_S_P.sync_object_empty.wait(0, producer_phase_acc)
+                                mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=False)
+                            pipeline_dO.consumer_release(consumer_state_dO)
+                            consumer_state_dO.advance()
 
                         handle_Q = handle_Q_next
 
@@ -2857,6 +2880,16 @@ class FlashAttentionBackwardSm100:
                         pipeline_S_P.sync_object_full.arrive(
                             0, pipeline_S_P.producer_mask, cta_group
                         )
+
+                    if const_expr(self.mma_qk_first):
+                        # last tile's dV += P.T @ dO (no further QK to overlap with)
+                        pipeline_P.consumer_wait(consumer_state_P)
+                        mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=not accumulate_dV)
+                        accumulate_dV = True
+                        pipeline_P.consumer_release(consumer_state_P)
+                        consumer_state_P.advance()
+                        pipeline_dO.consumer_release(consumer_state_dO)
+                        consumer_state_dO.advance()
 
                     # signal to the epilogue that dV is ready
                     # pipeline_dKV.producer_acquire(producer_state_dKV)

@@ -227,15 +227,16 @@ class TestStaticInvariants:
     @pytest.mark.parametrize("cfg", _STATIC_CONFIGS, ids=lambda c: "_".join(map(str, c.values())))
     def test_default_policy(self, cfg):
         """The shipped default: per-warp signalling whenever the shape is eligible;
-        the dealiased S/P handshake only when dQ accumulation is not serialized
-        (deterministic=False). Measured basis: agent_space/sync_warp_independence.md
-        sections 5 and 8 -- `both` regresses to 0.976-0.996x on deterministic dense
-        MHA/MQA where sync-only is 1.007-1.012x and never below 0.995x."""
+        the dealiased layout (with the reordered MMA loop, mma_qk_first) everywhere
+        except deterministic causal, where sync-only on the aliased layout measures
+        better (agent_space/sync_warp_independence.md, sections 8-10: 124-config
+        2x2 rule scoring, no cell below 0.994x under this rule)."""
         k = _kernel_or_skip(None, **cfg)
         eligible = (not k.use_2cta_instrs and k.tile_m == 128 and k.tile_n == 128
                     and k.tile_hdim == 64 and k.tile_hdimv == 64)
         assert k.warp_sync == eligible
-        assert k.split_P_dS == (eligible and not cfg["deterministic"])
+        assert k.split_P_dS == (eligible and not (cfg["deterministic"] and cfg["is_causal"]))
+        assert k.mma_qk_first == k.split_P_dS
         if k.warp_sync and not k.split_P_dS:
             # aliased layout: only the mbarrier-fronted sites are per-warp
             assert k.ws_sites == {"C", "E"}, k.ws_sites

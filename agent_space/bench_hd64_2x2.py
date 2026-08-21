@@ -14,7 +14,8 @@ they happened to land together:
                                            alias guards keep the CTA barrier)
     warpsync_pair      F           T       as warpsync, but B/D use a 64-thread barrier
                                            per TMEM lane quad (FA_PAIR_BARRIER_BD=1)
-    both               T           T       dealias + signalling
+    both               T           T       dealias + signalling (original MMA loop order)
+    both_qkfirst       T           T       both + QK_{t+1} issued before the PV_t wait
     default          auto        auto      the kernel's own choice (both unless
                                            deterministic, then warpsync)
 
@@ -80,13 +81,14 @@ BWD_FLOPS_MULT = 2.5  # benchmarks/benchmark_attn.py:516
 # env: knobs the kernel ctor reads; they are part of the JIT compile key, so switching
 # them per arm inside one process builds distinct kernels.
 ARMS = [
-    ("baseline", False, False, True, {"FA_PAIR_BARRIER_BD": "0"}),
-    ("dealias", True, False, True, {"FA_PAIR_BARRIER_BD": "0"}),
-    ("warpsync", False, True, True, {"FA_PAIR_BARRIER_BD": "0"}),
-    ("warpsync_pair", False, True, True, {"FA_PAIR_BARRIER_BD": "1"}),
-    ("both", True, True, True, {"FA_PAIR_BARRIER_BD": "0"}),
-    # split_P_dS=None, warp_sync=None: whatever the kernel picks on its own. Should
-    # coincide with `both` for deterministic=False and `warpsync` for deterministic=True.
+    ("baseline", False, False, True, {"FA_PAIR_BARRIER_BD": "0", "FA_MMA_QK_FIRST": "0"}),
+    ("dealias", True, False, True, {"FA_PAIR_BARRIER_BD": "0", "FA_MMA_QK_FIRST": "0"}),
+    ("warpsync", False, True, True, {"FA_PAIR_BARRIER_BD": "0", "FA_MMA_QK_FIRST": "0"}),
+    ("warpsync_pair", False, True, True, {"FA_PAIR_BARRIER_BD": "1", "FA_MMA_QK_FIRST": "0"}),
+    ("both", True, True, True, {"FA_PAIR_BARRIER_BD": "0", "FA_MMA_QK_FIRST": "0"}),
+    # both + the MMA loop reordered (QK_{t+1} issued before the PV_t wait); dealiased only
+    ("both_qkfirst", True, True, True, {"FA_PAIR_BARRIER_BD": "0", "FA_MMA_QK_FIRST": "1"}),
+    # split_P_dS=None, warp_sync=None, FA_MMA_QK_FIRST unset: whatever the kernel picks.
     ("default", None, None, True, {"FA_PAIR_BARRIER_BD": "0"}),
 ]
 VALID_ARMS = [a[0] for a in ARMS if a[3]]
@@ -308,8 +310,9 @@ def bwd_callable(cfg, t, out, lse, split_P_dS, warp_sync, env=None):
         kw.update(cu_seqlens_q=t["cu_seqlens_q"], cu_seqlens_k=t["cu_seqlens_k"],
                   max_seqlen_q=t["max_seqlen_q"], max_seqlen_k=t["max_seqlen_k"])
     env = dict(env or {})
-    os.environ.pop("FA_WARPSYNC_SITES", None)   # always the layout default
     def fn():
+        os.environ.pop("FA_WARPSYNC_SITES", None)   # always the layout default
+        os.environ.pop("FA_MMA_QK_FIRST", None)     # kernel default unless the arm pins it
         os.environ.update(env)
         return _flash_attn_bwd(t["q"], t["k"], t["v"], out, t["dout"], lse, **kw)[:3]
     return fn

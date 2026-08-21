@@ -54,7 +54,7 @@ Three implementation facts follow the math:
   pure function of one tile. The kernel works in base 2:
   $P_{ij} = \exp_2\!\big(S_{ij}\cdot s\log_2 e \;-\; L_i\log_2 e\big)$. The pre-process kernel
   stores $L\log_2 e$ (`flash_bwd_preprocess.py:434-444`) and the main kernel bakes
-  $s\log_2 e$ into one FMA (`:998-1001`, `:3365-3371`):
+  $s\log_2 e$ into one FMA (`:1006-1009`, `:3398-3404`):
 
   ```python
   tSrS_cur[2*v], tSrS_cur[2*v+1] = cute.arch.fma_packed_f32x2(
@@ -69,7 +69,7 @@ Three implementation facts follow the math:
   `rowsum(dO * O)` once per Q row; the main kernel reads it as `dPsum`. The same pre-kernel zeroes
   the fp32 `dq_accum` buffer (`:432-433`). The post-process kernel applies the scale:
   $dQ = s\cdot\texttt{dq\_accum}$ (`flash_bwd_postprocess.py:574`). $dK$ is scaled in the
-  main kernel's epilogue (`:3653`); $dV$ is never scaled (`:3634`).
+  main kernel's epilogue (`:3687`); $dV$ is never scaled (`:3667`).
 - **Everything is computed transposed.** The MMA tilers (`:96-107`) compute $S^\top = KQ^\top$,
   $dP^\top = V\,dO^\top$, so every accumulator tile has **KV rows and Q columns**. LSE and
   $D$ are per-Q quantities, hence per-*column* broadcasts inside the tile. Keep this picture:
@@ -92,7 +92,7 @@ Tensor shapes at the interface (`interface.py:2044-2066`, `:2129-2147`), dense p
 
 A CTA owns **one KV tile** (`n_block`, 128 rows of K and V) and loops over **all Q tiles**
 (`m_block`, 128 rows each). Grid = `(ceil(s_k/128), heads, batch)`
-(`tile_scheduler.py:283-308`), `main_loop_iters = m_block_max - m_block_min - 1` (`:2801-2805`).
+(`tile_scheduler.py:283-308`), `main_loop_iters = m_block_max - m_block_min - 1` (`:2812-2816`).
 Causal/local masking shrinks the m-range per KV tile (`block_info.py:71-84`):
 
 ```python
@@ -127,7 +127,7 @@ Consequences for the data flow:
 
 ### 1.3 Warp specialization (5 min)
 
-One CTA is 16 warps = 512 threads with fixed roles (`:218-235`):
+One CTA is 16 warps = 512 threads with fixed roles (`:226-243`):
 
 ```python
 self.reduce_warp_ids  = (0, 1, 2, 3)
@@ -146,12 +146,12 @@ self.empty_warp_id    = 15
 | **reduce** | 0–3 | 128 | 152 · 136 | TMEM→RMEM of dQ partial; SMEM staging; TMA reduce-add into `dq_accum` |
 | empty, relay | 15, 14 | 64 | 24 | donate registers |
 
-Register split at `:289-299` (`setmaxnreg` in the dispatch chain `:1530-1729`, e.g. compute
-warps `increase(num_regs_compute)` at `:1660`); the sum is asserted ≤ 512 per thread-slot.
+Register split at `:297-307` (`setmaxnreg` in the dispatch chain `:1538-1737`, e.g. compute
+warps `increase(num_regs_compute)` at `:1668`); the sum is asserted ≤ 512 per thread-slot.
 Note how unbalanced this is: **one** warp issues all the math, **eight** warps do the
 element-wise work, and the latter are the ones we will be synchronizing.
 
-The one CTA-wide named barrier among the compute warps — the object §2 is about (`:237-240`):
+The one CTA-wide named barrier among the compute warps — the object §2 is about (`:245-248`):
 
 ```python
 self.compute_sync_barrier = cutlass.pipeline.NamedBarrier(
@@ -181,11 +181,11 @@ flowchart LR
 
 | GEMM (as computed) | function | tiler (`:96-107`) | A operand | B operand | accumulator |
 |---|---|---|---|---|---|
-| $S^\top = K\,Q^\top$ | `mma_qk_fn` `:2431-2441` | (128, 128, 64) | K, smem | Q, smem | S, TMEM |
-| $dP^\top = V\,dO^\top$ | `mma_dov_fn` `:2443-2453` | (128, 128, 64) | V, smem | dO, smem | dP, TMEM |
-| $dV \mathrel{+}= P^\top dO$ | `mma_pdo_fn` `:2455-2465` | (128, 64, 128) | **P, TMEM** (`tA_addr=tmem_P_offset`) | dO, smem | dV, TMEM |
-| $dK \mathrel{+}= dS^\top Q$ | `mma_dsq_fn` `:2483-2491` | (128, 64, 128) | **dS, TMEM** (`tA_addr=tmem_dS_offset`) | Q, smem | dK, TMEM |
-| $dQ = dS\,K$ | `mma_dsk_fn` `:2467-2474` | (128, 64, 128) | dS, **smem** (`sdS`) | K, smem | dQ, TMEM |
+| $S^\top = K\,Q^\top$ | `mma_qk_fn` `:2439-2449` | (128, 128, 64) | K, smem | Q, smem | S, TMEM |
+| $dP^\top = V\,dO^\top$ | `mma_dov_fn` `:2451-2461` | (128, 128, 64) | V, smem | dO, smem | dP, TMEM |
+| $dV \mathrel{+}= P^\top dO$ | `mma_pdo_fn` `:2463-2473` | (128, 64, 128) | **P, TMEM** (`tA_addr=tmem_P_offset`) | dO, smem | dV, TMEM |
+| $dK \mathrel{+}= dS^\top Q$ | `mma_dsq_fn` `:2491-2499` | (128, 64, 128) | **dS, TMEM** (`tA_addr=tmem_dS_offset`) | Q, smem | dK, TMEM |
+| $dQ = dS\,K$ | `mma_dsk_fn` `:2475-2482` | (128, 64, 128) | dS, **smem** (`sdS`) | K, smem | dQ, TMEM |
 
 Two things to notice. (i) Because the accumulators are stored KV-major, "$P^\top$" and
 "$dS^\top$" as A operands are simply the tiles *as stored* in TMEM — no transpose is done. (ii)
@@ -195,12 +195,12 @@ compute loop at all.
 
 ### 1.5 Memory map and pipelines (6 min)
 
-**SMEM** (`:322-345`; total 232 448 B, i.e. the full 227 KB): Q 2 stages, dO 1, K 1, V 1,
+**SMEM** (`:330-353`; total 232 448 B, i.e. the full 227 KB): Q 2 stages, dO 1, K 1, V 1,
 LSE 2, dPsum 1, sdS 1, sdQaccum 2. K rides on Q's mbarrier with `extra_tx_count`, V on dO's
-(`:2151-2200`), so the prologue costs two barrier round-trips, not four. The epilogue reuses
+(`:2159-2208`), so the prologue costs two barrier round-trips, not four. The epilogue reuses
 `sQ` for dK and `sdO` for dV.
 
-**TMEM** (512 columns, `:271-288`), baseline ("aliased") layout:
+**TMEM** (512 columns, `:279-296`), baseline ("aliased") layout:
 
 ```
 column:  0        128      192          320      384              512
@@ -212,10 +212,10 @@ column:  0        128      192          320      384              512
 ```
 
 P and dS are bf16, packed two per 32-bit column, so a 128-column logical tile occupies
-**64** TMEM columns (`:281-282`). In the baseline, P overlaps the first half of S and dS
+**64** TMEM columns (`:289-290`). In the baseline, P overlaps the first half of S and dS
 overlaps the first half of dP (which dQ also overlaps). High-water mark: 384 of 512.
 
-**Pipelines** (`:1258-1398`). Every cross-role hand-off is an mbarrier pair wrapped in a
+**Pipelines** (`:1266-1406`). Every cross-role hand-off is an mbarrier pair wrapped in a
 CUTLASS-DSL pipeline object. The column to memorize is *arrivals*:
 
 | pipeline | class | stages | producer → consumer | consumer/producer-side arrivals |
@@ -270,7 +270,7 @@ flowchart TB
 
 ### 1.6 One iteration, both sides (3 min)
 
-**MMA warp**, main loop (`:2791-2800` comment, body `:2810-2856`; prologue `:2755-2790`). Per
+**MMA warp**, main loop (`:2802-2811` comment, body `:2821-2879`; prologue `:2764-2799`). Per
 trip $t$ the MMA warp issues, in this order:
 
 ```python
@@ -310,32 +310,32 @@ starts tile $t+1$ (S, dP, then PV once $P_{t+1}$ exists). Step (5) is a **blocki
 MMA warp**, and everything after it in program order — including the next trip's QK — waits
 with it. Remember this for §3.
 
-**Compute warps**, one iteration (`:3258-3565`). Eight warps, each thread owning one KV row
+**Compute warps**, one iteration (`:3291-3598`). Eight warps, each thread owning one KV row
 and 64 Q columns in two 32-column *stages* (`num_stages = 2`):
 
 | step | what | lines |
 |---|---|---|
-| wait LSE, wait S full | `pipeline_LSE.consumer_wait`, `pipeline_S_P.consumer_wait` | `:3274`, `:3279-3282` |
-| **t2r S** | `cute.copy(thr_copy_t2r, tStS_t2r, tSrS_t2r)` | `:3286` |
-| *(dealiased only)* early release of S | fence, join, `elect_one → pipeline_S_P.consumer_release` | `:3288-3297` |
-| softmax recompute | FMA + `exp2` + `cvt_f16`, per stage | `:3348-3372` |
-| **site B** (stage 0, before the first P store) | aliased: `fence_view_async_tmem_load` + **join**; dealiased: `pipeline_P.producer_acquire` | `:3373-3392` |
-| **r2t P** | `cute.copy(thr_copy_r2t, tSrP_r2t_f32, tStP_r2t)` | `:3393-3397` |
-| fences | `fence_view_async_tmem_store`, `fence_view_async_shared` | `:3399-3400` |
-| **site C** | **join**, then `elect_one →` (dealiased) `pipeline_P.producer_commit` / (aliased) `pipeline_S_P.consumer_release`; then `pipeline_LSE.consumer_release` | `:3401-3431` |
-| wait dPsum, wait dP full | | `:3436-3437` |
-| **t2r dP** (per stage), fence | | `:3446-3447` |
-| **site D** (aliased only, per stage, before the dS store) | **join** | `:3448-3459` |
-| dS = P ∘ (dP − D) | `sub_packed_f32x2`, `mul_packed_f32x2` | `:3476-3482` |
-| **r2t dS** and **r2s dS** | TMEM for dK, SMEM `sdS` for dQ | `:3520-3523`, `:3536` |
-| fences | | `:3539-3540`, `:3553` |
-| **site E** | **join**, then `pipeline_dPsum.consumer_release`, `elect_one → pipeline_dS.producer_commit` | `:3551-3565` |
+| wait LSE, wait S full | `pipeline_LSE.consumer_wait`, `pipeline_S_P.consumer_wait` | `:3307`, `:3312-3315` |
+| **t2r S** | `cute.copy(thr_copy_t2r, tStS_t2r, tSrS_t2r)` | `:3319` |
+| *(dealiased only)* early release of S | fence, join, `elect_one → pipeline_S_P.consumer_release` | `:3321-3330` |
+| softmax recompute | FMA + `exp2` + `cvt_f16`, per stage | `:3381-3405` |
+| **site B** (stage 0, before the first P store) | aliased: `fence_view_async_tmem_load` + **join**; dealiased: `pipeline_P.producer_acquire` | `:3406-3425` |
+| **r2t P** | `cute.copy(thr_copy_r2t, tSrP_r2t_f32, tStP_r2t)` | `:3426-3430` |
+| fences | `fence_view_async_tmem_store`, `fence_view_async_shared` | `:3432-3433` |
+| **site C** | **join**, then `elect_one →` (dealiased) `pipeline_P.producer_commit` / (aliased) `pipeline_S_P.consumer_release`; then `pipeline_LSE.consumer_release` | `:3434-3464` |
+| wait dPsum, wait dP full | | `:3469-3470` |
+| **t2r dP** (per stage), fence | | `:3479-3480` |
+| **site D** (aliased only, per stage, before the dS store) | **join** | `:3481-3492` |
+| dS = P ∘ (dP − D) | `sub_packed_f32x2`, `mul_packed_f32x2` | `:3509-3515` |
+| **r2t dS** and **r2s dS** | TMEM for dK, SMEM `sdS` for dQ | `:3553-3556`, `:3569` |
+| fences | | `:3572-3573`, `:3586` |
+| **site E** | **join**, then `pipeline_dPsum.consumer_release`, `elect_one → pipeline_dS.producer_commit` | `:3584-3598` |
 
 "**join**" is the thing under discussion: in the pre-PR kernel all four are
 `compute_sync_barrier.arrive_and_wait()` — 256 threads rendezvous four times per iteration
 (five, counting both D stages).
 
-**Reduce warps** (`:3928-3936`): wait dQ full, t2r, fence, `sync_warp`, `elect_one →
+**Reduce warps** (`:3961-3969`): wait dQ full, t2r, fence, `sync_warp`, `elect_one →
 pipeline_dQ.consumer_release` — releasing the dQ TMEM (which aliases dP) as early as
 possible — then stage through SMEM and issue the bulk reduce-add. In deterministic mode
 the reduce waits on a per-m-block semaphore before the reduce-add and increments it after,
@@ -371,7 +371,7 @@ Timeline of the baseline handshake, two lanes:
 
 At each of the four sites, replace the 256-thread `compute_sync_barrier` by a per-warp
 `__syncwarp` (`cute.arch.sync_warp()`). Each warp then fences *its own* TMEM/SMEM stores,
-converges *itself*, and its elected lane arrives on the mbarrier. Site E (`:3551-3556`):
+converges *itself*, and its elected lane arrives on the mbarrier. Site E (`:3584-3589`):
 
 ```python
 cute.arch.fence_view_async_shared()
@@ -433,9 +433,9 @@ else:
 ```
 
 The `sync_warp` arm never arrived on `pipeline_S_P`. The MMA warp's blocking wait before PV
-(`:2849`) never collected its eight arrivals; the compute warps then blocked on the next S
+(`:2871`) never collected its eight arrivals; the compute warps then blocked on the next S
 full (which needs the next QK, which is behind PV in program order). A guaranteed hang, with
-no protocol subtlety involved. Hoist the release out of the `else` (`:3401-3427`, with the
+no protocol subtlety involved. Hoist the release out of the `else` (`:3434-3460`, with the
 in-code NOTE) and re-run the bisection (`artifacts/bisect_matrix_fixedknob.txt`, aliased
 layout, deterministic, bitwise vs the all-barrier reference):
 
@@ -455,8 +455,8 @@ printf bisection, or reading the branch, would have found it in minutes.
 Why does "D alone" pass but "C and D" fail? Because D guards a genuine cross-warp hazard whose
 window only opens when the warps are allowed to drift — and the barrier at C is what kept
 re-converging them each iteration. To see the hazard, look at how the 8 warps partition a
-128×128 TMEM tile. The tiled copy is built once (`copy_utils.py:52-62`, used at `:3117`,
-`:3126` with `num_wg = 2`):
+128×128 TMEM tile. The tiled copy is built once (`copy_utils.py:52-62`, used at `:3150`,
+`:3159` with `num_wg = 2`):
 
 ```python
 tiler_mn  = (cute.make_layout((128 * num_rep * num_wg // 32, 32), stride=(32, 1)),)
@@ -503,12 +503,12 @@ pair. The dS-over-dP alias has the identical structure. Hence:
   12/12).
 - The only conflicting pair is $(4+w, 8+w)$. So the *minimal* correct join at B/D is not the
   256-thread barrier but a **64-thread barrier per lane quad**
-  (`NamedBarrierBwdSm100.ComputePair0..3`, selected by `warp_idx % 4`; `:3383-3388`,
-  `:3451-3456`; env `FA_PAIR_BARRIER_BD=1`). It lets the four quads drift independently.
+  (`NamedBarrierBwdSm100.ComputePair0..3`, selected by `warp_idx % 4`; `:3416-3421`,
+  `:3484-3489`; env `FA_PAIR_BARRIER_BD=1`). It lets the four quads drift independently.
 
 ### 2.4 What ships (3 min)
 
-Defaults in the constructor (`:142-216`):
+Defaults in the constructor (`:142-224`):
 
 ```python
 if _sites is None:
@@ -555,14 +555,14 @@ In the baseline the compute warps must not store P until every warp has finished
 three CTA-wide rendezvous per iteration that exist *only because* P lives on top of S and dS on
 top of dP. There is also a subtler coupling: the MMA's "may I overwrite S with the next QK"
 and "is P ready for PV" are one fused event on `pipeline_S_P`, arrived at site C after the P
-store, with a trailing parity-keeper arrive after the loop (`:2857-2860`).
+store, with a trailing parity-keeper arrive after the loop (`:2880-2893`).
 
 If P and dS had their own columns, B and D would disappear outright, and "S read" could be
 signalled right after the `tcgen05.ld` instead of after the whole softmax.
 
 ### 3.2 The new TMEM map (4 min)
 
-hdim 64 only uses columns [0, 384). Put P and dS in the spare 128 (`:280-285`):
+hdim 64 only uses columns [0, 384). Put P and dS in the spare 128 (`:288-293`):
 
 ```python
 if self.split_P_dS:
@@ -583,21 +583,21 @@ baseline │ S  P░░ │   dV   │ dP dS░ dQ▒ │   dK   │      free  
 
 Three of four overlap pairs are gone and none are added; the remaining dP×dQ overlap is
 pre-existing and untouched (dQ is consumed by the reduce warps and released before the next
-dP is issued, `:2837`). Budget note: 512/512, zero slack — nothing else can ever move into
+dP is issued, `:2859`). Budget note: 512/512, zero slack — nothing else can ever move into
 TMEM on this path, and hdim 128 has no spare columns at all, which is why only §2's idea
 transfers there. dQ keeps its alias because the budget fits two slots and de-aliasing dS
 retires a barrier while de-aliasing dQ would only reorder an already-cheap wait.
 
 Eligibility: 1-CTA, 128×128, hdim = hdim_v = 64 (`:144-151`). The TMEM tensors for P and dS
-are the S/dP partitions with the iterator rebased by the column offset (`:3094-3110`), and
-the MMA A-operand addresses are passed explicitly (`tA_addr=`, `:2463`, `:2491`).
+are the S/dP partitions with the iterator rebased by the column offset (`:3127-3143`), and
+the MMA A-operand addresses are passed explicitly (`tA_addr=`, `:2471`, `:2499`).
 
 ### 3.3 The unfused handshake (5 min)
 
 With P out of S's way, the fused event splits into two pipelines:
 
 - `pipeline_S_P` now carries only **"S read"**. The compute warps release it right after the
-  TMEM load (`:3288-3297`), before the softmax:
+  TMEM load (`:3321-3330`), before the softmax:
 
   ```python
   if const_expr(self.split_P_dS):
@@ -612,15 +612,15 @@ With P out of S's way, the fused event splits into two pipelines:
       consumer_state_S.advance()
   ```
   The MMA waits on it with its own phase bit `producer_phase_S` before every QK
-  (`:2763-2770`, `:2813-2821`).
-- A new one-stage `pipeline_P` (compute → MMA, 8 arrivals, `:1315-1322`) carries **"P
-  written"**: `producer_acquire` before the first P store (`:3374-3376`, the slot must be free
-  of the previous PV), `producer_commit` at site C (`:3401-3409`); the MMA `consumer_wait`s it
-  before PV and `consumer_release`s after (`:2781-2785`, `:2843-2847`).
+  (`:2772-2779`, `:2824-2832`).
+- A new one-stage `pipeline_P` (compute → MMA, 8 arrivals, `:1323-1330`) carries **"P
+  written"**: `producer_acquire` before the first P store (`:3407-3409`, the slot must be free
+  of the previous PV), `producer_commit` at site C (`:3434-3442`); the MMA `consumer_wait`s it
+  before PV and `consumer_release`s after (`:2790-2794`, `:2865-2869`).
 
 Retired by this: the B and D joins (no alias left to guard), the parity-keeper arrive. Kept:
 the `pipeline_dS` commit-based release that already protected dS/`sdS` reuse across
-iterations (`:3515`).
+iterations (`:3548`).
 
 ```mermaid
 sequenceDiagram
@@ -651,11 +651,16 @@ both layouts. What the dealiasing actually changes *today* is (i) sites B and D 
 (ii) the one-stage P pipeline adds an acquire/commit pair. The measurements agree: dealiasing
 **alone** is worth ≈ 0 (+1.7 % geomean in the 2x2 harness, −1.3 % on dense MHA under
 sustained load), while `both` beats `CE` by retiring B and D on top of per-warp C/E
-(+1.0 point dense, +5.7 points causal). What the dealiasing *enables* but the kernel does not
-yet do is to reorder the MMA loop so that $QK_{t+2}$ is issued before the PV$_{t+1}$ wait —
-legal only when P does not alias S — which would hide the QK latency that the compute warps
-currently eat at the top of every iteration. That is the natural follow-up (it has to fit
-within `Q_stage = 2`, so the issue point is after $dK_t$ releases $Q_t$).
+(+1.0 point dense, +5.7 points causal). What the dealiasing *enables* is to reorder the MMA loop
+so that $QK_{t+1}$ is issued before the PV$_t$ wait — legal only when P does not alias S —
+which hides the QK latency the compute warps used to eat at the top of every iteration.
+**This is now done** (`mma_qk_first`, default on with `split_P_dS`; `FA_MMA_QK_FIRST=0`
+restores the old order): trip $t$ becomes `[QK_{t+1}, PV_t, dK_t, dQ_t, dP_{t+1}]`, the
+prologue issues only `QK_0`, `dP_0`, and the last PV moves to the tail; `Q_stage = 2` is
+respected because `Q_{t+2}` loads after `dK_t` releases `Q_t`. Bit-exact vs the old order on
+9 configs; sustained +0.7 % overall on top of `both`, +0.8 % dense (s32k 1.077x → 1.088x),
+neutral on causal, and **+2.0 % on deterministic MHA**, where the old `both` regressed
+(0.987x → 1.009x at s16k dense). Table A' below has the 124-config picture.
 
 **About the acquire.** `pipeline_P.producer_acquire` looks redundant: $QK_{t+1}$ is issued
 before $PV_t$ and same-warp MMAs complete in order, so by the time compute sees $S_{t+1}$ full,
@@ -671,14 +676,22 @@ only arm with regression cells — six cells below 0.99×, worst 0.974×, all de
 MHA/MQA at ≥ 4k. Sync-only (`warpsync`) is never below 0.995× and is ≥ `both` on 50 of the 62
 deterministic cells. Scoring simple selection rules against the per-cell oracle (1.052×):
 `both` everywhere 1.048×; `deterministic → sync-only, else both` 1.049× with **no** cell below
-0.99×; finer branches buy ≤ 0.1 point. Hence the shipped policy (`:142-164`):
+0.99×; finer branches buy ≤ 0.1 point. Hence the policy shipped *before* the loop reorder:
+`split_P_dS = eligible and not deterministic`. With the reorder (§3.3) the dealiased arm
+wins the deterministic slice too (1.017x vs 1.011x for sync-only) except on long
+deterministic **causal** sequences, where the semaphore-serialized dQ reduce paces the kernel
+and sync-only stays 1–2 % ahead. Rescoring the rules (`artifacts/score_policies.py`):
+`both_qkfirst` everywhere 1.056x with one cell at 0.983x; `det & causal → sync-only, else
+both_qkfirst` 1.054x with **no** cell below 0.994x. The shipped policy (`:142-164`):
 
 ```python
 if split_P_dS is None:
-    self.split_P_dS = split_P_dS_eligible and not deterministic
+    self.split_P_dS = split_P_dS_eligible and not (deterministic and is_causal)
 ...
 if warp_sync is None:
     self.warp_sync = split_P_dS_eligible
+...
+self.mma_qk_first = self.split_P_dS and os.environ.get("FA_MMA_QK_FIRST", "1") == "1"
 ```
 
 Mechanism, as far as it is established: in deterministic mode the reduce warps serialize the
@@ -725,6 +738,25 @@ How the change was shown race-free (`AI/RACE_AUDIT_HD64_SPLIT_PDS.md`):
 sweep-level gap to `both` is a positional artifact of the short `do_bench` windows — a
 sustained alternating A/B on the worst cell puts them 0.04 % apart,
 `artifacts/default_vs_both_ab.txt`.)
+
+**Table A′ — the same harness with the reordered loop added** (`both_qkfirst`;
+`artifacts/bench_2x2_table_qkfirst_2026-08-21.md`; `default` here is still the pre-reorder
+policy):
+
+| slice | n | dealias | warpsync | warpsync_pair | both | both_qkfirst |
+|---|--:|--:|--:|--:|--:|--:|
+| all | 124 | 1.009x | 1.028x | 1.033x | 1.052x | **1.056x** |
+| non-det | 62 | 1.017x | 1.046x | 1.056x | 1.096x | 1.096x |
+| deterministic | 62 | 1.000x | 1.011x | 1.009x | 1.010x | **1.017x** |
+| non-det dense MHA/GQA/MQA | 26 | 1.003x | 1.063x | 1.071x | 1.086x | 1.088x |
+| non-det causal | 24 | 1.029x | 1.031x | 1.048x | 1.112x | 1.103x |
+| varlen | 12 | 1.008x | 1.043x | 1.040x | 1.053x | 1.062x |
+| local | 12 | 1.015x | 1.009x | 1.010x | 1.043x | 1.052x |
+| fp16 | 12 | 0.998x | 1.041x | 1.039x | 1.059x | 1.068x |
+
+Sustained 22-config check of the reorder alone (`artifacts/bench_arms_qkfirst_output.txt`):
+`both` 1.057x → `both + qkfirst` 1.064x overall; dense 1.068x → 1.076x; causal 1.071x →
+1.072x; deterministic MHA 1.002x → 1.022x.
 
 **Table B — six arms under sustained load, 22 configs** (`artifacts/bench_arms_output.txt`;
 per-iteration CUDA events over back-to-back trains, 4 interleaved rounds, median; TF/s for
@@ -778,9 +810,9 @@ order (§3.3), not in more barrier surgery.
 2. *Why does `pipeline_P` need only one stage?* $PV_t$ is issued before $QK_{t+1}$ in the MMA
    warp and same-thread MMAs complete in order; compute cannot start iteration $t+1$ until
    $QK_{t+1}$ has completed, so its P store can never overtake $PV_t$.
-3. *Given the current MMA loop, does releasing S early let the next QK issue earlier?* No —
-   $QK_{t+2}$ sits behind the blocking $P_{t+1}$ wait in program order. It would, if QK were
-   hoisted above that wait, which the dealiased layout makes legal.
+3. *Given the original MMA loop, does releasing S early let the next QK issue earlier?* No —
+   $QK_{t+2}$ sits behind the blocking $P_{t+1}$ wait in program order. It does once QK is
+   hoisted above that wait (`mma_qk_first`), which only the dealiased layout makes legal.
 4. *A green `racecheck` on this kernel tells you what about TMEM?* Nothing.
 5. *Which arm would you ship for hdim 128 tomorrow, and why?* Sync-only at the
    mbarrier-fronted sites (`CE`/`CEpair`): most of the dense win with no TMEM cost — after
@@ -800,9 +832,10 @@ order (§3.3), not in more barrier surgery.
   and is flagged as wrong by the benchmark's own bit-exact check.
 - **The "deadlock" is retracted.** Say "ablation-knob bug, missing mbarrier arrive", cite the
   fixed-knob bisection, and do not reconstruct it from parity/cohort hypotheses.
-- **The early-S-release story is not a critical-path change under today's MMA loop order**
-  (§3.3). Teach what the data shows: dealias alone ≈ 0; value comes from retiring B/D together
-  with per-warp C/E; the reorder it enables is future work.
+- **The early-S-release story was not a critical-path change under the original MMA loop
+  order** (§3.3); it became one only with the `mma_qk_first` reorder. Teach the sequence:
+  dealias alone ≈ 0 → value from retiring B/D with per-warp C/E → reorder unlocks the QK
+  overlap (+0.7 % overall, +2 % deterministic).
 - **`do_bench(warmup, rep)` takes milliseconds, not iteration counts**; the repo's
   `benchmark_attn.py` defaults (5/10) time about one iteration of this kernel. Short windows
   put the GPU in a burst regime that inflates ratios (up to ~1.23× at s32k in an earlier
@@ -822,7 +855,7 @@ order (§3.3), not in more barrier surgery.
 
 | item | path |
 |---|---|
-| kernel | `flash_attn/cute/flash_bwd_sm100.py` (ctor defaults `:142-216`, TMEM map `:271-288`, pipelines `:1258-1398`, MMA loop `:2755-2860`, compute loop `:3258-3565`, reduce `:3928-3936`) |
+| kernel | `flash_attn/cute/flash_bwd_sm100.py` (ctor defaults `:142-224`, TMEM map `:279-296`, pipelines `:1266-1406`, MMA loop `:2764-2893`, compute loop `:3291-3598`, reduce `:3961-3969`) |
 | TMEM copy partition | `flash_attn/cute/copy_utils.py:52-62`; trace `agent_space/artifacts/tmem_layout_trace.{py,txt}` |
 | investigation write-up | `agent_space/sync_warp_independence.md` |
 | race audit + addendum | `AI/RACE_AUDIT_HD64_SPLIT_PDS.md`; ledger `agent_space/ledger_hd64_split_pds_race.md` |

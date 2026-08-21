@@ -1,0 +1,11 @@
+# FA_MMA_QK_FIRST=1 vs 0, split_P_dS=True warp_sync=True deterministic=True, 3 repeats each
+sq128 sk256 b3 h4:4 dense: bit-exact
+sq384 sk384 b2 h4:4 dense: bit-exact
+sq1024 sk1024 b2 h8:8 dense: bit-exact
+sq1024 sk1024 b2 h8:8 causal: bit-exact
+sq4224 sk4224 b1 h4:4 causal: bit-exact
+sq2048 sk4096 b2 h8:2 dense: bit-exact
+sq8192 sk8192 b1 h8:8 dense: bit-exact
+sq8192 sk8192 b1 h8:8 local: bit-exact
+sq2048 sk2048 b4 h8:8 causal: bit-exact
+RESULT: ALL BIT-EXACT

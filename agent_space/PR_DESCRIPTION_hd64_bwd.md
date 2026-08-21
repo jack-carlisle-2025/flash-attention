@@ -83,12 +83,14 @@ separately here and never blended.
 Defaults. Both knobs are part of the JIT cache key, so the baseline stays
 selectable for A/B testing. warp_sync defaults to on whenever the shape is
 eligible (1-CTA, 128x128 tiles, hdim 64), on either layout. split_P_dS defaults
-to on when eligible and deterministic=False: with deterministic=True the reduce warps
-serialize dQ behind a semaphore, the MMA-side critical path the dealiased handshake
-shortens is not the limiter, and the extra P pipeline measures as 0.976-0.996x on
-deterministic dense MHA/MQA where per-warp signalling alone is 1.007-1.012x and never
-below 0.995x (124-config 2x2+1 ablation). So deterministic runs get the signalling
-without the dealiasing, which removes the one regression slice reported above.
+to on when eligible except for deterministic causal runs, which use the aliased layout with
+per-warp signalling only (there the semaphore-serialized dQ reduce paces the kernel and the
+dealiased arm measures 1-2% slower at long seqlen). On the dealiased layout the MMA warp
+also issues QK_{t+1} before the wait for P_t / PV_t (mma_qk_first, legal only
+with P off S): bit-exact, +0.7% sustained on top of the two optimizations above, +0.8% on
+long dense sequences and +2% on deterministic MHA, which turns that slice's regression
+cells into gains. Under the resulting policy no cell of the 124-config ablation is below
+0.994x (agent_space/sync_warp_independence.md, sections 8-10).
 
 Correctness: neither optimization alters arithmetic or reduction order, so with
 deterministic=True dq/dk/dv are bit-identical to baseline — verified across 14

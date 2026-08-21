@@ -270,7 +270,8 @@ refused in this container.
 
 ## Open items
 
-- **The early "S read" release is not on the MMA critical path under the current loop order.**
+- ~~The early "S read" release is not on the MMA critical path under the current loop order.~~
+  **Done in section 10** (`mma_qk_first`, default on with `split_P_dS`). Original note:
   `QK_{t+2}` is issued after the blocking `P_{t+1}` wait before `PV_{t+1}` (`flash_bwd_sm100.py`
   MMA main loop), so the dealiased handshake cannot let the next QK issue earlier as the PR
   text claims; the measured ≈0 effect of `dealias` alone is consistent with that. What the
@@ -449,6 +450,75 @@ in this regime (identical to `both` / `warpsync` within measurement), with no
 regression cell. Remaining headroom to the per-cell oracle is 0.8 points and is
 noise-level per cell.
 
+
+
+## 10. The MMA-loop reorder the dealiasing enables (`mma_qk_first`)
+
+Section 9's open item, done. In the original loop every `QK_{t+1}` is issued *after* the
+blocking wait for `P_t` in front of `PV_t`, so releasing S early never let a QK issue
+earlier. On the dealiased layout (P off S) the MMA warp may legally issue `QK_{t+1}` before
+`PV_t`: trip $t$ becomes `[QK_{t+1}, PV_t, dK_t, dQ_t, dP_{t+1}]` (prologue issues `QK_0`,
+`dP_0` only; the last PV moves to the tail). `Q_stage = 2` is respected: `Q_t` and `Q_{t+1}`
+are the two live tiles at the QK, and `Q_{t+2}` loads after `dK_t` releases `Q_t`. dV uses a
+dynamic `zero_init=not accumulate_dV` like dK. Knob `FA_MMA_QK_FIRST` (default on with
+`split_P_dS`; in the compile key).
+
+Correctness (`artifacts/qkfirst_check.py` → `qkfirst_check_output.txt`): bit-exact vs the
+original order on 9 configs incl. `main_loop_iters == 0`, ragged multi-tile, GQA, local,
+causal; 3 repeats; no hangs. The 2x2 rerun's deterministic gate: 0 exclusions.
+
+Sustained, 22 configs (`artifacts/bench_arms_qkfirst_output.txt`, `.json`), speed-up vs
+baseline:
+
+| slice | n | both | **both + qkfirst** | ratio |
+|---|--:|--:|--:|--:|
+| all | 22 | 1.057x | 1.064x | 1.007 |
+| non-det dense | 9 | 1.068x | 1.076x | 1.008 |
+| non-det causal | 9 | 1.071x | 1.072x | 1.001 |
+| GQA 32:8 | 4 | 1.079x | 1.086x | 1.006 |
+| deterministic MHA | 4 | 1.002x | **1.022x** | 1.020 |
+
+Never meaningfully worse than `both`; long dense sequences gain the most (s16k 1.075x →
+1.085x, s32k 1.077x → 1.088x, GQA dense s16k 1.069x → 1.085x), and the deterministic dense
+cells flip from regressions (0.987x/0.993x) to gains (1.009x/1.013x).
+
+2x2 harness, 124 configs, 7 arms (`artifacts/bench_2x2_table_qkfirst_2026-08-21.md`,
+`bench_2x2_all_qkfirst_2026-08-21.{json,log}`): `both_qkfirst` is the best arm in 74/124 cells.
+
+| slice | n | dealias | warpsync | warpsync_pair | both | **both_qkfirst** | default |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| all | 124 | 1.009x | 1.028x | 1.033x | 1.052x | 1.056x | 1.050x |
+| non-det | 62 | 1.017x | 1.046x | 1.056x | 1.096x | 1.096x | 1.092x |
+| deterministic | 62 | 1.000x | 1.011x | 1.009x | 1.010x | 1.017x | 1.009x |
+| non-det dense | 26 | 1.003x | 1.063x | 1.071x | 1.086x | 1.088x | 1.084x |
+| non-det causal | 24 | 1.029x | 1.031x | 1.048x | 1.112x | 1.103x | 1.098x |
+| varlen | 12 | 1.008x | 1.043x | 1.040x | 1.053x | 1.062x | 1.060x |
+| local | 12 | 1.015x | 1.009x | 1.010x | 1.043x | 1.052x | 1.045x |
+| fp16 | 12 | 0.998x | 1.041x | 1.039x | 1.059x | 1.068x | 1.053x |
+
+(`default` here still reflects the pre-§10 policy — sync-only for deterministic — and sits
+one arm after `both_qkfirst` in the rotation; the ≤1% gaps to `both_qkfirst` on non-det
+are the positional artifact of section 9.)
+
+Policy rescoring (`artifacts/score_policies.py`, oracle 1.061x):
+
+| rule | all | det | worst cell | cells < 0.99 |
+|---|--:|--:|--:|--:|
+| det → warpsync, else both_qkfirst (section 9 policy + reorder) | 1.053x | 1.011x | 0.995x | 0 |
+| both_qkfirst everywhere | 1.056x | 1.017x | 0.983x | 1 |
+| **det & causal → warpsync, else both_qkfirst** | 1.054x | 1.013x | 0.994x | 0 |
+| det & causal & s ≥ 16k → warpsync, else both_qkfirst | 1.056x | 1.017x | 0.994x | 0 |
+
+`both_qkfirst` beats sync-only in 40/62 deterministic cells and loses by >1% in 6 — all
+long-sequence deterministic **causal** (s16k/s32k causal MQA/GQA, causal varlen; worst
+0.983x). The seqlen-gated rule scores best but is a noise-level heuristic; the shipped
+policy is the third row: **`split_P_dS = eligible and not (deterministic and is_causal)`**,
+`warp_sync = eligible`, `mma_qk_first = split_P_dS`. Pinned by `test_default_policy`.
+
+Mechanism note for the lecture: this closes the §3.3 caveat — the early S release is now
+consumed by a QK that really is issued a softmax earlier, and the measured gain is where the
+compute warps used to stall on S-full at the top of each iteration: long dense sequences
+and the deterministic path (where that stall was not hidden behind anything else).
 
 ## Corrections to ship
 

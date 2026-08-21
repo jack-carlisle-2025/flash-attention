@@ -283,7 +283,7 @@ for _ in cutlass.range(main_loop_iters, unroll=1):
         pipeline_dO.consumer_release(consumer_state_dO)
         consumer_state_dO.advance()
 
-    # (2) dK += dS.T @ Q ... (3) dQ = dS @ K ... (4) dP = V @ dO.T   (unchanged)
+    # (2) dK += dS.T @ Q ... (3) dQ = dS @ K ... (4) dP.T = V @ dO.T   (unchanged)
 
     # (5) dV += P.T @ dO   (split_P_dS: done at (1b) of the next trip)
     producer_phase_acc ^= 1

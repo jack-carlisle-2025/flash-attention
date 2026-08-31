@@ -23,19 +23,31 @@
 #   dsq = (2*tile_n, tile_hdim,  tile_m)        dK  += dS.T @ Q
 #   dsk = (tile_m,   tile_hdim,  2*tile_n)      dQ   = dS   @ K   (N-split)
 #
-# TMEM columns (<=128 branch), per CTA; budget 512:
-#   hdim64 : S/P [0,128)  dV [128,192)  dP/dS [192,320)  dK [320,384)
-#            dQ  [32,64)   -- deliberately INSIDE S
-#   hdim128: S/P [0,128)  dV [128,256)  dP/dS [256,384)  dK [384,512)
-#            dQ  [64,128)  -- deliberately INSIDE S
-#   dQ width = tile_hdim // cta_group_size (32 / 64).
+# TMEM columns (<=128 branch), per CTA; budget 512 (measured by
+# agent_space/tmem_map_report.py, which traces the real fragments):
+#   hdim64 : S [0,128)  P [0,64)  dV [128,192)  dP [192,320)  dS [192,256)
+#            dK [320,384)   dQ [64,96)   -- inside S, ABOVE P
+#   hdim128: S [0,128)  P [0,64)  dV [128,256)  dP [256,384)  dS [256,320)
+#            dK [384,512)   dQ [64,128)  -- inside S, ABOVE P
+#   dQ width  = tile_hdim // cta_group_size (32 / 64).
+#   dQ offset = tmem_S_offset + tile_m // 2, i.e. immediately past P. P aliases
+#     S but is bf16 with K = tile_m elements per row, so it spans only
+#     tile_m // 2 32-bit TMEM columns -- NOT tile_hdim // 2. Those two agree at
+#     tile_hdim == 128 only; using tile_hdim there put dQ inside P at hdim64.
+#   dQ accumulator shape per CTA is ((tile_m/2, (dQ_width/2, 2))) : the dQ MMA
+#     is M-split across the CTA pair (CTA r owns rows [64r, 64r+64)) and each
+#     CTA's hdim is split across the two TMEM lane halves (stride 1<<22 = lane
+#     +64). The reduce warps and flash_bwd_postprocess.py's 2-CTA dQaccum remap
+#     both encode that permutation and must agree -- see the note there.
 #
 # Stages:      Q_stage = 1 (2-CTA), dO_stage = 1, sdKVaccum_stage = 2,
 #              dQ_reduce_ncol = 16 (deterministic) / 8, ncol_t2r = 32,
 #              sdQaccum_stage = 2 / 4, num_epi_stages = 1 at both hdims.
-# Smem/CTA:    hdim64 2-CTA 145.00 KB, hdim128 2-CTA 225.00 KB (limit 227 KB).
-#              sdK aliases sK and sdV aliases sV under 2-CTA -- which only fits
-#              while sizeof(sdK) <= sizeof(sK); see the GQA note below.
+# Smem/CTA:    measured SharedStorage totals (agent_space/smem_report.sh):
+#              hdim64 2-CTA MHA 146 KB, GQA 178 KB; hdim128 2-CTA 226 KB
+#              (limit 227 KB). sdK aliases sK and sdV aliases sV under 2-CTA,
+#              so those two ranges are sized max(sX_bytes, sdX_bytes) like the
+#              1-CTA sQ/sdO ranges; see the GQA note below.
 # Registers:   reduce 136 + compute 136 x2 + max(load 104, mma 104) = 512. [§5.7]
 # tx_count:    Q/K/V/dO are multiplied by cta_group_size (cluster-wide bytes
 #              charged on the leader mbarrier); LSE/dPsum/dQ/dKacc are not.
@@ -67,15 +79,22 @@
 #
 # --- head_dim 64 (opt-in via FA_BWD_2CTA_HDIM64=1) ---------------------------
 # hdim64 reuses the hdim128 2-CTA structure unchanged: same roles, same
-# pipelines, same register split, same relay/DSMEM protocol; only the
-# hdim-indexed extents shrink (see the TMEM/smem/tx tables above). The two
-# genuine differences are:
+# pipelines, same stages, same register split, same tx_count rule, same
+# relay/DSMEM protocol; only the hdim-indexed extents shrink (see the TMEM/smem
+# tables above). Nothing about the schedule changes. The three genuine
+# differences, each of which was a live defect:
 #   (1) the pipeline_dS deferred-commit guards must read `tile_hdim <= 128`,
 #       not `== 128`, so that hdim64 gets the same one-commit-per-iteration
-#       accounting described above;
-#   (2) GQA/MQA (qhead_per_kvhead > 1) forces fp32 dK/dV accumulation, making
+#       accounting described above (otherwise: deadlock);
+#   (2) tmem_dQ_offset must be measured from P's width (tile_m // 2), not from
+#       tile_hdim // 2, or dQ lands inside P (otherwise: dV = NaN, dQ garbage);
+#   (3) GQA/MQA (qhead_per_kvhead > 1) forces fp32 dK/dV accumulation, making
 #       sdK/sdV 32 KB regardless of hdim, which no longer fits the 16 KB sK/sV
 #       buffers at hdim64 (it fits exactly at hdim128).
+# One more site lives outside this file: flash_bwd_postprocess.py owns the
+# decode of the 2-CTA dQaccum permutation and used to force itself to the 1-CTA
+# decode at head_dim == 64. Any change to which head_dims may run 2-CTA here
+# must be mirrored there.
 # Selection stays opt-in in interface.py until the hdim64 2-CTA path has
 # measured perf against the 1-CTA hdim64 baseline.
 # =============================================================================

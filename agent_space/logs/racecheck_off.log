@@ -1,0 +1,39 @@
+========= COMPUTE-SANITIZER
+knob FA_BWD_2CTA_HDIM64=0 -> _get_force_bwd_2cta_hdim64()=False
+config: b=1 s=256 h=1 d=64 causal=False dtype=torch.bfloat16
+launching flash_attn_func fwd...
+/root/.venv/lib/python3.11/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2309: UserWarning: Argument aux_data (position 18) cannot be converted to a JitArgument for function 'cutlass___call___flash_attncuteflash_fwd_sm100FlashAttentionForwardSm100_object_at__Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgm'. Its type `<class 'flash_attn.cute.utils.AuxData'>` is not supported. If the value is known at compile time, annotate it: `aux_data: Constexpr`. Otherwise, implement the `JitArgument` or `DynamicExpression` protocol for type `<class 'flash_attn.cute.utils.AuxData'>`, or register a custom argument adapter.
+  exe_args, func_types, adapted_args = self.generate_mlir_function_types(
+========= Error: Race reported between Write access at fmha_cutlassF_f32_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<float, cutlass::arch::Sm80, (bool)1, (int)64, (int)64, (int)64, (bool)1, (bool)1>::Params)+0xf990
+=========     and Read access at fmha_cutlassF_f32_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<float, cutlass::arch::Sm80, (bool)1, (int)64, (int)64, (int)64, (bool)1, (bool)1>::Params)+0xf270 [8 hazards]
+=========     and Read access at fmha_cutlassF_f32_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<float, cutlass::arch::Sm80, (bool)1, (int)64, (int)64, (int)64, (bool)1, (bool)1>::Params)+0xf3d0 [16 hazards]
+=========     and Read access at fmha_cutlassF_f32_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<float, cutlass::arch::Sm80, (bool)1, (int)64, (int)64, (int)64, (bool)1, (bool)1>::Params)+0xf600 [40 hazards]
+========= 
+fwd done, max|out-ref| = 0.0013889074325561523
+launching backward...
+/root/.venv/lib/python3.11/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2309: UserWarning: Argument aux_data (position 21) cannot be converted to a JitArgument for function 'cutlass___call___flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorg'. Its type `<class 'flash_attn.cute.utils.AuxData'>` is not supported. If the value is known at compile time, annotate it: `aux_data: Constexpr`. Otherwise, implement the `JitArgument` or `DynamicExpression` protocol for type `<class 'flash_attn.cute.utils.AuxData'>`, or register a custom argument adapter.
+  exe_args, func_types, adapted_args = self.generate_mlir_function_types(
+========= Error: Race reported between Write access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x1890
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x5e50 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x5e60 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x5e70 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x5e80 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x5e90 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x5ed0 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x5f00 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x5f30 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x64e0 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x64f0 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6500 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6510 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6520 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6530 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6540 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_None_tensor0000o11101213_None_tensor0000o11101213_tensorptrf32gmemalign16o1i6_0+0x6550 [64 hazards]
+========= 
+bwd done
+  max|dq - ref| = 0.003906 (ref absmax 0.7969)
+  max|dk - ref| = 0.003906 (ref absmax 0.7617)
+  max|dv - ref| = 0.003906 (ref absmax 0.6406)
+PROBE COMPLETE
+========= RACECHECK SUMMARY: 2 hazards displayed (2 errors, 0 warnings)

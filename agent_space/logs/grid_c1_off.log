@@ -1,0 +1,5 @@
+  at coordinates (0, 0, 0, 55): dV=-4.75, dV_ref=-4.71875
+=========================== short test summary info ============================
+FAILED ../root/repos/flash-attention/tests/cute/test_flash_attn.py::test_flash_attn_output[1024-1024-64-True-0-0.0-False-False-True-mqa-dtype0]
+FAILED ../root/repos/flash-attention/tests/cute/test_flash_attn.py::test_flash_attn_output[1024-1024-64-True-0-0.0-True-False-True-mqa-dtype0]
+2 failed, 478 passed, 288 skipped, 415050 deselected in 45.36s

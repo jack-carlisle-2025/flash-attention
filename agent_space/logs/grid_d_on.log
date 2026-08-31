@@ -1,0 +1,6 @@
+cute/test_score_mod.py::test_cute_vs_flex_attention_backward_pack_gqa[score_mod_triple1-4-2-dtype1-64-128-128]
+  /root/.venv/lib/python3.11/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/cute/core.py:1816: DeprecationWarning: Using `struct.scalar` as pointer is deprecated.
+    _cute_ir.ptrtoint(res_type.mlir_type, self.value, loc=loc, ip=ip)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2692 passed, 332 skipped, 6097 deselected, 627 warnings in 161.68s (0:02:41)

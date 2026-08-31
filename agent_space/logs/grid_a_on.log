@@ -1,0 +1,25 @@
+Output mean diff: 0.00010919570922851562
+Output max diff: 0.0078125
+Output mean diff: 0.00010251998901367188
+dQ max diff: 0.0078125
+dK max diff: 0.015625
+dV max diff: 0.03125
+dQ mean diff: 0.00011968612670898438
+dK mean diff: 0.00023746490478515625
+dV mean diff: 0.00023937225341796875
+dQ Pytorch max diff: 0.015625
+dK Pytorch max diff: 0.03125
+dV Pytorch max diff: 0.03125
+dQ Pytorch mean diff: 0.0002574920654296875
+dK Pytorch mean diff: 0.0005950927734375
+dV Pytorch mean diff: 0.000583648681640625
+dQ max diff: 0.0078125
+  at coordinates (0, 1, 2, 53): dQ=1.421875, dQ_ref=1.4140625
+dK max diff: 0.015625
+  at coordinates (0, 0, 0, 18): dK=-3.46875, dK_ref=-3.484375
+dV max diff: 0.03125
+  at coordinates (0, 0, 0, 55): dV=-4.75, dV_ref=-4.71875
+=========================== short test summary info ============================
+FAILED ../root/repos/flash-attention/tests/cute/test_flash_attn.py::test_flash_attn_output[1024-1024-64-True-0-0.0-False-False-True-mqa-dtype0]
+FAILED ../root/repos/flash-attention/tests/cute/test_flash_attn.py::test_flash_attn_output[1024-1024-64-True-0-0.0-True-False-True-mqa-dtype0]
+2 failed, 478 passed, 288 skipped, 415050 deselected in 46.68s

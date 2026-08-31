@@ -1,0 +1,52 @@
+========= COMPUTE-SANITIZER
+knob FA_BWD_2CTA_HDIM64=1 -> _get_force_bwd_2cta_hdim64()=True
+config: b=1 s=256 h=1 d=64 causal=False dtype=torch.bfloat16
+launching flash_attn_func fwd...
+/root/.venv/lib/python3.11/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2309: UserWarning: Argument aux_data (position 18) cannot be converted to a JitArgument for function 'cutlass___call___flash_attncuteflash_fwd_sm100FlashAttentionForwardSm100_object_at__Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgm'. Its type `<class 'flash_attn.cute.utils.AuxData'>` is not supported. If the value is known at compile time, annotate it: `aux_data: Constexpr`. Otherwise, implement the `JitArgument` or `DynamicExpression` protocol for type `<class 'flash_attn.cute.utils.AuxData'>`, or register a custom argument adapter.
+  exe_args, func_types, adapted_args = self.generate_mlir_function_types(
+fwd done, max|out-ref| = 0.0013889074325561523
+launching backward...
+/root/.venv/lib/python3.11/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2309: UserWarning: Argument aux_data (position 21) cannot be converted to a JitArgument for function 'cutlass___call___flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorg'. Its type `<class 'flash_attn.cute.utils.AuxData'>` is not supported. If the value is known at compile time, annotate it: `aux_data: Constexpr`. Otherwise, implement the `JitArgument` or `DynamicExpression` protocol for type `<class 'flash_attn.cute.utils.AuxData'>`, or register a custom argument adapter.
+  exe_args, func_types, adapted_args = self.generate_mlir_function_types(
+========= Error: Race reported between Write access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x2570
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x6b70 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x6be0 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x6c20 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x6d90 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x6e10 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x6e50 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x6fd0 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x7060 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x71b0 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x7230 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x72b0 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x7390 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x73e0 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x7430 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x7570 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x7590 [64 hazards]
+========= 
+========= Error: Race reported between Write access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x26c0
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x7ba0 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x7c10 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x7c20 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x7c50 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x7ce0 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x7d00 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x7d10 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x7d80 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x8300 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x8310 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x8320 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x8330 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x8340 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x8350 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x83c0 [64 hazards]
+=========     and Read access at kernel_cutlass_kernel_flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__tensor0000o11101213_tensor0000_o_10111213_tensor0000o11101213_tensor0000_o_10111213_tensor0000o11_0+0x83f0 [64 hazards]
+========= 
+bwd done
+  max|dq - ref| = 0.003906 (ref absmax 0.7969)
+  max|dk - ref| = 0.003906 (ref absmax 0.7617)
+  max|dv - ref| = 0.003906 (ref absmax 0.6406)
+PROBE COMPLETE
+========= RACECHECK SUMMARY: 2 hazards displayed (2 errors, 0 warnings)

@@ -273,8 +273,15 @@ class FlashAttentionBackwardSm100:
             self.tmem_P_offset = 0  # overlap with S
             self.tmem_dV_offset = self.tmem_S_offset + self.tile_n
             self.tmem_dP_offset = self.tmem_dV_offset + self.tile_hdimv
+            # 2-CTA: dQ (tile_hdim // cta_group_size cols) is packed into the tail of the
+            # S region, which is legal because S is drained to RMEM before the dQ MMA issues
+            # (pipeline_dS doubles as the "S tmem load complete" signal). It must start past
+            # P, which aliases S at tmem_P_offset and occupies tile_m // 2 columns (P is the
+            # bf16 A-operand of dV = P.T @ dO, K = tile_m elements = tile_m/2 32-bit cols).
+            # NOTE: tile_m // 2 == tile_hdim // 2 only at tile_hdim == 128; using tile_hdim
+            # here put dQ inside P at tile_hdim == 64 (dV -> NaN, dQ -> garbage).
             self.tmem_dQ_offset = (
-                (self.tmem_S_offset + (self.tile_hdim // 2))
+                (self.tmem_S_offset + (self.tile_m // 2))
                 if self.use_2cta_instrs
                 else self.tmem_dP_offset
             )
@@ -3427,8 +3434,8 @@ class FlashAttentionBackwardSm100:
                 # consumer_release, but we already have the self.compute_sync_barrier before this
                 pipeline_dPsum.consumer_release(consumer_state_dPsum)
                 consumer_state_dPsum.advance()
-                # when 2cta hdim 128, pipeline_dS also signals S tmem load completion so is deferred
-                if const_expr(not (self.use_2cta_instrs and self.tile_hdim == 128)):
+                # when 2cta hdim <= 128, pipeline_dS also signals S tmem load completion so is deferred
+                if const_expr(not (self.use_2cta_instrs and self.tile_hdim <= 128)):
                     with cute.arch.elect_one():
                         pipeline_dS.producer_commit(producer_state_dS)
                     producer_state_dS.advance()
@@ -3456,7 +3463,7 @@ class FlashAttentionBackwardSm100:
                         )
 
             # Final signal for dS smem store completion
-            if const_expr(self.use_2cta_instrs and self.tile_hdim == 128):
+            if const_expr(self.use_2cta_instrs and self.tile_hdim <= 128):
                 if process_tile:
                     with cute.arch.elect_one():
                         pipeline_dS.producer_commit(producer_state_dS)

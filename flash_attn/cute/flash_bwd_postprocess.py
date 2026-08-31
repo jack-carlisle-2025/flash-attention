@@ -74,7 +74,12 @@ class FlashAttentionBackwardPostprocess:
         self.num_threads = num_threads
         self.AtomLayoutMdQ = AtomLayoutMdQ
         self.dQ_swapAB = dQ_swapAB
-        self.use_2cta_instrs = use_2cta_instrs and arch // 10 in [10, 11] and head_dim != 64
+        # The dQaccum layout written by the main bwd kernel is CTA-group dependent, so the
+        # 2-CTA remap below must follow the main kernel's choice for every head_dim it can
+        # run 2-CTA at. (The old `head_dim != 64` guard was safe only while hdim64 could
+        # never select 2-CTA in interface.py; with the hdim64 opt-in it silently decoded a
+        # 2-CTA dQaccum with the 1-CTA layout and swapped the (row-half, hdim-half) blocks.)
+        self.use_2cta_instrs = use_2cta_instrs and arch // 10 in [10, 11]
         self.cluster_size = cluster_size
 
     @staticmethod
@@ -507,7 +512,6 @@ class FlashAttentionBackwardPostprocess:
                 tdQrdQ_r2s = cute.make_rmem_tensor(tdQsdQ_r2s.shape, self.dtype)
 
                 num_stages = cute.size(tdQrdQ_fp32, mode=[1])
-                stage_stride = self.dQ_reduce_ncol
                 row_groups = 2
                 assert num_stages % row_groups == 0
                 assert num_reduce_threads % row_groups == 0
@@ -565,16 +569,19 @@ class FlashAttentionBackwardPostprocess:
                         cute.arch.barrier(barrier_id=7, number_of_threads=num_reduce_threads)
 
                         # R -> S
-                        stage_lo = stage_idx % stage_stride
-                        stage_hi = stage_idx // stage_stride
+                        # stage_idx addresses mode 1 (the 32-column groups) linearly. It used to
+                        # be spelled as the pair (stage_idx % stage_stride, stage_idx //
+                        # stage_stride) == (stage_idx, 0) since stage_idx < num_stages <=
+                        # tile_hdim/32 <= stage_stride; that 2-mode coord only type-checks when
+                        # mode 1 is nested, which it is at tile_hdim 128/192 but NOT at
+                        # tile_hdim 64 (mode 1 is the flat extent 2 there).
+                        stage_crd = ((None, 0), stage_idx, 0, 0)
                         tdQrdQ_r2s_cpy = cute.make_tensor(
                             cute.recast_ptr(tdQrdQ_r2s_cpy.iterator),
-                            tdQrdQ_r2s[((None, 0), (stage_lo, stage_hi), 0, 0)].shape,
+                            tdQrdQ_r2s[stage_crd].shape,
                         )
                         dQ_vec = tdQrdQ_r2s_cpy.load() * scale
-                        tdQrdQ_r2s[((None, 0), (stage_lo, stage_hi), 0, 0)].store(
-                            dQ_vec.to(self.dtype)
-                        )
+                        tdQrdQ_r2s[stage_crd].store(dQ_vec.to(self.dtype))
 
                 # R -> S
                 cute.copy(

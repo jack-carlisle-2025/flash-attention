@@ -844,12 +844,13 @@ class FlashAttentionBackwardSm100:
         sdV_bytes = cute.size_in_bytes(self.dv_dtype, self.sdV_layout)
         assert sdV_bytes <= sdO_alloc_bytes, "sdV doesn't fit in sdO storage allocation"
         assert sdK_bytes <= sQ_alloc_bytes, "sdK doesn't fit in sQ storage allocation"
-        # 2-CTA: sdV reuses sV, sdK reuses sK
-        sV_bytes = cute.size_in_bytes(self.v_dtype, self.sV_layout)
-        sK_bytes = cute.size_in_bytes(self.k_dtype, self.sK_layout)
-        if const_expr(self.use_2cta_instrs):
-            assert sdV_bytes <= sV_bytes, "sdV doesn't fit in sV storage allocation (2-CTA)"
-            assert sdK_bytes <= sK_bytes, "sdK doesn't fit in sK storage allocation (2-CTA)"
+        # 2-CTA: sdV reuses sV, sdK reuses sK. Size those allocations like sQ/sdO above:
+        # for GQA/MQA (dKV_postprocess) dK/dV accumulate in fp32 with sdK_layout =
+        # (tile_n * dK_reduce_ncol, 2), which is hdim-independent (32 KB) and therefore
+        # larger than sK/sV at tile_hdim 64 (16 KB). At tile_hdim >= 128 the max is
+        # already sK_bytes/sV_bytes, so the allocation is byte-identical there.
+        sV_alloc_bytes = max(cute.size_in_bytes(self.v_dtype, self.sV_layout), sdV_bytes)
+        sK_alloc_bytes = max(cute.size_in_bytes(self.k_dtype, self.sK_layout), sdK_bytes)
 
         if const_expr(self.use_2cta_instrs):
             sQt_size = cute.cosize(self.sQt_layout) if const_expr(self.tile_hdim <= 128) else 0
@@ -891,11 +892,11 @@ class FlashAttentionBackwardSm100:
                     self.buffer_align_bytes,
                 ]
                 sK: cute.struct.Align[
-                    cute.struct.MemRange[self.k_dtype, cute.cosize(self.sK_layout)],
+                    cute.struct.MemRange[cute.Uint8, sK_alloc_bytes],
                     self.buffer_align_bytes,
                 ]
                 sV: cute.struct.Align[
-                    cute.struct.MemRange[self.v_dtype, cute.cosize(self.sV_layout)],
+                    cute.struct.MemRange[cute.Uint8, sV_alloc_bytes],
                     self.buffer_align_bytes,
                 ]
                 sdO: cute.struct.Align[
@@ -1394,12 +1395,12 @@ class FlashAttentionBackwardSm100:
             sQt = cute.make_tensor(
                 cute.recast_ptr(sQ.iterator, sQt_layout.inner, dtype=self.q_dtype), sQt_layout.outer
             )
-        sK = storage.sK.get_tensor(sK_layout.outer, swizzle=sK_layout.inner)
+        sK = storage.sK.get_tensor(sK_layout.outer, swizzle=sK_layout.inner, dtype=self.k_dtype)
         if const_expr(self.use_2cta_instrs):
             sKt = storage.sKt.get_tensor(sKt_layout.outer, swizzle=sKt_layout.inner)
         else:
             sKt = cute.make_tensor(cute.recast_ptr(sK.iterator, sKt_layout.inner), sKt_layout.outer)
-        sV = storage.sV.get_tensor(sV_layout.outer, swizzle=sV_layout.inner)
+        sV = storage.sV.get_tensor(sV_layout.outer, swizzle=sV_layout.inner, dtype=self.v_dtype)
         sdSt = storage.sdS.get_tensor(sdSt_layout.outer, swizzle=sdSt_layout.inner)
         sdS = cute.make_tensor(cute.recast_ptr(sdSt.iterator, sdS_layout.inner), sdS_layout.outer)
         if const_expr(self.use_2cta_instrs):

@@ -157,6 +157,18 @@ test_flash_attn_output[1024-1024-64-True-0-0.0-True-False-True-mqa-dtype0]
 (both are learnable_sink=True + causal + mqa at 1024-1024-64). ON and OFF
 produce **identical** pass/fail/skip sets, which is the regression claim.
 
+Post-commit confirmation at the final HEAD (`049733c`): the two probes were
+re-run green (dq/dk/dv = 0.003906 for MHA and GQA), and the `256-256-64-` slice
+of grid a was re-run two-pass: `120 passed, 72 skipped in 102.03s` (compile,
+`-n 32`) and `120 passed, 72 skipped, 415626 deselected in 34.26s` (exec,
+`agent_space/logs/grid_a_final.log`). The full-grid numbers in the table above
+were measured at the identical logic state (`8263148`); the only commits after
+them are the comment-only design block (`07db5fe`, 0 non-comment diff lines) and
+this report. A full re-run of grid a at HEAD was attempted but the `-n 64`
+compile pass wedged at xdist node startup twice after stale pytest processes
+from a timed-out foreground run had to be killed; the smaller slice above was
+substituted rather than reporting an unfinished run.
+
 grid_d's *compile* pass reported 47 then 62 failures across two runs of the same
 command; each sampled failure passes in isolation
 (`test_cute_vs_flex_attention_backward[False-score_mod_triple0-dtype0-64-128-256]`
@@ -323,3 +335,11 @@ Artifacts (tracked with `git add -f`, `agent_space/` is gitignored):
 6. **Exec-pass cost is ~0.06–0.9 s/test once compiled**, far below the 6 s/test
    the plan assumed; the compile pass dominates (3–7 min per grid at `-n 64`).
    A wider PERF-phase regression grid is affordable.
+7. **Any edit to a kernel source file invalidates the JIT disk cache, including
+   comment-only edits.** After the (comment-only) design-block commit, re-running
+   an exec pass without first re-running the compile pass fell back to serial
+   in-process compilation and was ~30x slower. Always re-run the compile pass
+   after touching a kernel file, even if the change is a comment.
+8. **`pytest` survives a killed harness shell.** A timed-out foreground pytest
+   kept running at 93% CPU and contended with subsequent GPU runs; check
+   `ps aux | grep pytest` before trusting a timing measurement.

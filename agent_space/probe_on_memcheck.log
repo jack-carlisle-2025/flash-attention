@@ -1,0 +1,413 @@
+========= COMPUTE-SANITIZER
+knob FA_BWD_2CTA_HDIM64=1 -> _get_force_bwd_2cta_hdim64()=True
+config: b=1 s=256 h=1 d=64 causal=False dtype=torch.bfloat16
+launching flash_attn_func fwd...
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xd2cd] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x47ce4] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x9589] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x315570] in driver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3d5e65] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: property_descr_get [0x3362f8] in python3
+=========         Host Frame: PyObject_GenericGetAttr [0x35c9f3] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3c6c51] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: slot_tp_init [0x36c12c] in python3
+=========         Host Frame: type_call [0x36f4c9] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3da9c2] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3db1c7] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: (anonymous namespace)::THPFunction_apply(_object*, _object*, _object*) [0x840866] in libtorch_python.so
+=========         Host Frame: cfunction_call [0x359ae4] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3dadfa] in python3
+=========         Host Frame: _PyEval_Vector [0x39dae5] in python3
+=========         Host Frame: run_mod [0x50dda5] in python3
+=========         Host Frame: pyrun_file [0x257ebb] in python3
+=========         Host Frame: _PyRun_SimpleFileObject [0x2579c2] in python3
+=========         Host Frame: _PyRun_AnyFileObject [0x2573d5] in python3
+=========         Host Frame: pymain_run_file_obj [0x26255a] in python3
+=========         Host Frame: pymain_run_file [0x2620b4] in python3
+=========         Host Frame: Py_RunMain [0x51940c] in python3
+=========         Host Frame: main [0x1e102a] in python3
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xef22] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x47ce4] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x9589] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x315570] in driver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3d5e65] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: property_descr_get [0x3362f8] in python3
+=========         Host Frame: PyObject_GenericGetAttr [0x35c9f3] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3c6c51] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: slot_tp_init [0x36c12c] in python3
+=========         Host Frame: type_call [0x36f4c9] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3da9c2] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3db1c7] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: (anonymous namespace)::THPFunction_apply(_object*, _object*, _object*) [0x840866] in libtorch_python.so
+=========         Host Frame: cfunction_call [0x359ae4] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3dadfa] in python3
+=========         Host Frame: _PyEval_Vector [0x39dae5] in python3
+=========         Host Frame: run_mod [0x50dda5] in python3
+=========         Host Frame: pyrun_file [0x257ebb] in python3
+=========         Host Frame: _PyRun_SimpleFileObject [0x2579c2] in python3
+=========         Host Frame: _PyRun_AnyFileObject [0x2573d5] in python3
+=========         Host Frame: pymain_run_file_obj [0x26255a] in python3
+=========         Host Frame: pymain_run_file [0x2620b4] in python3
+=========         Host Frame: Py_RunMain [0x51940c] in python3
+=========         Host Frame: main [0x1e102a] in python3
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xef48] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x47ce4] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x9589] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x315570] in driver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3d5e65] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: property_descr_get [0x3362f8] in python3
+=========         Host Frame: PyObject_GenericGetAttr [0x35c9f3] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3c6c51] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: slot_tp_init [0x36c12c] in python3
+=========         Host Frame: type_call [0x36f4c9] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3da9c2] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3db1c7] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: (anonymous namespace)::THPFunction_apply(_object*, _object*, _object*) [0x840866] in libtorch_python.so
+=========         Host Frame: cfunction_call [0x359ae4] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3dadfa] in python3
+=========         Host Frame: _PyEval_Vector [0x39dae5] in python3
+=========         Host Frame: run_mod [0x50dda5] in python3
+=========         Host Frame: pyrun_file [0x257ebb] in python3
+=========         Host Frame: _PyRun_SimpleFileObject [0x2579c2] in python3
+=========         Host Frame: _PyRun_AnyFileObject [0x2573d5] in python3
+=========         Host Frame: pymain_run_file_obj [0x26255a] in python3
+=========         Host Frame: pymain_run_file [0x2620b4] in python3
+=========         Host Frame: Py_RunMain [0x51940c] in python3
+=========         Host Frame: main [0x1e102a] in python3
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xef6e] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x47ce4] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x9589] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x315570] in driver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3d5e65] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: property_descr_get [0x3362f8] in python3
+=========         Host Frame: PyObject_GenericGetAttr [0x35c9f3] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3c6c51] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: slot_tp_init [0x36c12c] in python3
+=========         Host Frame: type_call [0x36f4c9] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3da9c2] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3db1c7] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: (anonymous namespace)::THPFunction_apply(_object*, _object*, _object*) [0x840866] in libtorch_python.so
+=========         Host Frame: cfunction_call [0x359ae4] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3dadfa] in python3
+=========         Host Frame: _PyEval_Vector [0x39dae5] in python3
+=========         Host Frame: run_mod [0x50dda5] in python3
+=========         Host Frame: pyrun_file [0x257ebb] in python3
+=========         Host Frame: _PyRun_SimpleFileObject [0x2579c2] in python3
+=========         Host Frame: _PyRun_AnyFileObject [0x2573d5] in python3
+=========         Host Frame: pymain_run_file_obj [0x26255a] in python3
+=========         Host Frame: pymain_run_file [0x2620b4] in python3
+=========         Host Frame: Py_RunMain [0x51940c] in python3
+=========         Host Frame: main [0x1e102a] in python3
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xef94] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x47ce4] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x9589] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x315570] in driver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3d5e65] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: property_descr_get [0x3362f8] in python3
+=========         Host Frame: PyObject_GenericGetAttr [0x35c9f3] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3c6c51] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: slot_tp_init [0x36c12c] in python3
+=========         Host Frame: type_call [0x36f4c9] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3da9c2] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3db1c7] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: (anonymous namespace)::THPFunction_apply(_object*, _object*, _object*) [0x840866] in libtorch_python.so
+=========         Host Frame: cfunction_call [0x359ae4] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3dadfa] in python3
+=========         Host Frame: _PyEval_Vector [0x39dae5] in python3
+=========         Host Frame: run_mod [0x50dda5] in python3
+=========         Host Frame: pyrun_file [0x257ebb] in python3
+=========         Host Frame: _PyRun_SimpleFileObject [0x2579c2] in python3
+=========         Host Frame: _PyRun_AnyFileObject [0x2573d5] in python3
+=========         Host Frame: pymain_run_file_obj [0x26255a] in python3
+=========         Host Frame: pymain_run_file [0x2620b4] in python3
+=========         Host Frame: Py_RunMain [0x51940c] in python3
+=========         Host Frame: main [0x1e102a] in python3
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xefba] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x47ce4] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x9589] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x315570] in driver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3d5e65] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: property_descr_get [0x3362f8] in python3
+=========         Host Frame: PyObject_GenericGetAttr [0x35c9f3] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3c6c51] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: slot_tp_init [0x36c12c] in python3
+=========         Host Frame: type_call [0x36f4c9] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3da9c2] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3db1c7] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: (anonymous namespace)::THPFunction_apply(_object*, _object*, _object*) [0x840866] in libtorch_python.so
+=========         Host Frame: cfunction_call [0x359ae4] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3dadfa] in python3
+=========         Host Frame: _PyEval_Vector [0x39dae5] in python3
+=========         Host Frame: run_mod [0x50dda5] in python3
+=========         Host Frame: pyrun_file [0x257ebb] in python3
+=========         Host Frame: _PyRun_SimpleFileObject [0x2579c2] in python3
+=========         Host Frame: _PyRun_AnyFileObject [0x2573d5] in python3
+=========         Host Frame: pymain_run_file_obj [0x26255a] in python3
+=========         Host Frame: pymain_run_file [0x2620b4] in python3
+=========         Host Frame: Py_RunMain [0x51940c] in python3
+=========         Host Frame: main [0x1e102a] in python3
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xefe0] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x47ce4] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x9589] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x315570] in driver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3d5e65] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: property_descr_get [0x3362f8] in python3
+=========         Host Frame: PyObject_GenericGetAttr [0x35c9f3] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3c6c51] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: slot_tp_init [0x36c12c] in python3
+=========         Host Frame: type_call [0x36f4c9] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3da9c2] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3db1c7] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: (anonymous namespace)::THPFunction_apply(_object*, _object*, _object*) [0x840866] in libtorch_python.so
+=========         Host Frame: cfunction_call [0x359ae4] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3dadfa] in python3
+=========         Host Frame: _PyEval_Vector [0x39dae5] in python3
+=========         Host Frame: run_mod [0x50dda5] in python3
+=========         Host Frame: pyrun_file [0x257ebb] in python3
+=========         Host Frame: _PyRun_SimpleFileObject [0x2579c2] in python3
+=========         Host Frame: _PyRun_AnyFileObject [0x2573d5] in python3
+=========         Host Frame: pymain_run_file_obj [0x26255a] in python3
+=========         Host Frame: pymain_run_file [0x2620b4] in python3
+=========         Host Frame: Py_RunMain [0x51940c] in python3
+=========         Host Frame: main [0x1e102a] in python3
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf006] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x47ce4] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x9589] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x315570] in driver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3d5e65] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: property_descr_get [0x3362f8] in python3
+=========         Host Frame: PyObject_GenericGetAttr [0x35c9f3] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3c6c51] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: slot_tp_init [0x36c12c] in python3
+=========         Host Frame: type_call [0x36f4c9] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3da9c2] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3db1c7] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: (anonymous namespace)::THPFunction_apply(_object*, _object*, _object*) [0x840866] in libtorch_python.so
+=========         Host Frame: cfunction_call [0x359ae4] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3dadfa] in python3
+=========         Host Frame: _PyEval_Vector [0x39dae5] in python3
+=========         Host Frame: run_mod [0x50dda5] in python3
+=========         Host Frame: pyrun_file [0x257ebb] in python3
+=========         Host Frame: _PyRun_SimpleFileObject [0x2579c2] in python3
+=========         Host Frame: _PyRun_AnyFileObject [0x2573d5] in python3
+=========         Host Frame: pymain_run_file_obj [0x26255a] in python3
+=========         Host Frame: pymain_run_file [0x2620b4] in python3
+=========         Host Frame: Py_RunMain [0x51940c] in python3
+=========         Host Frame: main [0x1e102a] in python3
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf02c] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x47ce4] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x9589] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x315570] in driver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3d5e65] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: property_descr_get [0x3362f8] in python3
+=========         Host Frame: PyObject_GenericGetAttr [0x35c9f3] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3c6c51] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: slot_tp_init [0x36c12c] in python3
+=========         Host Frame: type_call [0x36f4c9] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3da9c2] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3db1c7] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: (anonymous namespace)::THPFunction_apply(_object*, _object*, _object*) [0x840866] in libtorch_python.so
+=========         Host Frame: cfunction_call [0x359ae4] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3dadfa] in python3
+=========         Host Frame: _PyEval_Vector [0x39dae5] in python3
+=========         Host Frame: run_mod [0x50dda5] in python3
+=========         Host Frame: pyrun_file [0x257ebb] in python3
+=========         Host Frame: _PyRun_SimpleFileObject [0x2579c2] in python3
+=========         Host Frame: _PyRun_AnyFileObject [0x2573d5] in python3
+=========         Host Frame: pymain_run_file_obj [0x26255a] in python3
+=========         Host Frame: pymain_run_file [0x2620b4] in python3
+=========         Host Frame: Py_RunMain [0x51940c] in python3
+=========         Host Frame: main [0x1e102a] in python3
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf052] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x47ce4] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x9589] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x315570] in driver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3d5e65] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: property_descr_get [0x3362f8] in python3
+=========         Host Frame: PyObject_GenericGetAttr [0x35c9f3] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3c6c51] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: slot_tp_init [0x36c12c] in python3
+=========         Host Frame: type_call [0x36f4c9] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3da9c2] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3db1c7] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: (anonymous namespace)::THPFunction_apply(_object*, _object*, _object*) [0x840866] in libtorch_python.so
+=========         Host Frame: cfunction_call [0x359ae4] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3dadfa] in python3
+=========         Host Frame: _PyEval_Vector [0x39dae5] in python3
+=========         Host Frame: run_mod [0x50dda5] in python3
+=========         Host Frame: pyrun_file [0x257ebb] in python3
+=========         Host Frame: _PyRun_SimpleFileObject [0x2579c2] in python3
+=========         Host Frame: _PyRun_AnyFileObject [0x2573d5] in python3
+=========         Host Frame: pymain_run_file_obj [0x26255a] in python3
+=========         Host Frame: pymain_run_file [0x2620b4] in python3
+=========         Host Frame: Py_RunMain [0x51940c] in python3
+=========         Host Frame: main [0x1e102a] in python3
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf078] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x47ce4] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x9589] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x315570] in driver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3d5e65] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: property_descr_get [0x3362f8] in python3
+=========         Host Frame: PyObject_GenericGetAttr [0x35c9f3] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3c6c51] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: slot_tp_init [0x36c12c] in python3
+=========         Host Frame: type_call [0x36f4c9] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3da9c2] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3db1c7] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: (anonymous namespace)::THPFunction_apply(_object*, _object*, _object*) [0x840866] in libtorch_python.so
+=========         Host Frame: cfunction_call [0x359ae4] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3dadfa] in python3
+=========         Host Frame: _PyEval_Vector [0x39dae5] in python3
+=========         Host Frame: run_mod [0x50dda5] in python3
+=========         Host Frame: pyrun_file [0x257ebb] in python3
+=========         Host Frame: _PyRun_SimpleFileObject [0x2579c2] in python3
+=========         Host Frame: _PyRun_AnyFileObject [0x2573d5] in python3
+=========         Host Frame: pymain_run_file_obj [0x26255a] in python3
+=========         Host Frame: pymain_run_file [0x2620b4] in python3
+=========         Host Frame: Py_RunMain [0x51940c] in python3
+=========         Host Frame: main [0x1e102a] in python3
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf09e] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x47ce4] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x9589] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x315570] in driver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3d5e65] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: property_descr_get [0x3362f8] in python3
+=========         Host Frame: PyObject_GenericGetAttr [0x35c9f3] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3c6c51] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: slot_tp_init [0x36c12c] in python3
+=========         Host Frame: type_call [0x36f4c9] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3da9c2] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3db1c7] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: (anonymous namespace)::THPFunction_apply(_object*, _object*, _object*) [0x840866] in libtorch_python.so
+=========         Host Frame: cfunction_call [0x359ae4] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3dadfa] in python3
+=========         Host Frame: _PyEval_Vector [0x39dae5] in python3
+=========         Host Frame: run_mod [0x50dda5] in python3
+=========         Host Frame: pyrun_file [0x257ebb] in python3
+=========         Host Frame: _PyRun_SimpleFileObject [0x2579c2] in python3
+=========         Host Frame: _PyRun_AnyFileObject [0x2573d5] in python3
+=========         Host Frame: pymain_run_file_obj [0x26255a] in python3
+=========         Host Frame: pymain_run_file [0x2620b4] in python3
+=========         Host Frame: Py_RunMain [0x51940c] in python3
+=========         Host Frame: main [0x1e102a] in python3
+========= 
+========= Program hit CUDA_ERROR_INVALID_VALUE (error 1) due to "invalid argument" on CUDA API call to cuGetProcAddress_v2.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame:  [0xf0c4] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x47ce4] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x9589] in cydriver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame:  [0x315570] in driver.cpython-311-x86_64-linux-gnu.so
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3d5e65] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: property_descr_get [0x3362f8] in python3
+=========         Host Frame: PyObject_GenericGetAttr [0x35c9f3] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3c6c51] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: slot_tp_init [0x36c12c] in python3
+=========         Host Frame: type_call [0x36f4c9] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3da9c2] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3db1c7] in python3
+=========         Host Frame: _PyFunction_Vectorcall [0x32e1d8] in python3
+=========         Host Frame: (anonymous namespace)::THPFunction_apply(_object*, _object*, _object*) [0x840866] in libtorch_python.so
+=========         Host Frame: cfunction_call [0x359ae4] in python3
+=========         Host Frame: _PyEval_EvalFrameDefault [0x3dadfa] in python3
+=========         Host Frame: _PyEval_Vector [0x39dae5] in python3
+=========         Host Frame: run_mod [0x50dda5] in python3
+=========         Host Frame: pyrun_file [0x257ebb] in python3
+=========         Host Frame: _PyRun_SimpleFileObject [0x2579c2] in python3
+=========         Host Frame: _PyRun_AnyFileObject [0x2573d5] in python3
+=========         Host Frame: pymain_run_file_obj [0x26255a] in python3
+=========         Host Frame: pymain_run_file [0x2620b4] in python3
+=========         Host Frame: Py_RunMain [0x51940c] in python3
+=========         Host Frame: main [0x1e102a] in python3
+========= 
+/root/.venv/lib/python3.11/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2309: UserWarning: Argument aux_data (position 18) cannot be converted to a JitArgument for function 'cutlass___call___flash_attncuteflash_fwd_sm100FlashAttentionForwardSm100_object_at__Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgm'. Its type `<class 'flash_attn.cute.utils.AuxData'>` is not supported. If the value is known at compile time, annotate it: `aux_data: Constexpr`. Otherwise, implement the `JitArgument` or `DynamicExpression` protocol for type `<class 'flash_attn.cute.utils.AuxData'>`, or register a custom argument adapter.
+  exe_args, func_types, adapted_args = self.generate_mlir_function_types(
+fwd done, max|out-ref| = 0.0013889074325561523
+launching backward...
+/root/.venv/lib/python3.11/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2309: UserWarning: Argument aux_data (position 21) cannot be converted to a JitArgument for function 'cutlass___call___flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorg'. Its type `<class 'flash_attn.cute.utils.AuxData'>` is not supported. If the value is known at compile time, annotate it: `aux_data: Constexpr`. Otherwise, implement the `JitArgument` or `DynamicExpression` protocol for type `<class 'flash_attn.cute.utils.AuxData'>`, or register a custom argument adapter.
+  exe_args, func_types, adapted_args = self.generate_mlir_function_types(

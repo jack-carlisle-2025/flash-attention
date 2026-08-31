@@ -63,6 +63,10 @@ POLY_EX2 = {
 
 _fa_clc_enabled: bool = os.environ.get("FA_CLC", "0") == "1"
 _fa_disable_2cta_enabled: bool = os.environ.get("FA_DISABLE_2CTA", "0") == "1"
+# Opt-in override: force 2-CTA for the SM100 *backward* kernel at head_dim == head_dim_v == 64,
+# which is otherwise 1-CTA only (the default gate is head_dim >= 128). Used to exercise / benchmark
+# the hdim64 2-CTA path; FA_DISABLE_2CTA still wins.
+_fa_force_bwd_2cta_hdim64: bool = os.environ.get("FA_BWD_2CTA_HDIM64", "0") == "1"
 
 
 def _is_cuda_12() -> bool:
@@ -95,6 +99,11 @@ def _get_disable_2cta_default(is_fwd: bool = False) -> bool:
         return _fa_disable_2cta_enabled or _fa_disable_2cta_cuda12
     else:
         return _fa_disable_2cta_enabled
+
+
+def _get_force_bwd_2cta_hdim64() -> bool:
+    """Whether FA_BWD_2CTA_HDIM64=1 requests the hdim64 2-CTA backward path (opt-in)."""
+    return _fa_force_bwd_2cta_hdim64
 
 
 def _compute_base_hash(func: Callable) -> str:

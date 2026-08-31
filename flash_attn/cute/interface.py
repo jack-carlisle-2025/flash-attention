@@ -1945,8 +1945,15 @@ def _flash_attn_bwd(
         AtomLayoutNdKV = 1
         requested_disable_2cta = utils._get_disable_2cta_default()
         kv_subtile_factor = get_kv_subtile_factor(block_sparse_tensors, n_block_size)
+        # 2-CTA (cluster of 2) UMMA for the SM100 backward. Default gate is head_dim >= 128.
+        # FA_BWD_2CTA_HDIM64=1 opts head_dim == head_dim_v == 64 into the same path; it is
+        # opt-in (not the default) until the hdim64 2-CTA path has measured perf justifying it.
+        # FA_DISABLE_2CTA still wins over the opt-in.
+        force_2cta_hdim64 = (
+            utils._get_force_bwd_2cta_hdim64() and head_dim == 64 and head_dim_v == 64
+        )
         use_2cta_instrs = (
-            head_dim >= 128
+            (head_dim >= 128 or force_2cta_hdim64)
             and not requested_disable_2cta
             and block_sparse_bwd_supports_2cta(block_sparse_tensors, n_block_size)
         )

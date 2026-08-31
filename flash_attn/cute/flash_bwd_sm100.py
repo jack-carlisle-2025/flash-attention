@@ -1,4 +1,84 @@
 # Copyright (c) 2025, Ted Zadouri, Markus Hoehnerbach, Jay Shah, Tri Dao.
+
+# =============================================================================
+# DESIGN — FlashAttentionBackwardSm100, 2-CTA (cluster=2) UMMA path      [§4.8]
+# Full audit + arithmetic: agent_space/2cta_hdim64_design.md
+# =============================================================================
+# Regime:      compute-bound (5 GEMMs per (m_block, n_block) tile).
+# Reference:   this file's own 1-CTA path; the hdim128 2-CTA path is the diff
+#              base for hdim64 2-CTA. hdim192 2-CTA is a *different* design
+#              point (dV/dK swapped in TMEM, Qt shares pipeline_Q, S<->dP TMEM
+#              overlap) and must not be used as the model for hdim <= 128.
+# Compile key: static  = dtype, head_dim/head_dim_v, tile_m/tile_n, causal,
+#                        local, deterministic, qhead_per_kvhead, use_2cta_instrs
+#                        (cluster_size), block-sparse subtile factors;
+#              dynamic = batch, seqlens, pointers.                       [§4.3]
+#
+# --- 2-CTA structure (tile_m = tile_n = 128, cta_group_size = 2) -------------
+# MMA tilers scale the MMA-M extent by cta_group_size; the dQ MMA instead runs
+# in 2-SM "N-split" mode (M = tile_m, N halved per CTA, K = cluster-wide):
+#   kq  = (2*tile_n, tile_m,     tile_hdim)     S.T  = K    @ Q.T
+#   vdo = (2*tile_n, tile_m,     tile_hdimv)    dP.T = V    @ dO.T
+#   pdo = (2*tile_n, tile_hdimv, tile_m)        dV  += P.T  @ dO
+#   dsq = (2*tile_n, tile_hdim,  tile_m)        dK  += dS.T @ Q
+#   dsk = (tile_m,   tile_hdim,  2*tile_n)      dQ   = dS   @ K   (N-split)
+#
+# TMEM columns (<=128 branch), per CTA; budget 512:
+#   hdim64 : S/P [0,128)  dV [128,192)  dP/dS [192,320)  dK [320,384)
+#            dQ  [32,64)   -- deliberately INSIDE S
+#   hdim128: S/P [0,128)  dV [128,256)  dP/dS [256,384)  dK [384,512)
+#            dQ  [64,128)  -- deliberately INSIDE S
+#   dQ width = tile_hdim // cta_group_size (32 / 64).
+#
+# Stages:      Q_stage = 1 (2-CTA), dO_stage = 1, sdKVaccum_stage = 2,
+#              dQ_reduce_ncol = 16 (deterministic) / 8, ncol_t2r = 32,
+#              sdQaccum_stage = 2 / 4, num_epi_stages = 1 at both hdims.
+# Smem/CTA:    hdim64 2-CTA 145.00 KB, hdim128 2-CTA 225.00 KB (limit 227 KB).
+#              sdK aliases sK and sdV aliases sV under 2-CTA -- which only fits
+#              while sizeof(sdK) <= sizeof(sK); see the GQA note below.
+# Registers:   reduce 136 + compute 136 x2 + max(load 104, mma 104) = 512. [§5.7]
+# tx_count:    Q/K/V/dO are multiplied by cta_group_size (cluster-wide bytes
+#              charged on the leader mbarrier); LSE/dPsum/dQ/dKacc are not.
+#
+# --- 2-CTA sync edges --------------------------------------------------------
+# * pipeline_S_P / pipeline_dP  : protect the S=P and dP=dS TMEM aliases.
+# * pipeline_dS DOUBLES as the "S TMEM load complete" signal whenever dQ TMEM
+#   overlaps S (i.e. use_2cta_instrs and tile_hdim <= 128). The MMA warp order
+#   inside one mainloop iteration j is
+#       S(j+1) -> dK(j) -> dP(j+1) -> dQ(j) -> dV(j+1),
+#   and dQ(j) writes columns that S(j+1) occupies, so the producer_commit for
+#   dS(j) is DEFERRED to the top of compute iteration j+1, right after S(j+1)
+#   has been read out of TMEM. Consequence: exactly ONE commit per iteration --
+#   N-1 deferred commits inside the loop plus 1 final commit after it -- must
+#   match the N producer_acquire calls and the N MMA consumer_waits. Any hdim
+#   for which the deferral is enabled must ALSO disable the in-loop commit and
+#   enable the post-loop commit; enabling the deferral alone yields 2N-1
+#   commits on a 1-stage pipeline and deadlocks.
+# * dS DSMEM exchange: each CTA keeps half of dS (tile_n x tile_m/2) in
+#   registers, writes it to sdS_xchg, then cp.async.bulk s2cluster's it into the
+#   peer's sdS at offset cta_rank * (dS_bytes/2); the peer's relay warp (14)
+#   waits on dS_cluster_full and arrives on dS_cluster_leader, which the leader
+#   CTA's MMA warp waits on before the dQ/dK MMAs. All hdim-independent.
+# * TMEM dealloc: TmemAllocator(is_two_cta=True) with a cluster-wide dealloc
+#   mbarrier; the allocation is always the full 512 columns.
+# * dQaccum_empty_mbar is initialized AND used only when tile_hdim == 192 (there
+#   sdS_xchg is aliased onto sdQaccum); at tile_hdim <= 128 sdS_xchg has its own
+#   buffer and the mbarrier is unused dead storage.
+#
+# --- head_dim 64 (opt-in via FA_BWD_2CTA_HDIM64=1) ---------------------------
+# hdim64 reuses the hdim128 2-CTA structure unchanged: same roles, same
+# pipelines, same register split, same relay/DSMEM protocol; only the
+# hdim-indexed extents shrink (see the TMEM/smem/tx tables above). The two
+# genuine differences are:
+#   (1) the pipeline_dS deferred-commit guards must read `tile_hdim <= 128`,
+#       not `== 128`, so that hdim64 gets the same one-commit-per-iteration
+#       accounting described above;
+#   (2) GQA/MQA (qhead_per_kvhead > 1) forces fp32 dK/dV accumulation, making
+#       sdK/sdV 32 KB regardless of hdim, which no longer fits the 16 KB sK/sV
+#       buffers at hdim64 (it fits exactly at hdim128).
+# Selection stays opt-in in interface.py until the hdim64 2-CTA path has
+# measured perf against the 1-CTA hdim64 baseline.
+# =============================================================================
 import math
 from typing import Callable, Optional
 from functools import partial

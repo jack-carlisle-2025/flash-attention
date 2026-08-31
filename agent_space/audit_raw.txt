@@ -1,0 +1,162 @@
+=== A. tile_hdim comparisons in flash_bwd_sm100.py ===
+78:        self.check_hdim_oob = head_dim != self.tile_hdim
+79:        self.check_hdim_v_oob = head_dim_v != self.tile_hdimv
+84:        assert self.tile_hdim <= 128 or (self.tile_hdim == 192 and self.tile_hdimv == 128)
+85:        assert self.tile_hdimv <= 128
+90:        assert self.tile_hdim != 192 or self.use_2cta_instrs, "Must use 2CTA for hdim 192"
+181:        if self.use_2cta_instrs and self.tile_hdim == 192 and self.tile_hdimv == 128:
+216:        if const_expr(self.tile_hdim == 192):
+244:        if self.use_2cta_instrs and self.tile_hdim == 192:
+257:        assert (self.tile_hdim // self.cta_group_size) % self.dQ_reduce_ncol == 0
+768:            sQt_size = cute.cosize(self.sQt_layout) if const_expr(self.tile_hdim <= 128) else 0
+769:            sdOt_size = cute.cosize(self.sdOt_layout) if const_expr(self.tile_hdim <= 128) else 0
+771:                cute.cosize(self.sdS_xchg_layout) if const_expr(self.tile_hdim <= 128) else 0
+1139:            if const_expr(self.tile_hdim == 192):
+1267:            if const_expr(self.tile_hdim == 192):
+1302:        if const_expr(self.use_2cta_instrs and self.tile_hdim <= 128):
+1319:            if const_expr(self.tile_hdim <= 128):
+1329:        if const_expr(self.use_2cta_instrs and self.tile_hdim <= 128):
+1938:                    if const_expr(self.use_2cta_instrs and self.tile_hdim == 192):
+2176:                if const_expr(self.use_2cta_instrs and self.tile_hdim == 192):
+2444:            if const_expr(self.use_2cta_instrs and self.tile_hdim == 192):
+3139:                if const_expr(self.tile_hdim == 192):
+3145:                elif const_expr(self.use_2cta_instrs and self.tile_hdim <= 128):
+3228:                if const_expr(not self.tile_hdim == 192):
+3338:                    if const_expr(self.tile_hdim == 192):
+3351:                if const_expr(not (self.use_2cta_instrs and self.tile_hdim == 128)):
+3379:            if const_expr(self.use_2cta_instrs and self.tile_hdim == 128):
+3639:            delay_semaphore_release = not self.tile_hdim == 192 and not self.use_block_sparsity
+3791:                if const_expr(self.tile_hdim == 192):
+3802:                    if const_expr(self.sdQaccum_stage > 1 and not self.tile_hdim == 192):
+4004:        tile_hdim = self.tile_hdim if const_expr(K_or_V == "K") else self.tile_hdimv
+
+=== B. all use_2cta_instrs / cta_group_size sites ===
+64:        use_2cta_instrs: bool = False,
+87:        self.use_2cta_instrs = bool(use_2cta_instrs and cluster_size == 2)
+88:        self.cta_group_size = 2 if self.use_2cta_instrs else 1
+90:        assert self.tile_hdim != 192 or self.use_2cta_instrs, "Must use 2CTA for hdim 192"
+95:        self.mma_tiler_kq = (self.cta_group_size * tile_n, tile_m, self.tile_hdim)
+97:        self.mma_tiler_vdo = (self.cta_group_size * tile_n, tile_m, self.tile_hdimv)
+99:        self.mma_tiler_pdo = (self.cta_group_size * tile_n, self.tile_hdimv, tile_m)
+101:        self.mma_tiler_dsq = (self.cta_group_size * tile_n, self.tile_hdim, tile_m)
+103:        # 2-CTA: reduction dim is cluster-wide (tile_n * cta_group_size).
+104:        self.mma_tiler_dsk = (tile_m, self.tile_hdim, tile_n * self.cta_group_size)
+125:        assert self.kv_subtile_factor == 1 or self.kv_subtile_factor % self.cta_group_size == 0
+181:        if self.use_2cta_instrs and self.tile_hdim == 192 and self.tile_hdimv == 128:
+198:                if self.use_2cta_instrs
+205:            self.num_regs_reduce = 136 if self.use_2cta_instrs else 152
+207:            self.num_regs_load = 104 if self.use_2cta_instrs else 96 - 8
+208:            self.num_regs_mma = 104 if self.use_2cta_instrs else self.num_regs_load
+210:            self.num_regs_reduce = 136 if self.use_2cta_instrs else 136
+211:            self.num_regs_compute = 136 if self.use_2cta_instrs else 144
+212:            self.num_regs_load = 104 if self.use_2cta_instrs else 96 - 8
+213:            self.num_regs_mma = 104 if self.use_2cta_instrs else self.num_regs_load
+237:        self.Q_stage = 1 if self.use_2cta_instrs else 2
+244:        if self.use_2cta_instrs and self.tile_hdim == 192:
+249:            if self.use_2cta_instrs:
+257:        assert (self.tile_hdim // self.cta_group_size) % self.dQ_reduce_ncol == 0
+264:        self.cta_group = tcgen05.CtaGroup.TWO if self.use_2cta_instrs else tcgen05.CtaGroup.ONE
+654:        if const_expr(self.use_2cta_instrs):
+664:        if const_expr(self.use_2cta_instrs):
+674:        if const_expr(self.use_2cta_instrs):
+688:            name: self.cta_group_size
+763:        if const_expr(self.use_2cta_instrs):
+767:        if const_expr(self.use_2cta_instrs):
+931:        if const_expr(self.use_block_sparsity and self.use_2cta_instrs):
+933:            assert self.kv_subtile_factor % self.cta_group_size == 0, (
+934:                "2-CTA block-sparse backward requires kv_subtile_factor % cta_group_size == 0"
+1019:            self.tile_n * self.cta_group_size,
+1092:        mma_tile_coord_v = bidx % self.cta_group_size
+1126:        if const_expr(self.use_2cta_instrs):
+1138:        if const_expr(self.use_2cta_instrs):
+1165:            is_two_cta=self.use_2cta_instrs,
+1174:            cutlass.pipeline.Agent.Thread, len(self.compute_warp_ids) * self.cta_group_size
+1199:            len(self.reduce_warp_ids) * self.cta_group_size,
+1213:            len(self.compute_warp_ids) * self.cta_group_size,
+1266:        if const_expr(self.use_2cta_instrs):
+1302:        if const_expr(self.use_2cta_instrs and self.tile_hdim <= 128):
+1311:        if const_expr(self.use_2cta_instrs):
+1318:        if const_expr(self.use_2cta_instrs):
+1329:        if const_expr(self.use_2cta_instrs and self.tile_hdim <= 128):
+1341:        if const_expr(self.use_2cta_instrs):
+1438:                self.num_regs_mma if self.use_2cta_instrs else self.num_regs_empty
+1440:            if const_expr(self.use_2cta_instrs):
+1777:            n_block_cta_group = n_block // self.cta_group_size
+1793:            if const_expr(self.use_2cta_instrs):
+1906:            if const_expr(self.use_2cta_instrs):
+1938:                    if const_expr(self.use_2cta_instrs and self.tile_hdim == 192):
+2103:                        if const_expr(self.use_2cta_instrs):
+2176:                if const_expr(self.use_2cta_instrs and self.tile_hdim == 192):
+2248:                        use_2cta_instrs=self.use_2cta_instrs,
+2315:        if const_expr(self.use_smem_dS_for_mma_dK and not self.use_2cta_instrs):
+2338:            cta_group=self.cta_group_size,
+2350:            cta_group=self.cta_group_size,
+2362:            cta_group=self.cta_group_size,
+2364:        num_unroll_groups = 2 if const_expr(self.use_2cta_instrs) else 1
+2377:        if const_expr(self.use_smem_dS_for_mma_dK and not self.use_2cta_instrs):
+2390:                cta_group=self.cta_group_size,
+2444:            if const_expr(self.use_2cta_instrs and self.tile_hdim == 192):
+2521:            elif const_expr(self.use_2cta_instrs):
+2826:        cluster_tile_n = self.tile_n * self.cta_group_size
+2827:        cluster_n_block = n_block // self.cta_group_size
+3008:        if const_expr(self.use_2cta_instrs):
+3017:        exchange_stage = cta_rank_in_cluster ^ 1 if const_expr(self.use_2cta_instrs) else Int32(0)
+3063:            cluster_n_block = n_block // self.cta_group_size
+3145:                elif const_expr(self.use_2cta_instrs and self.tile_hdim <= 128):
+3279:                        cluster_tile_n = self.tile_n * self.cta_group_size
+3280:                        cluster_n_block = n_block // self.cta_group_size
+3309:                        if const_expr(self.use_2cta_instrs):
+3313:                    if const_expr(not self.use_smem_dS_for_mma_dK or self.use_2cta_instrs):
+3318:                    if const_expr(self.use_2cta_instrs):
+3329:                if const_expr(self.use_2cta_instrs):
+3336:                if const_expr(self.use_2cta_instrs):
+3351:                if const_expr(not (self.use_2cta_instrs and self.tile_hdim == 128)):
+3357:                if const_expr(self.use_2cta_instrs):
+3379:            if const_expr(self.use_2cta_instrs and self.tile_hdim == 128):
+3460:                    # For 2-CTA: use cluster-wide tile size (cta_group_size * tile_n)
+3461:                    cluster_tile_n = self.tile_n * self.cta_group_size
+3462:                    n_block_for_tile = n_block // self.cta_group_size
+3535:                if const_expr(self.kv_subtile_factor > self.cta_group_size):
+3536:                    groups_per_sparse_block = self.kv_subtile_factor // self.cta_group_size
+3552:                            seqlen.seqlen_k, self.tile_n * self.cta_group_size
+3591:        # For 2-CTA: reduce_stage = dQaccum_reduce_stage_t2r / cta_group_size
+3592:        expected_reduce_stages_t2r = self.dQaccum_reduce_stage_t2r // self.cta_group_size
+3596:        expected_reduce_stages = self.dQaccum_reduce_stage // self.cta_group_size
+3599:            expected_reduce_stages * cta_rank_in_cluster if const_expr(self.use_2cta_instrs) else 0
+3619:            n_block_cta_group = n_block // self.cta_group_size  # for 2cta
+3646:                and self.kv_subtile_factor > self.cta_group_size
+3650:                groups_per_sparse_block = self.kv_subtile_factor // self.cta_group_size
+3651:                total_groups = cute.ceil_div(seqlen.seqlen_k, self.tile_n * self.cta_group_size)
+3734:                    self.tile_hdim // self.cta_group_size // self.dQ_reduce_ncol,
+3914:        gdV_tile = gdV[None, None, n_block // self.cta_group_size]
+3968:        gdK_tile = gdK[None, None, n_block // self.cta_group_size]
+4015:        cta_group_tile_n = const_expr(self.tile_n * self.cta_group_size)
+4037:            # n_block_group = n_block // self.cta_group_size
+
+=== C. interface.py bwd 2CTA gate (1941-1966) ===
+        n_block_size = 128
+        dQ_swapAB = False
+        dKV_swapAB = False
+        AtomLayoutMdQ = 1
+        AtomLayoutNdKV = 1
+        requested_disable_2cta = utils._get_disable_2cta_default()
+        kv_subtile_factor = get_kv_subtile_factor(block_sparse_tensors, n_block_size)
+        use_2cta_instrs = (
+            head_dim >= 128
+            and not requested_disable_2cta
+            and block_sparse_bwd_supports_2cta(block_sparse_tensors, n_block_size)
+        )
+        if block_sparse_tensors is not None and head_dim == 192 and not use_2cta_instrs:
+            reason = (
+                "2CTA was disabled by request"
+                if requested_disable_2cta
+                else (
+                    f"sparse_block_size[1] must cover an even number of tile_n={n_block_size} "
+                    f"tiles; got factor {kv_subtile_factor}"
+                )
+            )
+            raise ValueError(
+                f"SM100 block-sparse backward with head_dim=192 requires 2CTA; {reason}."
+            )
+        cluster_size = 2 if use_2cta_instrs else 1
+

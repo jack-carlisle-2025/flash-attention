@@ -174,11 +174,19 @@ class FlashAttentionBackwardSm100:
         # alias guards of the aliased layout are not signalling sites and always keep the
         # CTA-wide barrier: the t2r/r2t partition puts warp w's P (dS) columns under warp
         # w+4's S (dP) lanes, so those hazards are cross-warp.
+        # The flag drives two sites. The P/LSE site is correct at any cluster size; the
+        # dS/dPsum site is 1-CTA only, because one thread bulk-copies the whole sdS_xchg
+        # buffer into the peer CTA and the barrier is what orders the compute warps'
+        # writes before it. One flag for both, so the assert tests cluster size rather
+        # than shape: widening within 1-CTA is a perf question, enabling at 2-CTA is a
+        # correctness bug. Widening was measured and is a wash outside hdim64 (notes 8.3).
         if warp_sync is None:
             self.warp_sync = split_P_dS_eligible
         else:
-            assert not warp_sync or split_P_dS_eligible, (
-                "warp_sync requires 1-CTA hdim64 with 128x128 tiles"
+            assert not warp_sync or not self.use_2cta_instrs, (
+                "warp_sync must not be enabled at 2-CTA: the dS/dPsum site's CTA-wide "
+                "barrier orders the compute warps' sdS_xchg writes before the "
+                "single-thread DSMEM copy to the peer CTA"
             )
             self.warp_sync = warp_sync
 

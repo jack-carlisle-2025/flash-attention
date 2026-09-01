@@ -3251,7 +3251,9 @@ class FlashAttentionBackwardSm100:
                         pipeline_S_P.consumer_release(consumer_state_S_P_dP)
                 elif const_expr(self.use_2cta_instrs and self.tile_hdim <= 128):
                     # Signal S tmem load completion using pipeline_dS when 2cta hdim 128
-                    # dQ is overlapped with S
+                    # dQ is overlapped with S. The elected arrive needs no sync_warp: the
+                    # fence below lowers to tcgen05.wait::ld.sync.aligned, which already
+                    # converges the warp (verified in the emitted PTX).
                     if iter_idx > 0:
                         cute.arch.fence_view_async_tmem_load()
                         with cute.arch.elect_one():

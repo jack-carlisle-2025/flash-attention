@@ -1,2 +1,2 @@
 ..........                                                               [100%]
-10 passed, 315 deselected in 30.82s
+10 passed, 443 deselected in 27.15s

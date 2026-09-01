@@ -2,7 +2,7 @@
 =================================== FAILURES ===================================
 _ TestDifferentialBitExact.test_split_matches_baseline[b2_sq384_sk384_h4x4_bf16] _
 
-self = <test_hd64_split_pds_race.TestDifferentialBitExact object at 0x7f27648df830>
+self = <test_hd64_split_pds_race.TestDifferentialBitExact object at 0x70ba89497050>
 cfg = (2, 384, 384, 4, 4, False, ...)
 
     @pytest.mark.parametrize("cfg", DENSE_CONFIGS, ids=_cfg_id)
@@ -20,8 +20,8 @@ a = (tensor([[[[-0.0583,  0.1768,  0.0427,  ...,  0.1992,  0.1436,  0.1196],
           [-0.0981,  0.0089,  0.0630,  ..., -...8e-02, -1.5039e-01,  ...,  4.7607e-02,
            -1.3672e-01,  7.0312e-02]]]], device='cuda:0', dtype=torch.bfloat16))
 b = (tensor([[[[-0.0583,  0.1768,  0.0427,  ...,  0.1992,  0.1436,  0.1196],
-          [-0.0981,  0.0089,  0.0630,  ..., -...8e+38,  2.5255e+38,  ..., -2.9243e+37,
-            8.3077e+37,  1.5818e+38]]]], device='cuda:0', dtype=torch.bfloat16))
+          [-0.0981,  0.0089,  0.0630,  ..., -...8e+37,  1.8526e+37,  ...,  5.0511e+37,
+           -3.6055e+37, -2.3095e+37]]]], device='cuda:0', dtype=torch.bfloat16))
 label = 'split_P_dS=True vs False', cfg_id = 'b2_sq384_sk384_h4x4_bf16'
 
     def _assert_bitwise(a, b, label, cfg_id):
@@ -38,10 +38,10 @@ label = 'split_P_dS=True vs False', cfg_id = 'b2_sq384_sk384_h4x4_bf16'
                 f"deterministic=True makes this kernel bitwise reproducible, so any "
                 f"difference is a defect, not numerical noise."
             )
-E           AssertionError: split_P_dS=True vs False [b2_sq384_sk384_h4x4_bf16]: dq differs in 65444/196608 elements; max |delta|=0.753174 at flat index 166151 (-0.69921875 vs 0.053955078125). deterministic=True makes this kernel bitwise reproducible, so any difference is a defect, not numerical noise.
+E           AssertionError: split_P_dS=True vs False [b2_sq384_sk384_h4x4_bf16]: dq differs in 65431/196608 elements; max |delta|=0.650848 at flat index 48905 (0.64453125 vs -0.006317138671875). deterministic=True makes this kernel bitwise reproducible, so any difference is a defect, not numerical noise.
 
 /workspace/flash-attention/tests/cute/test_hd64_split_pds_race.py:478: AssertionError
 =========================== short test summary info ============================
 FAILED ../../workspace/flash-attention/tests/cute/test_hd64_split_pds_race.py::TestDifferentialBitExact::test_split_matches_baseline[b2_sq384_sk384_h4x4_bf16]
 !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
-1 failed, 1 passed, 443 deselected in 12.84s
+1 failed, 1 passed, 443 deselected in 10.68s

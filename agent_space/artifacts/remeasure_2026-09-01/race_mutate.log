@@ -1,0 +1,65 @@
+==============================================================================
+Sabotage controls: measuring what the bit-exact suite actually catches
+==============================================================================
+
+[baseline] unmutated kernel on the mutation selection ...
+[baseline] PASS
+
+[M1_drop_S_load_fence] Early S release without fence_view_async_tmem_load: the elected thread can signal 'S read' before its warp's tcgen05.ld results have landed, so the next QK overwrites S under the load.
+  -> MISSED (suite passed)  [*** UNEXPECTED ***]  27s
+
+[M2_drop_S_sync_warp] Early S release without sync_warp: lane 0 signals 'S read' while lanes 1-31 of its own warp are still reading S from TMEM.
+  -> MISSED (suite passed)  [*** UNEXPECTED ***]  28s
+
+[M3_drop_P_acquire] P slot written with no WAR guard: compute warps overwrite P while the previous iteration's PV UMMA is still reading it.
+  -> MISSED (suite passed)  [*** UNEXPECTED ***]  27s
+
+[M4_drop_P_commit_sync_warp] P commit without sync_warp: lane 0 signals 'P ready' while its warp-mates are still storing P to TMEM.
+  -> MISSED (suite passed)  [*** UNEXPECTED ***]  27s
+
+[M5_drop_P_store_fence] P commit without fence_view_async_tmem_store: 'P ready' is visible before the async TMEM stores complete.
+  -> MISSED (suite passed)  [*** UNEXPECTED ***]  28s
+
+[M6_drop_dS_sync_warp] dS commit / dPsum release without sync_warp: lane 0 signals while its warp-mates are still writing dS and reading dPsum.
+  -> MISSED (suite passed)  [*** UNEXPECTED ***]  28s
+
+[M7_realias_dS_onto_dP] Restores the baseline dS/dP TMEM alias while keeping the barrier deleted. This recreates *exactly* the hazard the removed dP->dS compute_sync_barrier used to prevent -- the most targeted control here.
+  -> DETECTED (bit mismatch)  [as expected]  12s
+
+[M8_realias_P_onto_S] Restores the baseline P/S TMEM alias while keeping the barrier deleted. Recreates the hazard described by the deleted comment 'we could have 1 warp writing to P in tmem while another warp is still reading S'.
+  -> DETECTED (bit mismatch)  [as expected]  12s
+
+[M9_sync_weakening_on_aliased_layout] Both re-aliases at once: baseline TMEM layout WITH the alias-guard barriers deleted, i.e. per-warp signalling applied to the two cross-warp alias guards. This is the direct test of whether those barriers were load-bearing *in the layout they were written for*. If the suite misses this, it misses the whole point of the audit.
+  -> DETECTED (bit mismatch)  [as expected]  12s
+
+[ISO_dealias_only] ISOLATION VARIANT, not a race: keeps optimization 1 (dealiased TMEM) but turns optimization 2 off by default (warp_sync=False: CTA-wide barriers at every site the suite exercises). EXPECTED TO PASS -- and if it passes while the shipped code also passes, the two optimizations are independently sound rather than mutually compensating. If ISO passes and the shipped code fails, the sync change is the culprit; the reverse indicts the dealiasing.
+  -> MISSED (suite passed)  [as expected]  28s
+
+[AMP_only_delay_MMA_before_PV] AMPLIFIER ALONE, not a race: stalls the MMA warp ~100us between `pipeline_P.consumer_wait` and the PV that reads P. EXPECTED TO PASS -- with the WAR guard in place the compute warps simply block on `producer_acquire`, so a stalled consumer cannot corrupt anything. This run exists to prove the amplifier itself is harmless, so that the paired result below is attributable to the missing guard and not to the stall.
+  -> MISSED (suite passed)  [as expected]  28s
+
+[AMP_M3_no_P_acquire] AMPLIFIED M3: the same MMA stall, with the P WAR guard removed. The compute warps now have ~100us to overwrite P while PV_{i-1} has not yet read it. Bare M3 is MISSED because the softmax latency happens to cover the window; this widens it. EXPECTED TO BE DETECTED -- and it is what turns 'M3 missed' from 'the suite is blind' into 'the window is narrow but the guard is real and the oracle can see it'.
+  -> DETECTED (bit mismatch)  [as expected]  12s
+
+[CONTROL_neutral_edit] PERTURBATION CONTROL, not a race: a semantically neutral edit of similar size. Per AI/DEBUG_METHODOLOGY.md, if this 'fails' too then the suite is reacting to codegen churn rather than to races, and every green result above is worthless. This mutant is EXPECTED TO PASS.
+  -> MISSED (suite passed)  [as expected]  28s
+
+==============================================================================
+mutant                       outcome                      verdict            secs
+------------------------------------------------------------------------------
+M1_drop_S_load_fence         MISSED (suite passed)        *** UNEXPECTED *** 27
+M2_drop_S_sync_warp          MISSED (suite passed)        *** UNEXPECTED *** 28
+M3_drop_P_acquire            MISSED (suite passed)        *** UNEXPECTED *** 27
+M4_drop_P_commit_sync_warp   MISSED (suite passed)        *** UNEXPECTED *** 27
+M5_drop_P_store_fence        MISSED (suite passed)        *** UNEXPECTED *** 28
+M6_drop_dS_sync_warp         MISSED (suite passed)        *** UNEXPECTED *** 28
+M7_realias_dS_onto_dP        DETECTED (bit mismatch)      as expected        12
+M8_realias_P_onto_S          DETECTED (bit mismatch)      as expected        12
+M9_sync_weakening_on_aliased_layout DETECTED (bit mismatch)      as expected        12
+ISO_dealias_only             MISSED (suite passed)        as expected        28
+AMP_only_delay_MMA_before_PV MISSED (suite passed)        as expected        28
+AMP_M3_no_P_acquire          DETECTED (bit mismatch)      as expected        12
+CONTROL_neutral_edit         MISSED (suite passed)        as expected        28
+------------------------------------------------------------------------------
+sensitivity: 4/10 injected races detected
+COVERAGE GAP -- these race classes are NOT detected: M1_drop_S_load_fence, M2_drop_S_sync_warp, M3_drop_P_acquire, M4_drop_P_commit_sync_warp, M5_drop_P_store_fence, M6_drop_dS_sync_warp

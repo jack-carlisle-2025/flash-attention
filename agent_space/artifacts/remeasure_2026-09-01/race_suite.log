@@ -1,0 +1,113 @@
+........................................................................ [ 15%]
+...........................................ssssssssssssssss............. [ 31%]
+........................................................................ [ 47%]
+...........................ssssssssssssssss............................. [ 63%]
+........................................................................ [ 79%]
+...........ssssssssssssssss............................................. [ 95%]
+.....................                                                    [100%]
+=============================== warnings summary ===============================
+cute/test_hd64_split_pds_race.py: 10 warnings
+  /root/.venv/lib/python3.11/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2309: UserWarning: Argument aux_data (position 18) cannot be converted to a JitArgument for function 'cutlass___call___flash_attncuteflash_fwd_sm100FlashAttentionForwardSm100_object_at__Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgm'. Its type `<class 'flash_attn.cute.utils.AuxData'>` is not supported. If the value is known at compile time, annotate it: `aux_data: Constexpr`. Otherwise, implement the `JitArgument` or `DynamicExpression` protocol for type `<class 'flash_attn.cute.utils.AuxData'>`, or register a custom argument adapter.
+    exe_args, func_types, adapted_args = self.generate_mlir_function_types(
+
+cute/test_hd64_split_pds_race.py: 11 warnings
+  /workspace/flash-attention/flash_attn/cute/flash_fwd_sm100.py:535: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    q_major_mode = tcgen05.OperandMajorMode.K
+
+cute/test_hd64_split_pds_race.py: 11 warnings
+  /workspace/flash-attention/flash_attn/cute/flash_fwd_sm100.py:536: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    k_major_mode = tcgen05.OperandMajorMode.K
+
+cute/test_hd64_split_pds_race.py: 11 warnings
+  /workspace/flash-attention/flash_attn/cute/flash_fwd_sm100.py:537: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    v_major_mode = tcgen05.OperandMajorMode.MN
+
+cute/test_hd64_split_pds_race.py: 11 warnings
+  /workspace/flash-attention/flash_attn/cute/flash_fwd_sm100.py:541: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    p_major_mode = tcgen05.OperandMajorMode.K
+
+cute/test_hd64_split_pds_race.py: 155 warnings
+  /root/.venv/lib/python3.11/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/_mlir_helpers/op.py:294: DeprecationWarning: make_trivial_tiled_mma with ab_dtype is deprecated, use the overload with separate a_dtype and b_dtype instead
+    res_or_list = opFunc(*args, **kwargs, loc=loc)
+
+cute/test_hd64_split_pds_race.py: 155 warnings
+  <string>:11: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+
+cute/test_hd64_split_pds_race.py: 126 warnings
+  /root/.venv/lib/python3.11/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/_mlir_helpers/op.py:294: DeprecationWarning: FastDivmodDivisor is deprecated in favor of cute.FastDivmodDivisorV2 / cute.fast_divmod_create_divisor_v2. V2 additionally carries the scalar divisor across kernel boundaries (2 MLIR values per object instead of 1), so '.divisor' is readable inside kernels; arithmetic (divmod, //, %) is unchanged.
+    res_or_list = opFunc(*args, **kwargs, loc=loc)
+
+cute/test_hd64_split_pds_race.py: 14 warnings
+  /root/.venv/lib/python3.11/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2309: UserWarning: Argument aux_data (position 21) cannot be converted to a JitArgument for function 'cutlass___call___flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorg'. Its type `<class 'flash_attn.cute.utils.AuxData'>` is not supported. If the value is known at compile time, annotate it: `aux_data: Constexpr`. Otherwise, implement the `JitArgument` or `DynamicExpression` protocol for type `<class 'flash_attn.cute.utils.AuxData'>`, or register a custom argument adapter.
+    exe_args, func_types, adapted_args = self.generate_mlir_function_types(
+
+cute/test_hd64_split_pds_race.py: 26 warnings
+  /workspace/flash-attention/flash_attn/cute/flash_bwd_sm100.py:332: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    tcgen05.OperandMajorMode.K,
+
+cute/test_hd64_split_pds_race.py: 26 warnings
+  /workspace/flash-attention/flash_attn/cute/flash_bwd_sm100.py:333: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    tcgen05.OperandMajorMode.K,
+
+cute/test_hd64_split_pds_race.py: 26 warnings
+  /workspace/flash-attention/flash_attn/cute/flash_bwd_sm100.py:341: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    tcgen05.OperandMajorMode.K,
+
+cute/test_hd64_split_pds_race.py: 26 warnings
+  /workspace/flash-attention/flash_attn/cute/flash_bwd_sm100.py:342: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    tcgen05.OperandMajorMode.K,
+
+cute/test_hd64_split_pds_race.py: 26 warnings
+  /workspace/flash-attention/flash_attn/cute/flash_bwd_sm100.py:350: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    tcgen05.OperandMajorMode.K,  # P_major_mode
+
+cute/test_hd64_split_pds_race.py: 26 warnings
+  /workspace/flash-attention/flash_attn/cute/flash_bwd_sm100.py:351: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    tcgen05.OperandMajorMode.MN,  # dO_major_mode
+
+cute/test_hd64_split_pds_race.py: 26 warnings
+  /workspace/flash-attention/flash_attn/cute/flash_bwd_sm100.py:364: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    tcgen05.OperandMajorMode.K,  # dS_major_mode
+
+cute/test_hd64_split_pds_race.py: 26 warnings
+  /workspace/flash-attention/flash_attn/cute/flash_bwd_sm100.py:365: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    tcgen05.OperandMajorMode.MN,  # Q_major_mode
+
+cute/test_hd64_split_pds_race.py: 26 warnings
+  /workspace/flash-attention/flash_attn/cute/flash_bwd_sm100.py:374: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    tcgen05.OperandMajorMode.MN,  # dS_major_mode
+
+cute/test_hd64_split_pds_race.py: 26 warnings
+  /workspace/flash-attention/flash_attn/cute/flash_bwd_sm100.py:375: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    tcgen05.OperandMajorMode.MN,  # Kt_major_mode
+
+cute/test_hd64_split_pds_race.py: 19 warnings
+  /workspace/flash-attention/flash_attn/cute/flash_bwd_sm100.py:625: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    if const_expr(dK_major_mode != tcgen05.OperandMajorMode.K):
+
+cute/test_hd64_split_pds_race.py: 19 warnings
+  /workspace/flash-attention/flash_attn/cute/flash_bwd_sm100.py:627: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    if const_expr(dV_major_mode != tcgen05.OperandMajorMode.K):
+
+cute/test_hd64_split_pds_race.py::TestDifferentialBitExact::test_split_matches_baseline[b4_sq128_sk128_h4x4_bf16]
+cute/test_hd64_split_pds_race.py::TestDifferentialBitExact::test_split_matches_baseline[b2_sq1024_sk1024_h4x4_fp16]
+cute/test_hd64_split_pds_race.py::TestDifferentialBitExact::test_varlen_split_matches_baseline[0]
+  /workspace/flash-attention/flash_attn/cute/flash_bwd_postprocess.py:133: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    tcgen05.OperandMajorMode.MN,  # dS_major_mode
+
+cute/test_hd64_split_pds_race.py::TestDifferentialBitExact::test_split_matches_baseline[b4_sq128_sk128_h4x4_bf16]
+cute/test_hd64_split_pds_race.py::TestDifferentialBitExact::test_split_matches_baseline[b2_sq1024_sk1024_h4x4_fp16]
+cute/test_hd64_split_pds_race.py::TestDifferentialBitExact::test_varlen_split_matches_baseline[0]
+  /workspace/flash-attention/flash_attn/cute/flash_bwd_postprocess.py:134: DeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+    tcgen05.OperandMajorMode.MN,  # Kt_major_mode
+
+cute/test_hd64_split_pds_race.py::TestDifferentialBitExact::test_varlen_split_matches_baseline[0]
+  /root/.venv/lib/python3.11/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2309: UserWarning: Argument aux_data (position 18) cannot be converted to a JitArgument for function 'cutlass___call___flash_attncuteflash_fwd_sm100FlashAttentionForwardSm100_object_at__Tensorgmemoi64i641_Tensorgmemoi64i641_Tensorgmemoi64i641_Tensorgmemoi64i641_Tensorgmem_o_i641_01'. Its type `<class 'flash_attn.cute.utils.AuxData'>` is not supported. If the value is known at compile time, annotate it: `aux_data: Constexpr`. Otherwise, implement the `JitArgument` or `DynamicExpression` protocol for type `<class 'flash_attn.cute.utils.AuxData'>`, or register a custom argument adapter.
+    exe_args, func_types, adapted_args = self.generate_mlir_function_types(
+
+cute/test_hd64_split_pds_race.py::TestDifferentialBitExact::test_varlen_split_matches_baseline[0]
+  /root/.venv/lib/python3.11/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2309: UserWarning: Argument aux_data (position 21) cannot be converted to a JitArgument for function 'cutlass___call___flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__Tensorgmemoi64i641_Tensorgmemoi64i641_Tensorgmemoi64i641_Tensorgmemoi64i641_Tensorgmemoi641_Ten'. Its type `<class 'flash_attn.cute.utils.AuxData'>` is not supported. If the value is known at compile time, annotate it: `aux_data: Constexpr`. Otherwise, implement the `JitArgument` or `DynamicExpression` protocol for type `<class 'flash_attn.cute.utils.AuxData'>`, or register a custom argument adapter.
+    exe_args, func_types, adapted_args = self.generate_mlir_function_types(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+405 passed, 48 skipped, 810 warnings in 132.31s (0:02:12)

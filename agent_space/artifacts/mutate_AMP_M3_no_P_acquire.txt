@@ -1,2 +1,47 @@
-..........                                                               [100%]
-10 passed, 315 deselected in 29.99s
+.F
+=================================== FAILURES ===================================
+_ TestDifferentialBitExact.test_split_matches_baseline[b2_sq384_sk384_h4x4_bf16] _
+
+self = <test_hd64_split_pds_race.TestDifferentialBitExact object at 0x73c70a7f7110>
+cfg = (2, 384, 384, 4, 4, False, ...)
+
+    @pytest.mark.parametrize("cfg", DENSE_CONFIGS, ids=_cfg_id)
+    def test_split_matches_baseline(self, cfg):
+        inp = _make_inputs(cfg, seed=1234)
+        out, lse = _forward(inp)
+        base = _backward(inp, out, lse, split_P_dS=False)
+        split = _backward(inp, out, lse, split_P_dS=True)
+>       _assert_bitwise(base, split, "split_P_dS=True vs False", _cfg_id(cfg))
+
+/workspace/flash-attention/tests/cute/test_hd64_split_pds_race.py:506: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = (tensor([[[[-0.0583,  0.1768,  0.0427,  ...,  0.1992,  0.1436,  0.1196],
+          [-0.0981,  0.0089,  0.0630,  ..., -...8e-02, -1.5039e-01,  ...,  4.7607e-02,
+           -1.3672e-01,  7.0312e-02]]]], device='cuda:0', dtype=torch.bfloat16))
+b = (tensor([[[[-0.0583,  0.1768,  0.0427,  ...,  0.1992,  0.1436,  0.1196],
+          [-0.0981,  0.0089,  0.0630,  ..., -...9e-02, -3.9551e-02,  ...,  2.0142e-02,
+           -1.0498e-01,  4.5898e-02]]]], device='cuda:0', dtype=torch.bfloat16))
+label = 'split_P_dS=True vs False', cfg_id = 'b2_sq384_sk384_h4x4_bf16'
+
+    def _assert_bitwise(a, b, label, cfg_id):
+        for name, x, y in zip(("dq", "dk", "dv"), a, b):
+            if torch.equal(x, y):
+                continue
+            diff = (x.float() - y.float()).abs()
+            n_bad = int((diff > 0).sum())
+            idx = int(diff.argmax())
+>           raise AssertionError(
+                f"{label} [{cfg_id}]: {name} differs in {n_bad}/{x.numel()} elements; "
+                f"max |delta|={diff.max().item():.6g} at flat index {idx} "
+                f"({x.flatten()[idx].item()!r} vs {y.flatten()[idx].item()!r}). "
+                f"deterministic=True makes this kernel bitwise reproducible, so any "
+                f"difference is a defect, not numerical noise."
+            )
+E           AssertionError: split_P_dS=True vs False [b2_sq384_sk384_h4x4_bf16]: dv differs in 196266/196608 elements; max |delta|=0.765625 at flat index 181011 (-0.322265625 vs 0.443359375). deterministic=True makes this kernel bitwise reproducible, so any difference is a defect, not numerical noise.
+
+/workspace/flash-attention/tests/cute/test_hd64_split_pds_race.py:478: AssertionError
+=========================== short test summary info ============================
+FAILED ../../workspace/flash-attention/tests/cute/test_hd64_split_pds_race.py::TestDifferentialBitExact::test_split_matches_baseline[b2_sq384_sk384_h4x4_bf16]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed, 443 deselected in 10.99s

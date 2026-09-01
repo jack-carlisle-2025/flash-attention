@@ -134,6 +134,9 @@ Tactical docs in `AI/`:
 - `DEBUG_2CTA.md` — kernel hang/deadlock debugging (printf bisection, pipeline barrier analysis, 2CTA pitfalls).
 - `RACECHECK_TMA_HAZARD.md` — `compute-sanitizer` false positives with `cp.async.bulk` (repro scripts: `racecheck_repro_1d_*.py`).
 - `RACE_AUDIT_HD64_SPLIT_PDS.md` — how the hdim-64 bwd `split_P_dS` TMEM dealiasing + `sync_warp` change was audited for races: static TMEM/mbarrier invariants, bit-exact differential oracle, differential sanitizer, and sabotage controls that *measure* the suite's sensitivity (`tests/cute/test_hd64_split_pds_race.py`, `agent_space/race_hd64_verify.py`).
+- `IKET_TRACE.md` — in-kernel timeline tracing: warps timestamp themselves with `clock64()` into
+  fixed gmem slots, to see *when* warps work relative to each other inside one launch (UMMA-issue
+  vs softmax overlap, warp slip). Capture/analyze/render scripts in `agent_space/trace/`.
 - `CLC_TRACE_DEBUG.md` — visualization of CLC scheduling (`parse_clc_log.py`).
 - `SASS_MMA_ANALYSIS.md` — dumping SASS and analyzing HGMMA instruction mix.
 - `SM90_BLOCK_SIZE_TUNING.md` — choosing tile sizes/MMA configs on Hopper (`sm90_config_search.py`).

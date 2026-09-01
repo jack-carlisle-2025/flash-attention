@@ -1849,6 +1849,7 @@ def _flash_attn_bwd(
     learnable_sink: Optional[torch.Tensor] = None,
     split_P_dS: Optional[bool] = None,
     warp_sync: Optional[bool] = None,
+    trace_buf: Optional[torch.Tensor] = None,
 ) -> Tuple[torch.Tensor, ...]:
     aux_scalars = tuple(aux_scalars) if aux_scalars else None
     fake_mode = is_fake_mode()
@@ -1858,6 +1859,11 @@ def _flash_attn_bwd(
         assert arch // 10 in [10, 11], "split_P_dS is only supported on SM100/SM110"
     if warp_sync is not None:
         assert arch // 10 in [10, 11], "warp_sync is only supported on SM100/SM110"
+    if trace_buf is not None:
+        assert arch // 10 in [10, 11], "in-kernel tracing is only supported on SM100/SM110"
+        assert trace_buf.dtype == torch.int64 and trace_buf.is_contiguous(), (
+            "trace_buf must be a contiguous int64 tensor from flash_attn.cute.trace"
+        )
     if block_sparse_tensors is not None:
         assert (
             cu_seqlens_q is None
@@ -2392,6 +2398,8 @@ def _flash_attn_bwd(
             cu_total_m_blocks_k is not None,
             split_P_dS,
             warp_sync,
+            trace_buf is not None,
+            trace_buf.numel() if trace_buf is not None else 0,
         )
 
     if compile_key not in _flash_attn_bwd.compile_cache:
@@ -2414,6 +2422,7 @@ def _flash_attn_bwd(
             to_cute_tensor(t, assumed_align=4) if t is not None else None
             for t in (cu_seqlens_q, cu_seqlens_k, seqused_q, seqused_k, cu_total_m_blocks_k)
         ]
+        trace_tensor = to_cute_tensor(trace_buf, assumed_align=16) if trace_buf is not None else None
         dQ_semaphore_tensor, dK_semaphore_tensor, dV_semaphore_tensor = [
             utils.convert_from_dlpack_leading_static(t.detach(), leading_dim=3, alignment=4, stride_order=t.dim_order())
             if t is not None else None
@@ -2526,6 +2535,7 @@ def _flash_attn_bwd(
                     kv_subtile_factor=kv_subtile_factor,
                     split_P_dS=split_P_dS,
                     warp_sync=warp_sync,
+                    trace=trace_buf is not None,
                 )
 
         # Block sparse tensors for backward use Q-direction indexing (transposed from forward).
@@ -2560,6 +2570,7 @@ def _flash_attn_bwd(
         ]
         if not use_dedicated_hd256_kernel:
             compile_args.append(cu_total_m_blocks_k_tensor)
+            compile_args.append(trace_tensor)
         compile_args.append(current_stream)
 
         # TODO: check @can_implement
@@ -2604,6 +2615,7 @@ def _flash_attn_bwd(
         ]
         if not use_dedicated_hd256_kernel:
             call_args.append(cu_total_m_blocks_k)
+            call_args.append(trace_buf)
         _flash_attn_bwd.compile_cache[compile_key](*call_args)
     # Postprocess: convert dq_accum from float32 to dq in bf16/fp16
     # hd=256 2CTA backward has its own internal postprocess, skip here.

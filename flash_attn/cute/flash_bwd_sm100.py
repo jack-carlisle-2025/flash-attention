@@ -135,6 +135,7 @@ from flash_attn.cute.named_barrier import NamedBarrierBwdSm100
 from flash_attn.cute.softmax import apply_score_mod_inner, apply_score_mod_bwd_inner
 from flash_attn.cute.block_sparsity import BlockSparseTensors
 from flash_attn.cute.utils import AuxData
+from flash_attn.cute import trace as tracing
 from flash_attn.cute.block_sparse_utils import (
     get_total_q_block_count_bwd,
     get_block_sparse_iteration_info_bwd,
@@ -169,6 +170,7 @@ class FlashAttentionBackwardSm100:
         kv_subtile_factor: cutlass.Constexpr[int] = 1,
         split_P_dS: Optional[bool] = None,
         warp_sync: Optional[bool] = None,
+        trace: bool = False,
     ):
         # padding head_dim to a multiple of 16 as k_block_size
         hdim_multiple_of = 16
@@ -298,6 +300,10 @@ class FlashAttentionBackwardSm100:
         # copies the whole buffer to the peer CTA, so the CTA-wide barrier in front of it
         # is load-bearing, not redundant convergence. The P/LSE site has no such consumer.
         self.warp_sync_dS = self.warp_sync and not self.use_2cta_instrs
+
+        # In-kernel timeline tracing (flash_attn/cute/trace.py). Off by default and part
+        # of the JIT compile key, so an untraced build emits none of the timestamp stores.
+        self.trace = bool(trace)
 
         self.reduce_warp_ids = (0, 1, 2, 3)
         self.compute_warp_ids = (4, 5, 6, 7, 8, 9, 10, 11)
@@ -643,6 +649,7 @@ class FlashAttentionBackwardSm100:
         # Block-sparse tensors (Q direction - for iterating m_blocks per n_block):
         blocksparse_tensors: Optional[BlockSparseTensors] = None,
         mCuTotalMBlocks: Optional[cute.Tensor] = None,
+        mTrace: Optional[cute.Tensor] = None,
         # Always keep stream as the last parameter (EnvStream: obtained implicitly via TVM FFI).
         stream: cuda.CUstream = None,
     ):
@@ -1183,6 +1190,7 @@ class FlashAttentionBackwardSm100:
             aux_data,
             fastdiv_mods,
             blocksparse_tensors,
+            mTrace,
         ).launch(
             grid=grid_dim,
             block=[self.threads_per_cta, 1, 1],
@@ -1266,9 +1274,15 @@ class FlashAttentionBackwardSm100:
         aux_data: AuxData = AuxData(),
         fastdiv_mods=(None, None),
         blocksparse_tensors: Optional[BlockSparseTensors] = None,
+        mTrace: Optional[cute.Tensor] = None,
     ):
         warp_idx = cute.arch.make_warp_uniform(cute.arch.warp_idx())
         bidx, _, _ = cute.arch.block_idx()
+        # One CTA slot per blockIdx.x; warp 0 runs the whole kernel, so it brackets it.
+        trace_slot = Int32(bidx)
+        if const_expr(self.trace):
+            if warp_idx == 0:
+                tracing.emit_calibration(mTrace, trace_slot, False)
         mma_tile_coord_v = bidx % self.cta_group_size
         is_leader_cta = mma_tile_coord_v == 0
         cta_rank_in_cluster = cute.arch.make_warp_uniform(cute.arch.block_idx_in_cluster())
@@ -1740,6 +1754,8 @@ class FlashAttentionBackwardSm100:
                 TileSchedulerCls,
                 is_leader_cta,
                 blocksparse_tensors,
+                mTrace,
+                trace_slot,
             )
             # Dealloc the tensor memory buffer
             tmem.relinquish_alloc_permit()
@@ -1795,6 +1811,8 @@ class FlashAttentionBackwardSm100:
                 aux_data,
                 fastdiv_mods,
                 blocksparse_tensors,
+                mTrace,
+                trace_slot,
             )
             tmem_alloc_barrier.arrive()
 
@@ -1818,6 +1836,10 @@ class FlashAttentionBackwardSm100:
                 blocksparse_tensors,
             )
             tmem_alloc_barrier.arrive()
+
+        if const_expr(self.trace):
+            if warp_idx == 0:
+                tracing.emit_calibration(mTrace, trace_slot, True)
 
         return
 
@@ -2494,6 +2516,8 @@ class FlashAttentionBackwardSm100:
         TileSchedulerCls: Callable,
         is_leader_cta: cutlass.Boolean,
         blocksparse_tensors: Optional[BlockSparseTensors] = None,
+        mTrace: Optional[cute.Tensor] = None,
+        trace_slot: Int32 = Int32(-1),
     ):
         # [2025-10-21] For reasons I don't understand, putting these partitioning in the main
         # kernel (before warp specialization) is a lot slower tha putting them here.
@@ -2897,24 +2921,36 @@ class FlashAttentionBackwardSm100:
                     )
 
                     handle_Q_next = handle_Q
-                    for _ in cutlass.range(main_loop_iters, unroll=1):
+                    for mma_iter in cutlass.range(main_loop_iters, unroll=1):
+                        if const_expr(self.trace):
+                            tracing.emit(mTrace, trace_slot, Int32(self.mma_warp_id), Int32(mma_iter), tracing.MMA_ITER)
                         # (1) S.T = K @ Q.T
                         handle_Q_next = pipeline_Q_consumer.wait_and_advance()
+                        if const_expr(self.trace):
+                            tracing.emit(mTrace, trace_slot, Int32(self.mma_warp_id), Int32(mma_iter), tracing.MMA_QWAIT_END)
                         if const_expr(self.split_P_dS):
                             # Gated on "S_t read" only, so this QK overlaps the softmax of
                             # tile t. Legal because it writes S while PV_t (below) reads P.
                             pipeline_S_P.sync_object_empty.wait(0, producer_phase_S)
+                        if const_expr(self.trace):
+                            tracing.emit(mTrace, trace_slot, Int32(self.mma_warp_id), Int32(mma_iter), tracing.MMA_SWAIT_END)
                         mma_qk_fn(B_idx=handle_Q_next.index)
                         pipeline_S_P.sync_object_full.arrive(
                             0, pipeline_S_P.producer_mask, cta_group
                         )
+                        if const_expr(self.trace):
+                            tracing.emit(mTrace, trace_slot, Int32(self.mma_warp_id), Int32(mma_iter), tracing.MMA_QK)
                         if const_expr(self.split_P_dS):
                             producer_phase_S ^= 1
                             # (1b) dV += P_t.T @ dO_t: the previous tile's PV, issued after
                             # QK_{t+1} so that the QK never waits behind P.
                             pipeline_P.consumer_wait(consumer_state_P)
+                            if const_expr(self.trace):
+                                tracing.emit(mTrace, trace_slot, Int32(self.mma_warp_id), Int32(mma_iter), tracing.MMA_PVWAIT_END)
                             mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=not accumulate_dV)
                             accumulate_dV = True
+                            if const_expr(self.trace):
+                                tracing.emit(mTrace, trace_slot, Int32(self.mma_warp_id), Int32(mma_iter), tracing.MMA_PV)
                             pipeline_P.consumer_release(consumer_state_P)
                             consumer_state_P.advance()
                             pipeline_dO.consumer_release(consumer_state_dO)
@@ -2922,27 +2958,39 @@ class FlashAttentionBackwardSm100:
 
                         # (2) dK += dS.T @ Q
                         pipeline_dS.consumer_wait(consumer_state_dS)
+                        if const_expr(self.trace):
+                            tracing.emit(mTrace, trace_slot, Int32(self.mma_warp_id), Int32(mma_iter), tracing.MMA_DSWAIT_END)
                         mma_dsq_fn(B_idx=handle_Q.index, zero_init=not accumulate_dK)
                         accumulate_dK = True
                         handle_Q.release()
+                        if const_expr(self.trace):
+                            tracing.emit(mTrace, trace_slot, Int32(self.mma_warp_id), Int32(mma_iter), tracing.MMA_DSQ)
 
                         # (3) dQ = dS @ K
                         mma_dsk_fn()
                         pipeline_dQ.sync_object_full.arrive(0, pipeline_dQ.producer_mask, cta_group)
                         pipeline_dS.consumer_release(consumer_state_dS)
                         consumer_state_dS.advance()
+                        if const_expr(self.trace):
+                            tracing.emit(mTrace, trace_slot, Int32(self.mma_warp_id), Int32(mma_iter), tracing.MMA_DSK)
 
                         # (4) dP.T = V @ dO.T
                         pipeline_dO.consumer_wait(consumer_state_dO)
                         pipeline_dQ.sync_object_empty.wait(0, producer_phase_acc)
                         mma_dov_fn(B_idx=consumer_state_dO.index)
                         pipeline_dP.sync_object_full.arrive(0, pipeline_dP.producer_mask, cta_group)
+                        if const_expr(self.trace):
+                            tracing.emit(mTrace, trace_slot, Int32(self.mma_warp_id), Int32(mma_iter), tracing.MMA_DOV)
 
                         # (5) dV += P.T @ dO   (split_P_dS: done at (1b) of the next trip)
                         producer_phase_acc ^= 1
                         if const_expr(not self.split_P_dS):
                             pipeline_S_P.sync_object_empty.wait(0, producer_phase_acc)
+                            if const_expr(self.trace):
+                                tracing.emit(mTrace, trace_slot, Int32(self.mma_warp_id), Int32(mma_iter), tracing.MMA_PVWAIT_END)
                             mma_pdo_fn(B_idx=consumer_state_dO.index, zero_init=False)
+                            if const_expr(self.trace):
+                                tracing.emit(mTrace, trace_slot, Int32(self.mma_warp_id), Int32(mma_iter), tracing.MMA_PV)
                             pipeline_dO.consumer_release(consumer_state_dO)
                             consumer_state_dO.advance()
 
@@ -3158,6 +3206,8 @@ class FlashAttentionBackwardSm100:
         aux_data: AuxData = AuxData(),
         fastdiv_mods=(None, None),
         blocksparse_tensors: Optional[BlockSparseTensors] = None,
+        mTrace: Optional[cute.Tensor] = None,
+        trace_slot: Int32 = Int32(-1),
     ):
         sLSE_2D = cute.make_tensor(
             sLSE.iterator,
@@ -3355,10 +3405,30 @@ class FlashAttentionBackwardSm100:
                 )
                 process_tile = loop_count > Int32(0)
 
+            # Identify what this CTA slot is a trace OF: the tile it works on and how
+            # many trips it makes. The decoder checks these against the shape it launched.
+            if const_expr(self.trace):
+                if warp_idx == self.compute_warp_ids[0]:
+                    if cute.arch.lane_idx() == 0:
+                        tracing.emit_header(
+                            mTrace, trace_slot, tracing.HDR_NBLOCK, Int64(n_block)
+                        )
+                        tracing.emit_header(
+                            mTrace,
+                            trace_slot,
+                            tracing.HDR_HEAD_BATCH,
+                            Int64(head_idx) * 65536 + Int64(batch_idx),
+                        )
+                        tracing.emit_header(
+                            mTrace, trace_slot, tracing.HDR_ITERS, Int64(loop_count)
+                        )
+
             # Mainloop
             # Block sparsity: iterate over sparse m_block count and derive actual m_block
             # from Q_IDX/FULL_Q_IDX tensors. Dense: iterate m_block_min..m_block_max directly.
             for iter_idx in cutlass.range(loop_count, unroll=1):
+                if const_expr(self.trace):
+                    tracing.emit(mTrace, trace_slot, warp_idx, iter_idx, tracing.CMP_ITER)
                 m_block = m_block_min + iter_idx
                 m_block_oob = False
                 is_full_block = False
@@ -3375,6 +3445,8 @@ class FlashAttentionBackwardSm100:
                     m_block_oob = m_block >= m_block_max
                 # Prefetch 1 stage of LSE
                 pipeline_LSE.consumer_wait(consumer_state_LSE)
+                if const_expr(self.trace):
+                    tracing.emit(mTrace, trace_slot, warp_idx, iter_idx, tracing.CMP_LSEWAIT_END)
                 tSrLSE_s2r = cute.make_rmem_tensor(tScS_t2r[None, 0, 0, 0].shape, Float32)
                 if const_expr(prefetch_LSE and not self.shuffle_LSE):
                     cute.autovec_copy(tSsLSE[None, 0, 0, 0, consumer_state_LSE.index], tSrLSE_s2r)
@@ -3383,10 +3455,14 @@ class FlashAttentionBackwardSm100:
                     pipeline_S_P.consumer_wait(consumer_state_S)
                 else:
                     pipeline_S_P.consumer_wait(consumer_state_S_P_dP)
+                if const_expr(self.trace):
+                    tracing.emit(mTrace, trace_slot, warp_idx, iter_idx, tracing.CMP_SWAIT_END)
                 # pipeline_S_P.sync_object_full.wait(0, consumer_phase_S_P_dP)
                 #### TMEM->RMEM (Load S from TMEM)
                 tSrS_t2r = cute.make_rmem_tensor(tScS_t2r.shape, Float32)
                 cute.copy(thr_copy_t2r, tStS_t2r, tSrS_t2r)
+                if const_expr(self.trace):
+                    tracing.emit(mTrace, trace_slot, warp_idx, iter_idx, tracing.CMP_S_LOADED)
 
                 if const_expr(self.split_P_dS):
                     # S is in registers: release it now, before the softmax, so the MMA
@@ -3399,6 +3475,8 @@ class FlashAttentionBackwardSm100:
                     with cute.arch.elect_one():
                         pipeline_S_P.consumer_release(consumer_state_S)
                     consumer_state_S.advance()
+                    if const_expr(self.trace):
+                        tracing.emit(mTrace, trace_slot, warp_idx, iter_idx, tracing.CMP_S_RELEASED)
                 elif const_expr(self.tile_hdim == 192):
                     # Signal S tmem load completion using pipeline_S_P when hdim 192
                     # dP is overlapped with S
@@ -3449,6 +3527,8 @@ class FlashAttentionBackwardSm100:
                 lane_idx = cute.arch.lane_idx()
                 tSrP_r2t_f32 = cute.make_rmem_tensor(tScP_r2t.shape, Float32)  # 64
                 tSrP_r2t = cute.recast_tensor(tSrP_r2t_f32, self.q_dtype)
+                if const_expr(self.trace):
+                    tracing.emit(mTrace, trace_slot, warp_idx, iter_idx, tracing.CMP_SOFTMAX_BEGIN)
                 for stage in cutlass.range_constexpr(num_stages):
                     tSrS_cur = tSrS_t2r[None, stage, 0, 0]
                     tSsLSE_cur = tSsLSE[None, stage, 0, 0, consumer_state_LSE.index]
@@ -3490,6 +3570,8 @@ class FlashAttentionBackwardSm100:
                         tStP_r2t[None, stage, None, None],
                     )
 
+                if const_expr(self.trace):
+                    tracing.emit(mTrace, trace_slot, warp_idx, iter_idx, tracing.CMP_SOFTMAX_END)
                 cute.arch.fence_view_async_tmem_store()
                 cute.arch.fence_view_async_shared()
                 # The P (or S_P) and LSE mbarriers expect one arrival per compute warp
@@ -3508,6 +3590,8 @@ class FlashAttentionBackwardSm100:
                         # pipeline_S_P.sync_object_empty.arrive(0, pipeline_S_P.consumer_mask)
                 # Normally we'd need syncwarp here since only 1 thread will signal in
                 # consumer_release, but we already have the barrier or sync_warp before this
+                if const_expr(self.trace):
+                    tracing.emit(mTrace, trace_slot, warp_idx, iter_idx, tracing.CMP_P_COMMIT)
                 pipeline_LSE.consumer_release(consumer_state_LSE)
                 consumer_state_LSE.advance()
                 # ---------------------------------------------
@@ -3515,6 +3599,10 @@ class FlashAttentionBackwardSm100:
                 # ---------------------------------------------
                 pipeline_dPsum.consumer_wait(consumer_state_dPsum)
                 pipeline_dP.consumer_wait(consumer_state_S_P_dP)
+                if const_expr(self.trace):
+                    tracing.emit(mTrace, trace_slot, warp_idx, iter_idx, tracing.CMP_DPWAIT_END)
+                if const_expr(self.trace):
+                    tracing.emit(mTrace, trace_slot, warp_idx, iter_idx, tracing.CMP_DS_BEGIN)
                 # pipeline_dP.sync_object_full.wait(0, consumer_phase_S_P_dP)
                 ### Now delayed to after loop
                 # consumer_state_S_P_dP.advance()
@@ -3622,6 +3710,8 @@ class FlashAttentionBackwardSm100:
 
                 cute.arch.fence_view_async_shared()
                 # The dS and dPsum mbarriers expect one arrival per compute warp
+                if const_expr(self.trace):
+                    tracing.emit(mTrace, trace_slot, warp_idx, iter_idx, tracing.CMP_DS_END)
                 if const_expr(self.warp_sync_dS):
                     cute.arch.sync_warp()
                 else:

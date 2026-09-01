@@ -58,7 +58,7 @@ partial sum — and why its reduction order is what `deterministic=True` has to 
 
 ## 1. The setting
 
-One CTA is 16 warps with fixed roles (`:185-188`):
+One CTA is 16 warps with fixed roles (`:193-196`):
 
 ```python
 self.reduce_warp_ids = (0, 1, 2, 3)              # dQ partial -> dq_accum
@@ -81,7 +81,7 @@ between them. Accumulators live in TMEM (512 columns):
 P and dS are bf16 packed two per 32-bit column, so a 128-wide tile takes 64 TMEM
 columns. Every hand-off between roles is an mbarrier wrapped in a pipeline object, and
 the one fact to memorize is the arrival count of the pipelines the compute warps signal
-(`:1266-1272`):
+(`:1274-1280`):
 
 ```python
 pipeline_PdS_producer_group = cutlass.pipeline.CooperativeGroup(
@@ -99,7 +99,7 @@ itself performs the cross-warp AND of "every compute warp is done with X".
 
 ## 2. Before
 
-The baseline TMEM map for hdim 64 (the `else` branches at `:237-254`):
+The baseline TMEM map for hdim 64 (the `else` branches at `:245-262`):
 
 One character ≈ 8 of the 512 fp32 columns; 128 lanes deep.
 
@@ -124,7 +124,7 @@ P is written over S and dS over dP. That costs two things.
 
 **Four CTA-wide barriers per tile among the compute warps.** Two are *alias guards*:
 every warp must finish *reading* S (dP) from TMEM before any warp *writes* P (dS) over
-it (`:3355-3359`, `:3401-3404`):
+it (`:3363-3367`, `:3409-3412`):
 
 ```python
 cute.arch.fence_view_async_tmem_load()
@@ -144,7 +144,7 @@ if const_expr(not self.split_P_dS):
 
 The other two are *convergence points* before a signal — after the P store, before
 releasing S/P and LSE; and after the dS store, before committing dS and releasing dPsum
-(the `else` arms at `:3369-3372` and `:3498-3501`):
+(the `else` arms at `:3377-3380` and `:3506-3509`):
 
 ```python
 cute.arch.fence_view_async_tmem_store()
@@ -156,7 +156,7 @@ pipeline_LSE.consumer_release(consumer_state_LSE)
 ```
 
 **A fixed MMA order.** The MMA warp's loop body (the `not self.split_P_dS` arms at
-`:2773-2822`) is `QK_{t+1}, dK_t, dQ_t, dP_{t+1}, PV_t`, and QK_{t+1} waits on the fused
+`:2781-2830`) is `QK_{t+1}, dK_t, dQ_t, dP_{t+1}, PV_t`, and QK_{t+1} waits on the fused
 `pipeline_S_P` handshake, which the compute warps only signal after the P store:
 
 ```python
@@ -179,7 +179,7 @@ latency-bound softmax/dS section.
 
 ## 3. After, knob 1: `split_P_dS` — dedicated TMEM slots
 
-hdim 64 only uses columns [0, 384). P and dS take the two spare slots (`:247-251`):
+hdim 64 only uses columns [0, 384). P and dS take the two spare slots (`:255-259`):
 
 ```python
 if self.split_P_dS:
@@ -209,7 +209,7 @@ Three things follow once nothing aliases.
 
 **S is released right after it is loaded, and P gets its own pipeline.** The fused
 "S read and P written" handshake splits in two: `pipeline_S_P` now means "S read" only,
-and a one-stage `pipeline_P` (`:1280-1288`) carries "P written":
+and a one-stage `pipeline_P` (`:1288-1296`) carries "P written":
 
 ```python
 # Split S/P: P gets its own pipeline so S can be released as soon as compute has read it
@@ -224,8 +224,8 @@ if const_expr(self.split_P_dS):
 ```
 
 On the compute side, S is released the moment the TMEM loads have landed
-(`:3264-3274`), the P slot is acquired before the first P store (`:3351-3353`) and
-committed after the last (`:3373-3376`):
+(`:3272-3282`), the P slot is acquired before the first P store (`:3359-3361`) and
+committed after the last (`:3381-3384`):
 
 ```python
 cute.copy(thr_copy_t2r, tStS_t2r, tSrS_t2r)          # S -> registers
@@ -258,7 +258,7 @@ if const_expr(self.split_P_dS):
 
 **The MMA warp issues QK_{t+1} before it waits for PV_t.** With P off S this is legal
 (QK_{t+1} writes S while PV_t reads P), so the body becomes
-`QK_{t+1}, PV_t, dK_t, dQ_t, dP_{t+1}` (`:2773-2835`). The prologue issues QK_0 and dP_0
+`QK_{t+1}, PV_t, dK_t, dQ_t, dP_{t+1}` (`:2781-2843`). The prologue issues QK_0 and dP_0
 only; PV_0 moves into the first trip and the last PV into the tail:
 
 ```python
@@ -310,8 +310,8 @@ mbarrier). On its own that roughly cancels what the earlier QK buys — see §5.
 
 At every site where the compute warps *signal* a pipeline, the CTA-wide barrier is
 replaced by `sync_warp`. There are three such sites: the S release above, the P-commit /
-S_P-release + LSE release (`:3366-3384`), and the dS commit + dPsum release
-(`:3496-3510`):
+S_P-release + LSE release (`:3374-3392`), and the dS commit + dPsum release
+(`:3504-3518`):
 
 ```python
 cute.arch.fence_view_async_tmem_store()
@@ -390,7 +390,7 @@ Reading:
 
 ## 6. Default policy
 
-`:141-183`:
+`:141-184`:
 
 ```python
 split_P_dS_eligible = (
@@ -435,7 +435,7 @@ as a gate in the benchmark sweep and by `tests/cute/test_hd64_split_pds_race.py`
   or dS with the barriers removed and checks the suite catches it; a semantically
   neutral edit must pass.
 
-## 8. Two questions that come up
+## 8. Three questions that come up
 
 ### 8.1 Why not `warp_sync` on the 2-CTA kernels?
 
@@ -444,8 +444,8 @@ Two reasons, one per knob.
 **There is no TMEM to dealias in the 2-CTA shapes that exist.** Backward 2-CTA is
 selected only at `head_dim >= 128` (`interface.py`), and those maps are full: hdim 128 is
 S [0,128), dV [128,256), dP [256,384), dK [384,512), with dQ aliased onto the second half
-of S (`:241-245`, `tmem_dQ_offset = tmem_S_offset + tile_hdim // 2` when
-`use_2cta_instrs`), and hdim 192 likewise fills all 512 columns (`:227-236`). So P stays
+of S (`:249-253`, `tmem_dQ_offset = tmem_S_offset + tile_hdim // 2` when
+`use_2cta_instrs`), and hdim 192 likewise fills all 512 columns (`:235-244`). So P stays
 on S and dS on dP, both alias guards stay, and only the two signalling sites are even
 candidates.
 
@@ -473,7 +473,7 @@ across the pair, `mma_tiler_dsk = (128, 128, 256)`.)
 1-CTA the consumer of the dS smem tile is the MMA warp, via `pipeline_dS` (8 arrivals), so
 each warp can fence its own slice and commit for itself. In 2-CTA the peer CTA also needs
 the tile, and it gets it by one thread bulk-copying the *whole* `sdS_xchg` buffer — written
-by all 256 compute threads — into the peer's smem (`:3513-3531`):
+by all 256 compute threads — into the peer's smem (`:3521-3539`):
 
 ```python
 # 2-CTA: DSMEM copy from sdS_xchg to peer's sdS buffer
@@ -499,9 +499,9 @@ warp's stores complete and fenced *before thread 0 issues it*. That is a CTA-wid
 and the `fence_view_async_shared` + `compute_sync_barrier` at the dS site are what provide
 it; `sync_warp` in warp 4 says nothing about warp 9's stores. (On the receiving side the
 peer's relay warp waits on `dS_cluster_full_mbar_ptr` and arrives on the MMA leader,
-`:1742-1749`; the leader's dQ GEMM waits on that, `:2579-2580`.) The same site also
+`:1750-1757`; the leader's dQ GEMM waits on that, `:2587-2588`.) The same site also
 carries the "S read" release on 2-CTA hdim 128, because dQ overlaps S there
-(`:3281-3288`), so the handshake is fused differently to begin with.
+(`:3289-3296`), so the handshake is fused differently to begin with.
 
 That leaves the post-P-store site. Its mbarrier takes 16 arrivals (8 warps × 2 CTAs),
 one per warp, so per-warp signalling there is legal in principle — but on an aliased
@@ -516,7 +516,7 @@ touch: the order of the dQ reduction. Every KV-tile CTA adds its partial dQ for 
 `m` into `dq_accum` with a `cp.reduce.async.bulk` add. Non-deterministically those adds
 land in whatever order the CTAs reach them. Deterministically they must land in a fixed
 order, so the reduce warps of the CTA on KV tile `n` wait for the CTA on tile `n-1` to
-have finished its add for the same `m`, add, then release (`:3901-3920`, `:3955-3968`):
+have finished its add for the same `m`, add, then release (`:3909-3928`, `:3963-3976`):
 
 ```python
 # semaphore acquire
@@ -539,7 +539,7 @@ So for each Q block there is a serial chain through all the KV-tile CTAs, and th
 runs at the speed of one reduce step per link. Inside a CTA the wait propagates
 backwards: while the reduce warps sit in `wait_eq`, the single dQ TMEM slot is not
 released, so the MMA warp blocks in `pipeline_dQ.sync_object_empty.wait` before it can
-issue the next dP (`:2810`), and the compute warps then block on dP-full. The tile loop
+issue the next dP (`:2818`), and the compute warps then block on dP-full. The tile loop
 therefore advances at the pace of the semaphore chain, not at the pace of the
 compute/MMA path.
 

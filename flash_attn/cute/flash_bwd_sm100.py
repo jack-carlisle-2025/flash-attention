@@ -247,24 +247,37 @@ class FlashAttentionBackwardSm100:
         #   * the two CTA-wide barriers that ordered the P-over-S and dS-over-dP
         #     overwrites have nothing left to guard and disappear.
         # Every other shape is either 2-CTA or has no spare columns.
-        split_P_dS_eligible = (
-            not self.use_2cta_instrs
-            and self.tile_m == 128
+        # The 128x128 hdim64 shapes are the ones with a free TMEM tail: accumulators end
+        # at column 384, and [384, 512) is exactly the 2 * (tile_m // 2) = 128 columns that
+        # dedicated P and dS slots need. True for 1-CTA and 2-CTA alike (traced maps).
+        hdim64_128x128 = (
+            self.tile_m == 128
             and self.tile_n == 128
             and self.tile_hdim == 64
             and self.tile_hdimv == 64
             and not self.use_smem_dS_for_mma_dK
         )
+        # Dealiasing P off S and dS off dP (and so deleting the two CTA-wide alias guards)
+        # transfers to 2-CTA unchanged -- it is a pure TMEM-placement property.
+        dealias_eligible = hdim64_128x128
+        # The rest of split_P_dS -- the dedicated P pipeline, releasing S before the softmax
+        # and issuing QK_{t+1} ahead of the PV_t wait -- additionally requires S to have NO
+        # alias. At 2-CTA dQ still aliases S at [tile_m // 2, tile_m // 2 + tile_hdim // 2),
+        # and the tail cannot hold P, dS and dQ at once (64 + 64 + 32 = 160 > 128), so an
+        # early QK_{t+1} would clobber the dQ accumulator. 1-CTA only.
+        split_P_dS_eligible = dealias_eligible and not self.use_2cta_instrs
         if split_P_dS is None:
             # Deterministic causal runs are paced by the semaphore-serialized dQ reduce,
             # where the shorter MMA-side critical path does not pay for the extra P
             # pipeline; they keep the aliased layout (per-warp signalling still applies).
-            self.split_P_dS = split_P_dS_eligible and not (deterministic and is_causal)
+            self.dealias_P_dS = dealias_eligible and not (deterministic and is_causal)
         else:
-            assert not split_P_dS or split_P_dS_eligible, (
-                "split_P_dS requires 1-CTA hdim64 with 128x128 tiles"
+            assert not split_P_dS or dealias_eligible, (
+                "split_P_dS requires hdim64 with 128x128 tiles"
             )
-            self.split_P_dS = split_P_dS
+            self.dealias_P_dS = split_P_dS
+        # At 2-CTA the knob resolves to the dealias half only.
+        self.split_P_dS = self.dealias_P_dS and split_P_dS_eligible
         # With warp_sync, each compute warp converges only with itself (sync_warp) before
         # its elected arrive on a pipeline mbarrier, instead of all eight warps first
         # meeting at the CTA-wide compute_sync_barrier. Every mbarrier signalled from the
@@ -274,12 +287,17 @@ class FlashAttentionBackwardSm100:
         # CTA-wide barrier: the t2r/r2t partition puts warp w's P (dS) columns under warp
         # w+4's S (dP) lanes, so those hazards are cross-warp.
         if warp_sync is None:
-            self.warp_sync = split_P_dS_eligible
+            self.warp_sync = dealias_eligible
         else:
-            assert not warp_sync or split_P_dS_eligible, (
-                "warp_sync requires 1-CTA hdim64 with 128x128 tiles"
+            assert not warp_sync or dealias_eligible, (
+                "warp_sync requires hdim64 with 128x128 tiles"
             )
             self.warp_sync = warp_sync
+        # The dS/dPsum site cannot go per-warp at 2-CTA: after the dS store every compute
+        # thread has written its slice of sdS_xchg and then ONE thread (tidx == 0) bulk
+        # copies the whole buffer to the peer CTA, so the CTA-wide barrier in front of it
+        # is load-bearing, not redundant convergence. The P/LSE site has no such consumer.
+        self.warp_sync_dS = self.warp_sync and not self.use_2cta_instrs
 
         self.reduce_warp_ids = (0, 1, 2, 3)
         self.compute_warp_ids = (4, 5, 6, 7, 8, 9, 10, 11)
@@ -350,7 +368,7 @@ class FlashAttentionBackwardSm100:
                 else self.tmem_dP_offset
             )
             self.tmem_dK_offset = self.tmem_dP_offset + self.tile_m
-            if self.split_P_dS:
+            if self.dealias_P_dS:
                 # P/dS are packed 16-bit over tile_m columns -> tile_m // 2 fp32 columns
                 self.tmem_P_offset = self.tmem_dK_offset + self.tile_hdim
                 self.tmem_dS_offset = self.tmem_P_offset + self.tile_m // 2
@@ -3460,7 +3478,7 @@ class FlashAttentionBackwardSm100:
                         if const_expr(self.split_P_dS):
                             # wait until the previous pdo UMMA has consumed the P slot
                             pipeline_P.producer_acquire(producer_state_P)
-                        else:
+                        elif const_expr(not self.dealias_P_dS):
                             cute.arch.fence_view_async_tmem_load()
                             # P overwrites S, and warp w's P columns sit under warp w+4's S
                             # lanes: every warp must have loaded S before any warp stores P.
@@ -3507,7 +3525,7 @@ class FlashAttentionBackwardSm100:
                     tdPrdP_t2r = cute.make_rmem_tensor(tScS_t2r[None, 0, None, None].shape, Float32)
                     cute.copy(thr_copy_t2r, tdPtdP_t2r[None, stage, None, None], tdPrdP_t2r)
                     cute.arch.fence_view_async_tmem_load()
-                    if const_expr(not self.split_P_dS):
+                    if const_expr(not self.dealias_P_dS):
                         # dS overwrites dP, with the same cross-warp lane sharing as P over S:
                         # every warp must have loaded its dP stage before any warp stores dS.
                         self.compute_sync_barrier.arrive_and_wait()
@@ -3604,7 +3622,7 @@ class FlashAttentionBackwardSm100:
 
                 cute.arch.fence_view_async_shared()
                 # The dS and dPsum mbarriers expect one arrival per compute warp
-                if const_expr(self.warp_sync):
+                if const_expr(self.warp_sync_dS):
                     cute.arch.sync_warp()
                 else:
                     self.compute_sync_barrier.arrive_and_wait()

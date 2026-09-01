@@ -364,7 +364,9 @@ exist and the main loop runs with **no CTA-wide barrier at all**.
 
 The 2×2 over 124 configs is the last table in these notes (§9); the headline numbers from
 it: dealias alone 1.005x, warp_sync alone 1.027x, both 1.059x, the shipped policy 1.057x
-(1.102x non-deterministic, 1.013x deterministic, worst cell 0.990x).
+(1.102x non-deterministic, 1.013x deterministic, no cell worse than ≈0.99x). §9.2 also
+carries the noise floor those figures have to clear, and flags the one column in it that
+is a reconstruction rather than a measurement.
 
 Same arms under sustained load — back-to-back call trains, per-iteration CUDA events,
 22 configs at 64k tokens (`agent_space/bench_hd64_sustained.py`,
@@ -387,6 +389,12 @@ Reading:
   have to stay, and short tile loops (causal, local, small grids) are where they hurt.
 - **Together ≈1.10x non-deterministic.** The dealiasing's value is that it makes the
   signalling complete: it retires the two barriers signalling cannot.
+
+Re-run twice against the shipped kernel on 2026-09-01 (`artifacts/remeasure_2026-09-01/`):
+every slice above lands within 1 pp of the recorded value — all-22 geomean 1.065x and
+1.066x against the 1.063x in the table, and the dealias-only row at 0.990x twice against
+0.992x. The first bullet is the one that needs the noise floor in §9.2 to be read at all:
+1.005x in the 2×2 and 0.99x here are both inside it.
 
 ## 6. Default policy
 
@@ -413,9 +421,12 @@ if warp_sync is None:
 
 Both knobs on whenever the shape is eligible, except deterministic causal, which uses
 the aliased layout with per-warp signalling: there the two arms are within 2% of each
-other and of baseline, and the aliased one has no cell below 0.995x in the sweep where
-the dealiased one has four at 0.985–0.99x (long-sequence MQA/GQA/varlen). Under this
-rule the worst of the 124 cells is 0.990x (deterministic dense MQA at s32k). Both knobs are in the JIT cache key
+other and of baseline, and across three independent sweeps the aliased one has 0–1 cells
+below 0.995x where the dealiased one has 4–5, at 0.984–0.993x — every one of them
+long-sequence GQA or MQA (`h32:8`, `h32:1`), none of them varlen. Under this rule the
+worst of the 124 cells is 0.990x, 0.990x and 0.996x on the three sweeps; a min over 124
+cells is the least stable statistic here, so read it as "no cell worse than about 0.99x"
+rather than as a guarantee at three digits. Both knobs are in the JIT cache key
 (`interface.py`), so any arm can be selected for an A/B.
 
 ## 7. Correctness
@@ -431,9 +442,16 @@ as a gate in the benchmark sweep and by `tests/cute/test_hd64_split_pds_race.py`
 - **dynamically** — bit-exact vs baseline across `main_loop_iters` 0–64, both iteration
   parities, ragged and varlen seqlens, an occupancy sweep, under SM contention and under
   a liveness watchdog;
-- **sensitivity is measured** — `agent_space/race_hd64_verify.py mutate` re-aliases P
-  or dS with the barriers removed and checks the suite catches it; a semantically
-  neutral edit must pass.
+- **sensitivity is measured, and it is not total** — `agent_space/race_hd64_verify.py
+  mutate` re-aliases P or dS with the barriers removed and checks the suite catches it;
+  a semantically neutral edit must pass. It detects 4 of 10 injected races. The six it
+  misses (M1–M6) each delete a single fence or `sync_warp` without re-aliasing, and are
+  recorded as coverage gaps rather than swept up — see
+  `AI/RACE_AUDIT_HD64_SPLIT_PDS.md:290`. The three re-aliasing mutants, the amplified
+  WAR-guard mutant, and the neutral control all behave as intended.
+
+Re-run on 2026-09-01: 405 passed / 48 skipped, and the mutant sensitivity reproduces at
+4/10 with the same six gaps.
 
 ## 8. Three questions that come up
 
@@ -504,10 +522,13 @@ carries the "S read" release on 2-CTA hdim 128, because dQ overlaps S there
 (`:3289-3296`), so the handshake is fused differently to begin with.
 
 That leaves the post-P-store site. Its mbarrier takes 16 arrivals (8 warps × 2 CTAs),
-one per warp, so per-warp signalling there is legal in principle — but on an aliased
-layout with the alias guards in place that is one barrier out of four, the smallest
-share of the 1-CTA sync-only win, and it was not pursued. Hence the knob is gated on
-1-CTA.
+one per warp, so per-warp signalling there is legal in principle — and on an aliased
+layout with the alias guards in place it is one barrier out of four, the smallest share
+of the 1-CTA sync-only win. Measured (§8.3, with the two predicates temporarily split so
+the site can be driven alone) it is worth about +0.7% on the causal 2-CTA shapes and
+nothing reliable on the dense ones. Capturing that would mean shipping the split
+permanently — two predicates, one gated on cluster size — to buy an effect near the
+measurement floor, so the single flag stays gated on 1-CTA.
 
 ### 8.2 Why do the optimizations barely register with `deterministic=True`?
 
@@ -552,13 +573,13 @@ which is the +1–2% in the tables. (The deterministic scheduler is also differe
 It also explains the one policy exception. With the chain pacing the kernel the
 dealiased layout's earlier QK buys nothing, while its extra per-tile handshake (S
 release + P acquire/commit instead of one fused mbarrier) is a small fixed cost. The two
-arms measure within 2% of each other on deterministic cells; on deterministic causal
-the aliased layout has no cell below 0.995x while the dealiased one has four at
-0.985–0.99x, all long-sequence MQA/GQA/varlen — many Q blocks per CTA and few heads,
-i.e. long chains and few of them — so that is where the default keeps the aliased
-layout and takes only the per-warp signalling.
+arms measure within 2% of each other on deterministic cells; on deterministic causal the
+aliased layout has 0–1 cells below 0.995x across three sweeps while the dealiased one has
+4–5, at 0.984–0.993x, every one of them long-sequence GQA or MQA — many Q blocks per CTA
+and few heads, i.e. long chains and few of them — so that is where the default keeps the
+aliased layout and takes only the per-warp signalling.
 
-### 8.3 Why not `warp_sync` on the other 1-CTA head dims?
+### 8.3 Should `warp_sync` widen to the other head dims?
 
 `warp_sync`'s two uses are not equally general. The dS/dPsum site is 1-CTA only for the
 structural reason in §8.1. The P/LSE site, though, is correct at *any* shape and cluster
@@ -569,36 +590,64 @@ in front rather than from the barrier's implied CTA-scope fence, and the elected
 issued in both arms — so dropping the barrier is a pure removal that cannot under-signal.
 
 So the question for the other head dims is performance, not legality. Measured: paired
-per-round ratios, 15 rounds x 10 iters, main kernel only, B200 bf16, two independent runs
-(`bench`: `sweep_warpsync.py`, data in `artifacts/sweep_warpsync_paired{,2}.json`).
-The 2-CTA rows were taken with a temporary second predicate so the P/LSE site could be
-driven on its own; gradients were checked at the bf16 floor at every shape.
+per-round ratios, 15 rounds x 10 iters, main kernel only, B200 bf16 (`sweep_warpsync.py`).
+Six independent runs at 1-CTA and four at 2-CTA — the two originally recorded
+(`artifacts/sweep_warpsync_paired{,2}.json`) and four taken on 2026-09-01
+(`artifacts/remeasure_2026-09-01/`) — pooled below as 90 and 60 paired rounds per cell.
+The 2-CTA rows require a temporary second predicate so the P/LSE site can be driven on its
+own, since the shipped flag asserts off at 2-CTA; that patch is applied and reverted by the
+benchmark run and is never committed. Gradients were checked at the bf16 floor at every
+shape. `p` is a two-sided sign test on the rounds against the 50/50 null the "chance
+baseline of 7.5 wins in 15" appeals to.
 
-| shape | mode | run 1 | run 2 | rounds won |
-|---|---|--:|--:|--|
-| hdim64 1-CTA | dense | **1.135x** | **1.131x** | **15/15, 15/15** |
-| hdim64 1-CTA | causal | **1.021x** | **1.021x** | **15/15, 15/15** |
-| hdim96 1-CTA | dense | 1.023x | 1.021x | 9/15, 11/15 |
-| hdim96 1-CTA | causal | 1.042x | 1.031x | 13/15, 11/15 |
-| hdim128 1-CTA | dense | 0.995x | 0.995x | 6/15, 7/15 |
-| hdim128 1-CTA | causal | 1.012x | 1.004x | 9/15, 9/15 |
-| hdim128 2-CTA | dense | 0.987x | 0.999x | 4/15, 7/15 |
-| hdim128 2-CTA | causal | 1.015x | 0.998x | 13/15, 7/15 |
-| hdim192 2-CTA | dense | 1.008x | 1.000x | 9/15, 7/15 |
-| hdim192 2-CTA | causal | 1.013x | 1.012x | 11/15, 11/15 |
+| shape | mode | pooled | rounds won | p | per-run medians |
+|---|---|--:|--:|--:|---|
+| hdim64 1-CTA | dense | **1.132x** | **90/90** | 2e-27 | 1.135 1.131 1.135 1.133 1.129 1.132 |
+| hdim64 1-CTA | causal | **1.021x** | **88/90** | 7e-24 | 1.021 ×6 |
+| hdim96 1-CTA | dense | **1.014x** | 62/90 | 4e-04 | 1.023 1.021 1.013 1.019 1.028 1.022 |
+| hdim96 1-CTA | causal | **1.031x** | 76/90 | 2e-11 | 1.042 1.031 1.035 1.046 1.020 1.034 |
+| hdim128 1-CTA | dense | 0.995x | 40/90 | 1.0 | 0.995 0.995 0.995 0.998 0.997 0.995 |
+| hdim128 1-CTA | causal | 0.998x | 51/90 | 0.25 | 1.012 1.004 1.000 1.007 1.008 0.999 |
+| hdim128 2-CTA | dense | 0.995x | 29/60 | 1.0 | 0.987 0.999 1.018 1.002 |
+| hdim128 2-CTA | causal | 1.007x | 40/60 | 0.013 | 1.015 0.998 1.010 1.008 |
+| hdim192 2-CTA | dense | 1.006x | 38/60 | 0.052 | 1.008 0.999 1.017 1.009 |
+| hdim192 2-CTA | causal | 1.007x | 46/60 | 4e-05 | 1.012 1.012 1.006 1.015 |
 
-hdim64 wins every round in both runs and both modes. Outside it the win rate is 6–13 of
-15 against a chance baseline of 7.5, effects are inside ±2%, and the sign flips between
-runs at the same shape (hdim128 2-CTA causal: 1.015x then 0.998x). That is noise. The
-mechanism fits: at hdim64 the per-tile MMA critical path is shortest, so a CTA-wide
-barrier is the largest fraction of the loop, and larger head_dim amortises it away.
-hdim96 causal is the only suggestive non-hdim64 cell and is left as follow-up — the gate
-tests cluster size, so widening to it needs no kernel change.
+hdim64 wins essentially every round in every run and both modes; that is the shipped case
+and it is not in doubt. The rest splits three ways, and the earlier two-run reading of it
+was wrong in one place and poorly evidenced in another.
+
+**hdim128 dense is genuinely noise**, at either cluster size: 40/90 and 29/60, both below
+chance, with the per-run medians straddling 1.0. hdim128 1-CTA causal is the same story at
+51/90, p=0.25. This is the case the original "that is noise" verdict was built on, and it
+survives quadrupling the sample. The poorly evidenced part is the example that verdict
+chose to illustrate itself — "the sign flips between runs at the same shape (hdim128 2-CTA
+causal: 1.015x then 0.998x)". Over four runs that cell reads 1.015, 0.998, 1.010, 1.008:
+positive three times out of four, and the weakest available illustration of a coin flip.
+
+**hdim96 is not noise.** Both modes are positive in all six runs, at +1.4% dense and
++3.1% causal, and both clear the ~0.65% harness floor of §9.2 by a wide margin. Two runs
+could not separate this from drift; six can. It was previously filed as "the only
+suggestive non-hdim64 cell, left as follow-up" — on this evidence it is a real if smaller
+win, and since the gate tests cluster size rather than shape, widening the default to
+hdim96 needs no kernel change, only a policy edit. That is the open item these notes now
+carry.
+
+**The 2-CTA causal cells are small and positive** — hdim128 at 1.007x, 40/60, and hdim192
+at 1.007x, 46/60. That is the +0.7% quoted in §8.1: real enough to see at this sample size,
+and only just clear of the harness floor, so nowhere near enough to justify shipping a
+permanent two-predicate split for it.
+
+The mechanism still fits the shape of the table: at hdim64 the per-tile MMA critical path
+is shortest, so a CTA-wide barrier is the largest fraction of the loop; larger head_dim
+amortises it away, and hdim96 sits in between exactly as that story predicts.
 
 **Method.** These effects (~1%) are far under the per-round spread (~10%), so the arms
 have to be compared as a *paired* per-round ratio; that is what interleaving them buys.
 Median-of-per-arm-medians does not cancel clock drift and reports a reproducible-looking
-0.983x "regression" at hdim128 1-CTA causal that is not there.
+0.983x "regression" at hdim128 1-CTA causal that is not there. The same discipline is why
+the hdim96 result only became legible at six runs: a per-cell effect of +3% with a ~10%
+per-round spread needs either many rounds or many runs, and two runs of 15 gave neither.
 
 ## 9. The numbers
 
@@ -629,6 +678,15 @@ so the bf16 dense rows sit at roughly 36–38% of the 2250 TFLOP/s dense peak.
 The long-sequence dense and GQA rows are the headline numbers quoted in the PR; the two
 deterministic rows are the §8.2 story in numbers.
 
+Re-run twice on 2026-09-01 against the shipped kernel: **every speed-up in the table
+reproduces within about 1 pp** (1.082x → 1.086x/1.086x, 1.085x → 1.087x/1.093x, 1.100x →
+1.091x/1.095x, and the deterministic 1.009x → 1.009x/1.009x). The **absolute** TFLOP/s do
+not: both new runs land about 3% below the figures above (747 → 723/723, 842 → 818/818),
+identically for the before and after arms. That is between-session machine state on an
+unlocked-clock part, not a kernel change — which is exactly why the paired ratio is the
+quantity these notes argue from, and why the absolute column should be read as "roughly
+this, on one machine on one day" rather than as a reproducible constant.
+
 ### 9.2 The 2×2 ablation
 
 2×2 over the two knobs on 124 hdim-64 configs (s512–s32k; MHA/GQA/MQA;
@@ -636,8 +694,10 @@ dense/causal/local/varlen; bf16/fp16; deterministic and not), `do_bench` 5/10 ms
 interleaved rounds with rotating arm order, every arm gated bit-exact vs baseline on the
 62 deterministic configs (0 exclusions). B200, unlocked clocks. Geomean vs baseline
 (`agent_space/bench_hd64_2x2.py`, `artifacts/bench_2x2_table_clean.md`); the `default`
-column is the policy resolved per cell (`both`, or `warp_sync` when deterministic and
-causal), i.e. what the kernel ships:
+column is the policy **resolved per cell** — for each config, the arm the policy would
+pick (`both`, or `warp_sync` when deterministic and causal). It is therefore a
+reconstruction from the other arms, not a measurement of the shipped configuration; the
+paragraph after the table gives the directly measured `default` arm, which is lower:
 
 | slice | n | dealias only | warp_sync only | both | default (policy-resolved) |
 |---|--:|--:|--:|--:|--:|
@@ -650,3 +710,64 @@ causal), i.e. what the kernel ships:
 | non-det GQA/MQA causal | 14 | 1.024x | 1.027x | 1.111x | 1.111x |
 | varlen / local / fp16 | 12 each | 0.997x / 1.017x / 0.997x | 1.037x / 1.008x / 1.037x | 1.061x / 1.052x / 1.073x | 1.062x / 1.048x / 1.065x |
 | worst cell | | 0.946x | 0.995x | 0.985x | **0.990x** |
+
+**The policy-resolved column and the measured `default` arm disagree, and the gap is the
+noise floor.** The same sweep also times `default` directly (`split_P_dS=None,
+warp_sync=None`, i.e. the kernel choosing for itself). Over three independent sweeps —
+the one above plus two on 2026-09-01 — the two read:
+
+| slice | policy-resolved | measured `default` arm |
+|---|--:|--:|
+| all (124) | 1.057x / 1.060x / 1.060x | 1.052x / 1.054x / 1.054x |
+| non-deterministic (62) | 1.102x / 1.108x / 1.107x | 1.094x / 1.097x / 1.096x |
+| deterministic (62) | 1.013x / 1.013x / 1.015x | 1.012x / 1.013x / 1.013x |
+| worst cell | 0.990x / 0.990x / 0.996x | 0.994x / 0.988x / 0.990x |
+
+On the 94 cells where the policy resolves to `both`, the `default` and `both` arms compile
+to *identical code* — so those two columns are an accidental A/A replicate, the same kernel
+timed twice in the same sweep. They differ by **0.9948x, 0.9933x and 0.9935x** across the
+three runs, with per-cell excursions to 0.95x. That ~0.65% geomean is this harness's noise
+floor, and it is the number every sub-2% claim in these notes has to be read against: it is
+why "dealias alone, 1.005x" (§5) is reported as *neutral* rather than as a win, why the
+deterministic rows at 1.013x are called +1–2% slack (§8.2) rather than a result, and why
+the hdim96 effect in §8.3, at two to five times the floor, is not in the same category.
+
+The rest of the table replicates closely: across the three sweeps the arms read
+1.005/1.006/1.005 (dealias), 1.027/1.029/1.029 (warp_sync), 1.059/1.062/1.062 (both), with
+0 bit-exactness exclusions every time. The one unstable entry is `worst cell`, a min over
+124 cells, which moves by half a point between runs in either column.
+
+## 10. Reproducing the numbers
+
+Every table above was re-measured on 2026-09-01 against the shipped kernel at `b32fcc6`,
+on an idle B200 at unlocked clocks, torch 2.13.0+cu130. Raw JSON, logs and the comparison
+script are in `agent_space/artifacts/remeasure_2026-09-01/` (`RESULTS.txt` is the summary;
+`analyze.py` regenerates it and also diffs against the originally recorded artifacts).
+
+```bash
+# from anywhere except the repo root -- the top-level flash_attn/__init__.py is FA2 and
+# shadows the editable flash_attn.cute install
+python agent_space/bench_hd64_2x2.py --sweep all --rounds 5 --out 2x2.json   # 9.2, 5
+BENCH_OUT=sustained.json python agent_space/bench_hd64_sustained.py all      # 9.1, 5
+python agent_space/sweep_warpsync.py --rounds 15 --iters 10 --out sweep.json # 8.3
+pytest tests/cute/test_hd64_split_pds_race.py                                # 7
+python agent_space/race_hd64_verify.py mutate                                # 7
+```
+
+Two things to know before trusting a re-run:
+
+- **Do not enable the disk JIT cache when the kernel is patched.** `split_P_dS` and
+  `warp_sync` are both in the compile key, so caching is safe for the arms above; a
+  temporary predicate added by hand is *not* in the key, and with
+  `FLASH_ATTENTION_CUTE_DSL_CACHE_ENABLED=1` every variant would load the first
+  variant's cubin and the results would look perfectly consistent and mean nothing. This
+  has cost one invalid run already (`WIP_next_steps.md`). The 2-CTA rows of §8.3 are
+  exactly this case.
+- **The 2-CTA rows of §8.3 do not run against the shipped kernel at all.** `warp_sync`
+  asserts off at 2-CTA, so `sweep_warpsync.py` reports them as `SKIP AssertionError` and
+  taking them requires the temporary second predicate described in §8.3 and §8.1.
+
+**Open item.** §8.3 finds hdim96 1-CTA to be a real win (+1.4% dense, +3.1% causal over
+six runs) that the default policy does not currently take. The gate tests cluster size,
+not shape, so this is a one-line policy change plus a correctness pass — not a kernel
+change. It has not been made.

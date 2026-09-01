@@ -309,9 +309,14 @@ mbarrier). On its own that roughly cancels what the earlier QK buys — see §5.
 ## 4. After, knob 2: `warp_sync` — per-warp signalling
 
 At every site where the compute warps *signal* a pipeline, the CTA-wide barrier is
-replaced by `sync_warp`. There are three such sites: the S release above, the P-commit /
-S_P-release + LSE release (`:3374-3392`), and the dS commit + dPsum release
-(`:3504-3518`):
+replaced by `sync_warp`. There are three such sites, and the thing to hold onto is that
+they do not all have the same *scope of validity*. Two of them are correct at any head dim
+and any cluster size; the third is correct at 1-CTA only. One flag drives all three, so the
+flag inherits the narrower constraint — that is the whole reason `warp_sync` is gated at
+all, and §8.1 and §8.3 are the two questions that fall out of it.
+
+**Group 1 — legal everywhere.** The P-commit / S_P-release + LSE release (`:3374-3392`),
+and the S release of §3 (`:3272-3282`) wherever the dealiased layout puts one there:
 
 ```python
 cute.arch.fence_view_async_tmem_store()
@@ -331,6 +336,8 @@ elif const_expr(not self.tile_hdim == 192):
 pipeline_LSE.consumer_release(consumer_state_LSE)
 ```
 
+**Group 2 — legal at 1-CTA only.** The dS commit + dPsum release (`:3504-3518`):
+
 ```python
 cute.arch.fence_view_async_shared()
 # The dS and dPsum mbarriers expect one arrival per compute warp
@@ -346,19 +353,43 @@ if const_expr(not (self.use_2cta_instrs and self.tile_hdim == 128)):
     producer_state_dS.advance()
 ```
 
-Why this is legal: each of those mbarriers expects one arrival per compute warp (§1), so
-the mbarrier *is* the cross-warp join. The barrier in front of it added nothing except
-forcing all eight warps to wait for the slowest before every signal. What `sync_warp`
-must still provide is per-warp: the warp's own stores are fenced and complete before its
-elected lane arrives. (`pipeline_LSE` / `pipeline_dPsum` elect internally in the DSL;
-the race test pins that.)
+Why any of this is legal: each of those mbarriers expects one arrival per compute warp
+(§1), so the mbarrier *is* the cross-warp join. The barrier in front of it added nothing
+except forcing all eight warps to wait for the slowest before every signal. What
+`sync_warp` must still provide is per-warp: the warp's own stores are fenced and complete
+before its elected lane arrives. (`pipeline_LSE` / `pipeline_dPsum` elect internally in
+the DSL; the race test pins that.)
+
+Why group 1 carries that argument to **any** configuration: the arrive counts are
+`len(compute_warp_ids) * cta_group_size` (§1), so "one arrival per compute warp" survives
+2-CTA rather than being an hdim-64 accident; the memory ordering comes from the explicit
+`fence_view_async_tmem_store` / `fence_view_async_shared` sitting in front, not from the
+barrier's implied CTA-scope fence; and the elected arrive is issued in both arms. Dropping
+the barrier there is a pure removal that cannot under-signal, at any head dim, at either
+cluster size.
+
+Why group 2 does **not** carry it past 1-CTA: at 2-CTA the dS tile also has to reach the
+peer CTA, and it gets there by one thread bulk-copying the whole `sdS_xchg` buffer — which
+all 256 compute threads wrote — into the peer's shared memory. A single-thread copy of
+data written by the other seven warps needs every warp's stores fenced *before that thread
+issues it*, which is a CTA-wide join by construction; `sync_warp` in warp 4 says nothing
+about warp 9's stores. §8.1 works through the mechanism. At 1-CTA there is no such copy —
+the consumer is the MMA warp via `pipeline_dS`, one arrival per warp like the rest — so the
+site is per-warp safe exactly when the cluster is one CTA.
+
+So the flag is asserted off at 2-CTA (`:186-190`), and the assert tests **cluster size,
+not shape** — the actual constraint. Widening it within 1-CTA is a performance question
+(§8.3, and the answer there is no longer uniformly "no"); enabling it at 2-CTA would be a
+correctness bug. The default arm resolves to `split_P_dS_eligible`, so in practice both
+groups are on together for 1-CTA hdim-64 128×128 and off everywhere else.
 
 Why the alias guards are *not* such a site: `make_tmem_copy` gives warp w lanes
 [32w, 32w+32) in both warpgroups, so warp w's P (dS) store lands under warp w+4's S (dP)
 read. That hazard is between two different warps, and `sync_warp` in warp w says nothing
-about warp w+4. So on the aliased layout the two alias guards stay CTA-wide and only
-the two signalling barriers become per-warp; on the dealiased layout the guards do not
-exist and the main loop runs with **no CTA-wide barrier at all**.
+about warp w+4. So on the aliased layout the two alias guards stay CTA-wide and only the
+two signalling sites that exist there — one from each group — become per-warp; on the
+dealiased layout the guards do not exist, the S release of group 1 appears as the third
+site, and the main loop runs with **no CTA-wide barrier at all**.
 
 ## 5. Ablation
 

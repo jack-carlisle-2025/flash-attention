@@ -1,0 +1,26 @@
+120 MHz, 142.50 W, 32
+s1k b64 32:32 dense      bf16  before=  564  after=  595  1.056x
+s1k b64 32:32 causal     bf16  before=  403  after=  421  1.044x
+s2k b32 32:32 dense      bf16  before=  659  after=  697  1.057x
+s2k b32 32:32 causal     bf16  before=  526  after=  555  1.055x
+s4k b16 32:32 dense      bf16  before=  715  after=  763  1.068x
+s4k b16 32:32 causal     bf16  before=  625  after=  663  1.061x
+s8k b8 32:32 dense      bf16  before=  748  after=  805  1.076x
+s8k b8 32:32 causal     bf16  before=  689  after=  736  1.068x
+s16k b4 32:32 dense      bf16  before=  768  after=  825  1.075x
+s16k b4 32:32 causal     bf16  before=  727  after=  780  1.073x
+s32k b2 32:32 dense      bf16  before=  778  after=  839  1.077x
+s32k b2 32:32 causal     bf16  before=  750  after=  810  1.080x
+s4k b16 32:8 dense      bf16  before=  764  after=  813  1.065x
+s4k b16 32:8 causal     bf16  before=  633  after=  686  1.083x
+s16k b4 32:8 dense      bf16  before=  842  after=  902  1.070x
+s16k b4 32:8 causal     bf16  before=  759  after=  839  1.105x
+s4k b16 32:32 dense  det bf16  before=  699  after=  696  0.996x
+s4k b16 32:32 causal det bf16  before=  601  after=  611  1.016x
+s16k b4 32:32 dense  det bf16  before=  758  after=  749  0.987x
+s16k b4 32:32 causal det bf16  before=  702  after=  711  1.012x
+s8k b8 32:32 dense      fp16  before=  731  after=  785  1.074x
+s8k b8 32:32 causal     fp16  before=  669  after=  721  1.077x
+1965 MHz, 205.81 W, 42
+BENCH_DONE
+[exited with code 0]

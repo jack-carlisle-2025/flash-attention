@@ -1,0 +1,19 @@
+config: s=1024 b=2 h=8 (deterministic, aliased layout) extra_env=''
+reference (all CTA barriers): OK
+  sync_warp at C     -> OK (bit-exact)
+  sync_warp at E     -> OK (bit-exact)
+  sync_warp at CE    -> OK (bit-exact)
+  sync_warp at B     -> OK (bit-exact)
+  sync_warp at D     -> OK (bit-exact)
+  sync_warp at BD    -> OK (bit-exact)
+  sync_warp at BE    -> OK (bit-exact)
+  sync_warp at DE    -> OK (bit-exact)
+  sync_warp at BC    -> OK (bit-exact)
+  sync_warp at CD    -> WRONG (66431 elems, max 0.1758)
+  sync_warp at BCD   -> WRONG (366576 elems, max 0.1602)
+  sync_warp at BCE   -> OK (bit-exact)
+  sync_warp at BDE   -> OK (bit-exact)
+  sync_warp at CDE   -> WRONG (89411 elems, max 0.07776)
+  sync_warp at BCDE  -> WRONG (101330 elems, max 0.08032)
+
+[exited with code 0]

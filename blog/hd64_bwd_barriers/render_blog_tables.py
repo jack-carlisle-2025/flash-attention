@@ -1,4 +1,4 @@
-"""Render the perf tables for blog_hd64_bwd.md from data/bench_sustained_run1.json.
+"""Render the perf tables for blog_hd64_bwd.md from the benchmark JSON in data/.
 
 Usage: python render_blog_tables.py > blog_tables.md
 TFLOP/s as in bench_hd64_sustained.py: bwd = 2.5x the fwd attended-area FLOPs
@@ -7,7 +7,8 @@ TFLOP/s as in bench_hd64_sustained.py: bwd = 2.5x the fwd attended-area FLOPs
 import json, sys
 PEAK = 2250.0  # TFLOP/s, B200 dense (no sparsity), bf16/fp16
 
-rows = json.load(open("data/bench_sustained_run1.json"))
+rows = json.load(open("data/bench_sustained_run1.json"))          # hdim 64, all arms
+rows128 = json.load(open("data/bench_hd128_run1.json"))           # hdim 128, baseline arm
 
 def shape(r):
     return f"b{r['b']} s{r['s']//1024}k h32:{r['hkv']}"
@@ -22,15 +23,13 @@ def pct(tf):
 def is_mha(r): return r["hkv"] == 32 and not r["det"] and dt(r) == "bfloat16"
 
 out = []
-# ---- Table 1: hdim 128 baseline (SKELETON: no B200 hdim-128 data on this branch)
+# ---- Table 1: hdim 128 baseline (2-CTA kernel; the knobs are inert there)
 out.append("### Table 1 — hdim 128 backward, baseline (B200, bf16, 64k tokens/call)\n")
-out.append("<!-- TODO: measure on B200. Run bench_hd64_sustained.py with D=128 (2-CTA kernel), "
-           "same shapes as Table 2, baseline arm only. -->\n")
 out.append(f"| shape | mode | TFLOP/s | % of {PEAK:.0f} peak |")
 out.append("|---|---|--:|--:|")
-for s, b in [(4, 16), (8, 8), (16, 4), (32, 2)]:
-    for m in ("dense", "causal"):
-        out.append(f"| b{b} s{s}k h32:32 | {m} | TODO | TODO |")
+for r in rows128:
+    tf = r["tflops"]["baseline"]
+    out.append(f"| {shape(r)} | {mode(r)} | {tf:.0f} | {pct(tf)} |")
 out.append("")
 
 # ---- Table 2: hdim 64 baseline, same shapes

@@ -126,12 +126,12 @@ series_ab = [("dealias", "dedicated TMEM slots only"), ("warpsync", "per-warp si
 def groups_ab(causal):
     return [(label(r), {k: r["tflops"][k] / r["tflops"]["baseline"] for k in ("dealias", "warpsync", "both")})
             for r in pick(causal, smin=4096)]
-yt2 = [0.95, 1.00, 1.05, 1.10]
+yt2 = [1.00, 1.05, 1.10, 1.15]
 figure("results_ablation",
        "Ablation: speed-up over baseline, hdim 64 MHA bf16, 64k tokens per call",
-       [dict(title="non-causal", groups=groups_ab(False), series=series_ab, ymin=0.94, ymax=1.12,
+       [dict(title="non-causal", groups=groups_ab(False), series=series_ab, ymin=0.98, ymax=1.18,
              yticks=yt2, fmt=lambda v: f"{v:.2f}x", ylab="speed-up", ref_line=1.0),
-        dict(title="causal", groups=groups_ab(True), series=series_ab, ymin=0.94, ymax=1.12,
+        dict(title="causal", groups=groups_ab(True), series=series_ab, ymin=0.98, ymax=1.18,
              yticks=yt2, fmt=lambda v: f"{v:.2f}x", ylab="speed-up", ref_line=1.0)],
        series_ab, w=400)
 print("wrote figures/results_before_after.{svg,png} figures/results_ablation.{svg,png}")

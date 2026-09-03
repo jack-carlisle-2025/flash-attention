@@ -1,6 +1,8 @@
 # Optimization Diaries #1: Removing the CTA-wide barriers from the FlashAttention-4 hdim-64 backward
 
-*Jack Carlisle. Measured on an NVIDIA B200 with `flash-attn-4` at commit `b32fcc60`
+*Jack Carlisle. Measured 2026-09-03 on an NVIDIA B200 at unlocked clocks (driver
+595.71.05, torch 2.13.0+cu130, nvidia-cutlass-dsl 4.6.2, quack-kernels 0.6.4) with
+`flash-attn-4` at the kernel of commit `b32fcc60`
 (PR [#2804](https://github.com/Dao-AILab/flash-attention/pull/2804)), bf16 unless stated.*
 
 ## Introduction
@@ -10,15 +12,16 @@ In this post we will be considering the backward pass of
 (FA4), written in CuTe DSL for NVIDIA Blackwell GPUs. The backward pass consists of three
 kernels: preprocess, main, and postprocess. The main kernel does almost all of the work, and
 we will refer to this main kernel as "FA4 backward" from here on out. At head
-dimension 128, FA4 backward is highly performant, achieving **TODO TFLOP/s (TODO% of peak)** <!-- TODO: measure on B200, bench_hd64_sustained.py with D=128, baseline arm, b2 s32k h32:32 dense; see blog_tables.md Table 1 -->. At head dimension 64 the same kernel achieves only
-**27–33% of the 2250 TFLOP/s dense peak** on the same shapes. This indicates that there is plenty
+dimension 128, FA4 backward is highly performant, achieving **1237 TFLOP/s (55% of peak)**.
+At head dimension 64 the same kernel achieves only
+**26–32% of the 2250 TFLOP/s dense peak** on the same shapes. This indicates that there is plenty
 of room for improvement in the hdim 64 case. We will describe a small but substantial
 optimization which improves the FA4 backward performance in this case.
 
 Our optimization involves the removal of all CTA-wide barriers from the backward main
-loop at head dimension 64. This is achieved by using the free TMEM that is available only in the hdim 64 case to dealias P and dS from S. By doing this, we remove a potential cross-warp hazard, and can ensure correctness of the kernel with warp-wide syncs, rather than CTA-wide syncs. The result is a speed-up of **1.05–1.09× on every non-deterministic hdim-64
-shape** we measured, taking long-sequence dense attention from 752 to 820 TFLOP/s and
-grouped-query attention to **882 TFLOP/s (39% of peak)**, with gradients bit-identical to
+loop at head dimension 64. This is achieved by using the free TMEM that is available only in the hdim 64 case to dealias P and dS from S. By doing this, we remove a potential cross-warp hazard, and can ensure correctness of the kernel with warp-wide syncs, rather than CTA-wide syncs. The result is a speed-up of **1.06–1.15× on every non-deterministic hdim-64
+shape** we measured, taking long-sequence dense attention from 731 to 841 TFLOP/s and
+grouped-query attention to **903 TFLOP/s (40% of peak)**, with gradients bit-identical to
 the original kernel. The code is in
 [`flash_bwd_sm100.py`](https://github.com/Dao-AILab/flash-attention/blob/main/flash_attn/cute/flash_bwd_sm100.py),
 behind the constructor knobs `split_P_dS` and `warp_sync`.
@@ -204,10 +207,11 @@ And the MMA warp may issue QK_{t+1} before it waits for PV_t, since the two now 
 different columns. Its trip becomes `QK_{t+1}, PV_t, dK_t, dQ_t, dP_{t+1}`: the next S tile
 is computed under the current softmax instead of after it.
 
-On its own this step is roughly neutral (Figure 7). The earlier QK does not shorten the
-critical path — the compute warps *are* the critical path, and S_{t+1} was ready in time
-before — and it costs a second handshake per tile. Its value is that it makes the second
-step complete.
+On its own this step buys only about 2% on dense shapes and 3–4% on causal ones
+(Figure 7) — a small fraction of what the pair is worth. The earlier QK does not shorten
+the critical path — the compute warps *are* the critical path, and S_{t+1} was ready in
+time before — and it costs a second handshake per tile, which eats most of what removing
+the two alias guards gives back. Its value is that it makes the second step legal.
 
 ### Step 2: per-warp signalling
 
@@ -261,41 +265,55 @@ backward as 2.5× the forward's attended-area FLOPs.
 *Figure 6. FA4 backward at hdim 64 before and after, B200, bf16. The right axis is the
 fraction of the 2250 TFLOP/s dense peak.*
 
-Every non-deterministic configuration improves by 5–9%, and the gain grows with sequence
-length. Long-sequence dense multi-head attention goes from 752 to 820 TFLOP/s (1.091×);
-grouped-query attention with 32:8 heads reaches 882 TFLOP/s non-causal and 805 TFLOP/s
-causal (1.079× and 1.091×); fp16 behaves like bf16 (1.076×). A wider sweep of 124
+Every configuration measured improves by 6–15%, deterministic ones included, and the
+gain grows with sequence length. Long-sequence dense multi-head attention goes from 731
+to 841 TFLOP/s (1.150×); grouped-query attention with 32:8 heads reaches 903 TFLOP/s
+non-causal and 842 TFLOP/s causal (1.075× and 1.123×); fp16 behaves like bf16 (1.131×). A wider sweep of 124
 configurations — sequence lengths 512 to 32k, MHA/GQA/MQA, dense, causal, local and
 variable-length, both dtypes, deterministic and not — gives a geometric-mean speed-up of
-**1.108× non-deterministic** with a worst cell of 0.990×.
+**1.129× non-deterministic**, with a worst non-deterministic cell of 1.023× and no cell
+anywhere in the grid below 0.99×.
 
 | shape (64k tokens) | mode | before, TFLOP/s | after, TFLOP/s | speed-up |
 |---|---|--:|--:|--:|
-| b2 s32k h32:32 | dense | 752 | 820 | 1.091× |
-| b2 s32k h32:32 | causal | 722 | 784 | 1.086× |
-| b4 s16k h32:8 | dense | 818 | 882 | 1.079× |
-| b4 s16k h32:8 | causal | 738 | 805 | 1.091× |
-| b8 s8k h32:32 fp16 | dense | 710 | 764 | 1.076× |
-| b4 s16k h32:32 | dense, deterministic | 734 | 741 | 1.009× |
+| b2 s32k h32:32 | dense | 731 | 841 | 1.150× |
+| b2 s32k h32:32 | causal | 705 | 808 | 1.147× |
+| b4 s16k h32:8 | dense | 840 | 903 | 1.075× |
+| b4 s16k h32:8 | causal | 750 | 842 | 1.123× |
+| b8 s8k h32:32 fp16 | dense | 692 | 782 | 1.131× |
+| b4 s16k h32:32 | dense, deterministic | 709 | 774 | 1.091× |
+| b4 s16k h32:32 | causal, deterministic | 664 | 725 | 1.093× |
 
-The ablation in Figure 7 is the mechanism in numbers. Dedicated slots alone are neutral
-to slightly negative: the extra handshake costs about what the earlier QK buys. Per-warp
-signalling alone is worth about 6% on dense attention and almost nothing on causal,
-because the two alias guards inside the per-stage loops have to stay. Together the two
-changes are worth 7–9% everywhere.
+The ablation in Figure 7 is the mechanism in numbers, and it is the clearest evidence
+that the two changes are one change. Dedicated slots alone are worth about 2% on dense
+and 3–4% on causal: the extra handshake gives back most of what the earlier QK buys.
+Per-warp signalling alone is worth 8–9% on dense attention and essentially nothing on
+causal (1.00–1.01×), because the two alias guards inside the per-stage loops have to
+stay, and those loops are shortest on causal shapes. Neither arm alone predicts the
+pair: together the two changes are worth 13–15% on dense and 11–15% on causal — on
+causal shapes a step worth 3% and a step worth 0% combine into one worth 11–15%.
 
 ![ablation](figures/results_ablation.svg)
 
 *Figure 7. Speed-up over baseline for each change alone and for both together.*
 
-**Deterministic mode.** With `deterministic=True` the kernel is paced by something these
-changes do not touch. Each CTA's reduce warps wait on a semaphore for the previous KV
-tile's add into the dQ accumulator, so the tile loop advances at the speed of that serial
-chain, and the wait propagates back through the single dQ TMEM slot to the MMA and compute
-warps. Shortening the compute path only recovers whatever slack there was — the 1–2% in
-the deterministic rows. For deterministic *and* causal runs the default therefore keeps
-the aliased layout and takes only the per-warp signalling: the two layouts are within 2%
-of each other there, and the aliased one has no cell below 0.995×.
+**Deterministic mode.** With `deterministic=True` the kernel is partly paced by something
+these changes do not touch. Each CTA's reduce warps wait on a semaphore for the previous
+KV tile's add into the dQ accumulator, so the tile loop advances at the speed of that
+serial chain, and the wait propagates back through the single dQ TMEM slot to the MMA and
+compute warps. That chain caps the gain — over the 124-configuration sweep the
+deterministic half improves by a geometric-mean 1.050× against 1.129× for the
+non-deterministic half — but it does not erase it: the deterministic rows of Table 3 pick
+up 7–9%, so the serial add is not the only thing those tile loops wait on.
+
+Getting that number required retiring a default. The kernel used to exclude deterministic
+causal runs from the dedicated-slot layout, on the reasoning above plus a measurement in
+which the two layouts came out within 2% of each other there. On the toolchain in the
+byline they are about 3.5% apart — over the 30 deterministic causal cells of the sweep the
+dealiased layout is 1.050× baseline against 1.015× for the aliased one, worst cell 1.003×
+— so the carve-out is gone and both knobs are now on wherever they are legal. The
+deterministic causal rows above are the ones that changed: 1.01× under the old default,
+1.07–1.09× under the new one.
 
 **Correctness.** Neither change alters arithmetic or reduction order, so under
 `deterministic=True` the gradients are bit-identical to the original kernel for every
@@ -313,8 +331,8 @@ with the barriers removed and checking that the test suite catches it.
 Spending 128 idle TMEM columns bought back two barriers that no amount of clever
 synchronization could have removed, and once those were gone the remaining two turned out
 to guard nothing the `mbarrier`s behind them did not already guarantee. The hdim-64 FA4
-backward now runs its main loop without a single CTA-wide barrier, 5–9% faster across
-the board and up to 882 TFLOP/s, with bit-identical gradients.
+backward now runs its main loop without a single CTA-wide barrier, 6–15% faster on every
+shape we measured and up to 903 TFLOP/s, with bit-identical gradients.
 
 Three things from this entry transfer beyond FlashAttention.
 
@@ -323,13 +341,18 @@ Three things from this entry transfer beyond FlashAttention.
 - **A barrier is a claim; check what it guards.** Writing down, for every barrier, the
   specific hazard it protects is what separated the two that were load-bearing from the
   two that were redundant — and showed how to make the load-bearing ones unnecessary.
-- **Changes that only work together look useless alone.** Measured one at a time, the two
-  steps were ≈0.96–1.0× and ≈1.01–1.07×; together they are ≈1.07–1.09×. A 2×2 ablation is cheap, and it
-  would have been easy to stop after the first arm came back flat.
+- **Changes that only work together look useless alone.** Measured one at a time on
+  causal shapes, the two steps were ≈1.03× and ≈1.00×; together they are ≈1.11–1.15×.
+  A 2×2 ablation is cheap, and it would have been easy to stop after the first arm came
+  back nearly flat.
 
-The deterministic rows are the reminder inside the same PR: know what is pacing the kernel
-before speeding something up, because a shorter path off the critical chain buys nothing.
-The next entry in this series picks up that thread.
+The deterministic rows are the reminder inside the same PR, twice over. Know what is
+pacing the kernel before speeding something up: a serial chain the change does not touch
+caps what a shorter compute path can return, to 1.05× here rather than 1.13×. And a
+default tuned to one measurement is a claim with an expiry date — the carve-out that
+reasoning justified was still in the kernel, costing 5% on those shapes, until this
+post's numbers were re-taken on a newer toolchain. The next entry in this series picks
+up that thread.
 
 ## Appendix A: why not the 2-CTA kernels?
 
@@ -355,5 +378,9 @@ median is reported. Both knobs are part of the JIT cache key, so the arms are di
 compiled kernels selectable through `_flash_attn_bwd(split_P_dS=..., warp_sync=...)`. The
 124-configuration sweep uses `do_bench` with 5 ms warm-up and 10 ms of measurement over
 five interleaved rounds, and every arm is gated bit-exact against baseline on the 62
-deterministic configurations. Tables regenerate from `data/bench_sustained_run1.json`
-via `render_blog_tables.py`, figures via `render_blog_figures.py`.
+deterministic configurations. Table 1 uses `bench_hd128_sustained.py`, the same script
+with `D = 128` and the baseline arm only; at hdim 128 the two knobs are inert, so every
+arm compiles the same 2-CTA kernel. Tables regenerate from
+`data/bench_sustained_run1.json` and `data/bench_hd128_run1.json` via
+`render_blog_tables.py`, figures via `render_blog_figures.py`. Every run was made twice;
+the two runs agree to within 1% on every cell, and the post quotes run 1.

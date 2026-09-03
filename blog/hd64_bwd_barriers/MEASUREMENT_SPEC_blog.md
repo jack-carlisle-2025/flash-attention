@@ -1,95 +1,74 @@
-# Measurement spec — remaining data for blog_hd64_bwd.md
+# Measurement record — blog_hd64_bwd.md
 
-Everything in the blog post is already measured **except the hdim-128 baseline numbers**
-(Table 1 in `blog_tables.md`, and one sentence in the intro that quotes its best cell).
-This file specifies exactly what to run and what to report back.
+**Status: all published numbers measured.** This file was originally a request for the
+one missing table (hdim-128 baseline, Table 1). That measurement was taken on
+2026-09-03, at the same time as a full re-measurement of Tables 2, 3 and 4, and the
+spec below is kept as the definition of the protocol rather than as an open request.
 
-## What is needed
+## What is published, and where it comes from
 
-FA4 backward **main kernel** throughput at **head dimension 128** (the shipped 2-CTA
-kernel, unmodified — no knobs), to fill this table:
+| table | data file | arms | script |
+|---|---|---|---|
+| 1 — hdim 128 baseline | `data/bench_hd128_run{1,2}.json` | baseline only | `bench_hd128_sustained.py` |
+| 2 — hdim 64 baseline | `data/bench_sustained_run{1,2}.json` | baseline column | `bench_hd64_sustained.py` |
+| 3 — hdim 64 before/after | `data/bench_sustained_run{1,2}.json` | baseline vs default | `bench_hd64_sustained.py` |
+| 4 — ablation | `data/bench_sustained_run{1,2}.json` | all five | `bench_hd64_sustained.py` |
 
-| # | shape (b, s, h_q:h_kv) | mask | dtype | deterministic |
-|--:|---|---|---|---|
-| 1 | b16 s4096 h32:32 | dense (non-causal) | bf16 | no |
-| 2 | b16 s4096 h32:32 | causal | bf16 | no |
-| 3 | b8 s8192 h32:32 | dense | bf16 | no |
-| 4 | b8 s8192 h32:32 | causal | bf16 | no |
-| 5 | b4 s16384 h32:32 | dense | bf16 | no |
-| 6 | b4 s16384 h32:32 | causal | bf16 | no |
-| 7 | b2 s32768 h32:32 | dense | bf16 | no |
-| 8 | b2 s32768 h32:32 | causal | bf16 | no |
+The post quotes run 1 throughout; run 2 is an independent repeat and agrees to within 1%
+on every cell. The hdim-64 runs in `data/` are the post-policy ones
+(`bench_sustained_newdefault_run{1,2}.json` in the artifacts directory): the
+deterministic-causal default flipped to `split_P_dS=True` as a result of this
+measurement, which changes the `default` arm the before/after table reports. Raw logs, driver script and environment block:
+`agent_space/artifacts/remeasure_2026-09-03/`.
 
-Every config is 64k tokens per call, 32 query heads, head_dim=128, standard (non-varlen)
-layout, no windowing/softcap/score_mod. These are deliberately the same shapes as the
-hdim-64 Tables 2/3 so the intro's hdim-128-vs-64 comparison is apples-to-apples.
+## Environment
 
-## Environment (must match the rest of the blog's numbers)
-
-- NVIDIA **B200**, unlocked clocks (do not `nvidia-smi -lgc`).
-- Repo at commit **b32fcc60** (branch `hd64-bwd-split-tmem-audit`); bf16 inputs.
-- Timing only the backward main+pre/postprocess call path via
-  `flash_attn.cute.interface._flash_attn_bwd` (forward run once outside the timed region
-  to produce `out`/`lse`), exactly as in `bench_hd64_sustained.py` (in this directory).
-- Please record alongside the results: GPU name from `nvidia-smi`, driver version,
-  power cap, torch version, `nvidia-cutlass-dsl` version, and the commit hash actually
-  benchmarked.
+- NVIDIA **B200**, unlocked clocks (no `nvidia-smi -lgc`), 1000 W cap, sole process on the GPU.
+- Driver 595.71.05, ptxas 13.1.115, torch 2.13.0+cu130, `nvidia-cutlass-dsl` 4.6.2,
+  `quack-kernels` 0.6.4, Python 3.11.15.
+- Repo at `20ddb55`, whose `flash_attn/` tree is byte-identical to the spec commit
+  `b32fcc60`; bf16 inputs unless a row says fp16.
+- Timing only the backward call path via `flash_attn.cute.interface._flash_attn_bwd`
+  (the forward runs once outside the timed region to produce `out`/`lse`).
 
 ## Method (sustained-load protocol — Appendix B of the post)
 
-Use `bench_hd64_sustained.py` (in this directory) with two edits:
+Back-to-back call trains of ~1 s with per-iteration CUDA events, the first iteration of
+each train dropped, 4 rounds with a rotating arm order, **median** of all kept iteration
+times. Deliberately *not* bursty `do_bench`-style 5/10 ms windows: on a power-capped part
+those credit boost headroom unevenly between arms.
 
-1. `D = 64` → `D = 128` (line 25).
-2. Replace the `CFG` block with only the 8 configs above, i.e. keep just the MHA/bf16
-   loop restricted to `[(4096,16),(8192,8),(16384,4),(32768,2)]`.
+Inputs: `torch.randn`, seed 3, `(b, s, h, D)` layout, contiguous. Every configuration is
+64k tokens per call with 32 query heads. Deterministic configurations are gated
+bit-exact against baseline before they are timed.
 
-Run the **baseline arm only** (`python bench_hd64_sustained.py baseline`). At hdim 128
-the `split_P_dS`/`warp_sync` knobs are inert (2-CTA path), so any arm compiles the same
-kernel; "baseline" keeps the JSON schema consistent.
+Table 1's eight configurations are MHA bf16, dense and causal, at
+`(s, b) = (4096,16), (8192,8), (16384,4), (32768,2)` — deliberately the same shapes as
+Tables 2/3 so the intro's hdim-128-vs-64 comparison is apples-to-apples. At hdim 128 the
+`split_P_dS` / `warp_sync` knobs are inert (2-CTA path), so every arm compiles the same
+kernel; the run uses the `baseline` arm to keep the JSON schema consistent.
 
-Protocol the script implements (for reference / if reimplementing elsewhere):
-back-to-back call trains of ~1 s with per-iteration CUDA events, first iteration of each
-train dropped, 4 rounds, **median** of all kept iteration times. Do **not** use bursty
-`do_bench`-style 5/10 ms windows — on a power-capped part they credit boost headroom
-unevenly, and all existing table numbers used the sustained protocol.
-
-Inputs: `torch.randn`, seed 3, `(b, s, h, 128)` layout, contiguous, as in the script.
-
-## FLOP convention (must match, or the tables will disagree)
-
-TFLOP/s = FLOPs / median_time, with
+## FLOP convention
 
 ```
-FLOPs = 2.5 × 2 · b · h_q · s · s_attended · (2·D)     # D = 128
+FLOPs = 2.5 x 2 * b * h_q * s * s_attended * (2*D)
 s_attended = s        (dense)
-           = s / 2    (causal — the s/2 approximation, same as all existing numbers)
+           = s / 2    (causal -- the s/2 approximation)
 ```
 
-i.e. backward counted as 2.5× the forward's attended-area FLOPs. **% of peak** is
-against the same **2250 TFLOP/s** bf16 dense reference used everywhere in the post
-(do not switch to a causal-adjusted or hdim-specific peak).
+i.e. the backward counted as 2.5x the forward's attended-area FLOPs. **% of peak** is
+against **2250 TFLOP/s** (B200 bf16 dense, no sparsity) everywhere in the post, including
+the hdim-128 rows.
 
-## What to report back
+## Sanity checks applied to the hdim-128 numbers
 
-For each of the 8 rows: **median ms per call** and **TFLOP/s** (1 decimal or integer,
-either fine — the tables round to integers). Ideally just send the JSON the script
-writes (`BENCH_OUT=... python ...`), plus the environment block above. I will fill in:
+All four passed on both runs:
 
-- `blog_tables.md` Table 1 (TFLOP/s + % of 2250 peak per row), and
-- the intro sentence "At head dimension 128, FA4 backward is highly performant,
-  achieving **X TFLOP/s (Y% of peak)**" — this uses the **b2 s32k dense** cell
-  (row 7), the same shape the hdim-64 headline numbers quote.
+- Every hdim-128 cell is well above its hdim-64 counterpart (1.52x-1.69x).
+- Causal is below dense in TFLOP/s at the same shape, under this FLOP convention.
+- Dense TFLOP/s increases monotonically with sequence length (1086 -> 1166 -> 1210 -> 1237).
+- Run 1 and run 2 agree to within 0.5%.
 
-## Sanity checks before accepting the numbers
-
-- The first call of each config compiles; make sure compile time is outside the timed
-  region (the script's warm-up handles this).
-- No other process on the GPU (`nvidia-smi`); pick a free device with
-  `CUDA_VISIBLE_DEVICES` if needed.
-- Expected ballpark: well above the hdim-64 baseline (752 TFLOP/s at b2 s32k dense, run 1 of 2026-09-01) —
-  plausibly 1300–1800 TFLOP/s dense. If a dense cell comes back *below* its hdim-64
-  counterpart, something is off (wrong kernel path, locked clocks, contention) — flag
-  it rather than report it.
-- Causal should be lower in TFLOP/s than dense for the same shape under this FLOP
-  convention; dense TFLOP/s should increase monotonically with s. Deviations worth a
-  re-run.
+The original spec guessed the hdim-128 result would land at 1300-1800 TFLOP/s; it came in
+at 1086-1237 dense. The guess was not a measurement, and the checks above are the ones
+that matter.

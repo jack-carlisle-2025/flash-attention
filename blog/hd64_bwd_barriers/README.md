@@ -19,8 +19,9 @@ Source for the blog post and everything needed to regenerate its numbers.
 - `render_blog_tables.py` / `render_blog_figures.py` — regenerate `blog_tables.md` and `figures/results_*` from the data.
 - `render_tmem_figs.py` / `render_loop_figs.py` — schematic figures (TMEM layouts).
 - `render_trace_figs.py` — measured main-loop timelines (`figures/trace_*`) from the in-kernel
-  traces in `data/trace/` (captured 2026-09-01 with the `trace=True` kernel build on branch
-  `hd64-bwd-iket-trace`; see `AI/IKET_TRACE.md` there).
+  traces in `data/trace/` (captured 2026-09-03 with the `trace=True` kernel build on branch
+  `hd64-bwd-iket-trace`, commit f1354aa1, which also emits an event at each alias guard so
+  every compute-wide barrier is drawn; see `AI/IKET_TRACE.md` there).
 - `figures/` — rendered SVG/PNG; `figures/manim/` holds the manim versions of the TMEM figures.
 
 Regenerate:

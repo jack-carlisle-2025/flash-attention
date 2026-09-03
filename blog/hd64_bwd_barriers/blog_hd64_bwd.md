@@ -18,20 +18,14 @@ At head dimension 64 the same kernel achieves only
 of room for improvement in the hdim 64 case. We will describe a small but substantial
 optimization which improves the FA4 backward performance in this case.
 
-Our optimization uses the quarter of tensor memory (TMEM) that is idle only in the hdim
-64 case to give the bf16 tiles P and dS their own slots, instead of writing them over the
-fp32 accumulators S and dP they are computed from. Dealiasing removes a cross-warp hazard
-in the compute warps, and with it the two *compute-wide* barriers, which we call *alias
-guards*, that the baseline kernel needs to protect against it. By compute-wide we mean a
-named barrier that joins all eight compute warps, 256 threads, but not the load, MMA or
-reduce warps of the CTA. It also frees the MMA warp to issue
-the next tile's S GEMM under the current tile's softmax rather than after it. Once the
-alias guards are gone, the compute-wide barriers that remain in the loop can be replaced by
-per-warp syncs, leaving a main loop with **no compute-wide barrier at all**. The result is a
-speed-up of **1.06–1.15× on every non-deterministic hdim-64 shape** we measured, taking
-long-sequence dense attention from 731 to 841 TFLOP/s and grouped-query attention to
-**903 TFLOP/s (40% of peak)**, with gradients bit-identical to the original kernel. The
-code is in
+At hdim 64 a quarter of the SM's tensor memory sits idle. We use it to give two
+intermediate tiles their own storage instead of writing them over the accumulators they
+are computed from. That removes a hazard between warps, and with it every barrier in the
+main loop that made all eight compute warps wait for each other. It also lets the tensor
+core start the next tile's first GEMM while the current tile's softmax is still running.
+The result is a speed-up of **1.06–1.15× on every non-deterministic hdim-64 shape** we
+measured, up to **903 TFLOP/s (40% of peak)**, with gradients bit-identical to the
+original kernel. The code is in
 [`flash_bwd_sm100.py`](https://github.com/Dao-AILab/flash-attention/blob/main/flash_attn/cute/flash_bwd_sm100.py),
 behind the constructor knob `split_P_dS`.
 
@@ -117,8 +111,9 @@ If P is stored over S, warp 5's P store lands in lanes [32, 64), columns [0, 64)
 where warp 9 may still be loading its S. A hazard between two different warps cannot be
 fenced by either warp alone: every warp must have finished loading S before any warp
 stores P. We call this an **alias guard**; there is one for P over S and one for dS over
-dP, and each is a compute-wide barrier. The P guard runs once per tile; the dS guard sits
-inside the two-stage dS loop and runs once per stage:
+dP. Each is a **compute-wide barrier**: a named barrier that joins all eight compute warps
+(256 threads) but none of the CTA's other warps. The P guard runs once per tile; the dS
+guard sits inside the two-stage dS loop and runs once per stage:
 
 ```python
 cute.arch.fence_view_async_tmem_load()
@@ -155,6 +150,12 @@ There are two more compute-wide barriers per tile, one in front of each of the t
 compute warps send after their stores. Unlike the alias guards they protect no cross-warp
 hazard, and we return to them briefly at the end of the next section. That is four barrier
 sites, and five compute-wide barriers executed per tile.
+
+The timelines in this post come from an instrumented build of the same kernel, off by
+default, in which each traced site stores one `clock64()` sample per (CTA, warp, trip) to
+global memory at a cost of roughly 30–50 cycles. Traces cover b1 h1 s1024 d64 bf16
+non-causal, 8 CTAs × 8 trips; the aggregates quoted in captions are medians over all 56
+complete tiles, and each figure draws the tile closest to those medians.
 
 ![baseline trace](figures/trace_baseline.svg)
 
@@ -221,30 +222,30 @@ dense shapes and 3–4% on causal ones. The earlier QK does not shorten the crit
 because the compute warps *are* the critical path and S_{t+1} was ready in time before;
 the gain is the two alias guards, less the second handshake.
 
-**The remaining barriers.** With the alias guards gone, every compute-wide barrier left in
-the loop sits in front of an `mbarrier` signal: before the new S release, before the P
-commit and before the dS commit. Each of those `mbarrier`s already expects one arrival from
-every compute warp. They guard no cross-warp hazard, only that each warp's own stores are
-fenced before it arrives, which a `sync_warp` inside the warp provides. Replacing them
-(constructor knob `warp_sync`) leaves the main loop with **no compute-wide barrier at all**,
-and lets the eight warps drift apart through the softmax and dS section instead of
-lock-stepping through it. This substitution is only legal once the alias guards are gone:
-`sync_warp` in warp *w* says nothing about warp *w*+4. The results below are measured with
-both in place; we do not dwell on the second, since it is the dealiasing that makes it
-possible.
+**The remaining barriers.** Three compute-wide barriers are left, one in front of each
+signal the compute warps send to the MMA warp. None of them protects a hazard between
+warps. Each only makes sure a warp's own stores have landed before that warp signals, and
+a sync within the warp does that just as well. Replacing them (constructor knob
+`warp_sync`) leaves the main loop with **no compute-wide barrier at all**, and the eight
+warps are free to drift apart through the softmax and dS sections. This is only legal
+once the alias guards are gone, since a warp-local sync says nothing about the warp
+sharing its lanes. The results below are measured with both changes in place.
 
 ![shipped trace](figures/trace_both.svg)
 
 *Figure 5. The same tile in the shipped kernel, same scale. QK for the next tile now
 issues in the middle of the softmax, and the eight warps drift freely, since nothing in the
-loop makes them wait for each other. The tile is 18% shorter (median over 56 tiles).*
+loop makes them wait for each other. The tile is 19% shorter (median over 56 tiles).*
 
 ## Results
 
-We measure under sustained load: back-to-back trains of calls with per-iteration CUDA
-events, arms interleaved in rotating order, median reported (Appendix B). Every
-configuration processes 64k tokens per call with 32 query heads; TFLOP/s count the
-backward as 2.5× the forward's attended-area FLOPs.
+All numbers are from a B200 under sustained load: each variant runs as a long train of
+back-to-back calls, the variants take turns, and we report the median. Every
+configuration processes 64k tokens per call with 32 query heads, and TFLOP/s count the
+backward as 2.5× the forward's FLOPs. Every variant is checked bit-exact against the
+baseline in deterministic mode (the race audit is in
+[`AI/RACE_AUDIT_HD64_SPLIT_PDS.md`](https://github.com/jack-carlisle-2025/flash-attention/blob/hd64-bwd-split-tmem-audit/AI/RACE_AUDIT_HD64_SPLIT_PDS.md)).
+Scripts and raw data are alongside the post in `blog/hd64_bwd_barriers/`.
 
 ![before vs after](figures/results_before_after.svg)
 
@@ -290,37 +291,21 @@ under the softmax, and the warps begin to drift within it. But their S releases 
 line up, their signal P sections end together, and their dS sections start together: those
 are the three compute-wide barriers this arm keeps (red dashed lines), one in front of each
 `mbarrier` signal.
-The tile is under 3% shorter, because the warps still wait for the slowest three times per
+The tile is about 5% shorter, because the warps still wait for the slowest three times per
 tile.*
 
-**Deterministic mode.** With `deterministic=True` the kernel is partly paced by something
-these changes do not touch. Each CTA's reduce warps wait on a semaphore for the previous
-KV tile's add into the dQ accumulator, so the tile loop advances at the speed of that
-serial chain, and the wait propagates back through the single dQ TMEM slot to the MMA and
-compute warps. That chain caps the gain — over the 124-configuration sweep the
-deterministic half improves by a geometric-mean 1.050× against 1.129× for the
-non-deterministic half — but it does not erase it: the deterministic rows of Table 3 pick
-up 7–9%, so the serial add is not the only thing those tile loops wait on.
+**Deterministic mode.** In deterministic mode the kernel is partly paced by something
+these changes do not touch. Each CTA must wait for the previous KV tile's add into the dQ
+accumulator before making its own, and that serial chain sets the pace of the tile loop.
+It caps the gain rather than erasing it: the deterministic half of the sweep improves by
+1.05× against 1.13× for the rest, and the deterministic rows of the table above still
+pick up 9%.
 
-Getting that number required retiring a default. The kernel used to exclude deterministic
-causal runs from the dedicated-slot layout, on the reasoning above plus a measurement in
-which the two layouts came out within 2% of each other there. On the toolchain in the
-byline they are about 3.5% apart — over the 30 deterministic causal cells of the sweep the
-dealiased layout is 1.050× baseline against 1.015× for the aliased one, worst cell 1.003×
-— so the carve-out is gone and both knobs are now on wherever they are legal. The
-deterministic causal rows above are the ones that changed: 1.01× under the old default,
-1.07–1.09× under the new one.
-
-**Correctness.** Neither change alters arithmetic or reduction order, so under
-`deterministic=True` the gradients are bit-identical to the original kernel for every
-combination of the two knobs, and we gate every benchmark arm on that. The race audit
-([`AI/RACE_AUDIT_HD64_SPLIT_PDS.md`](https://github.com/jack-carlisle-2025/flash-attention/blob/hd64-bwd-split-tmem-audit/AI/RACE_AUDIT_HD64_SPLIT_PDS.md))
-works on three levels: by construction, enumerating every TMEM region to show the overlap
-set shrinks to the pre-existing dP×dQ alias and that every per-warp site fronts an
-eight-arrival `mbarrier`; dynamically, comparing bit-exact against baseline across
-main-loop lengths 0–64, both parities, ragged and variable-length sequences, and under SM
-contention with a liveness watchdog; and by *measured sensitivity*, re-aliasing P or dS
-with the barriers removed and checking that the test suite catches it.
+The kernel used to keep the old aliased layout for deterministic causal runs, on the
+strength of an earlier measurement in which the two layouts came out within 2% of each
+other there. On the current toolchain the dedicated-slot layout is about 3.5% faster on
+those shapes, so that carve-out is gone and both changes are now on wherever they are
+legal.
 
 ## Conclusion
 
@@ -348,42 +333,3 @@ default tuned to one measurement is a claim with an expiry date — the carve-ou
 reasoning justified was still in the kernel, costing 5% on those shapes, until this
 post's numbers were re-taken on a newer toolchain. The next entry in this series picks
 up that thread.
-
-## Appendix A: why not the 2-CTA kernels?
-
-The optimization does not carry over to the 2-CTA hdim-128 backward. Its TMEM map is
-full — S, dV, dP, dK at 128 columns each, with dQ aliased onto half of S — so there is
-nothing to de-alias and both alias guards stay. The dS signalling site cannot go per-warp
-either, since the peer CTA receives the dS tile by one thread bulk-copying a shared-memory
-buffer written by all eight warps. That leaves one barrier site of four as a candidate, the
-smallest share of the 1-CTA win, and we did not pursue it.
-
-![hdim 128, 2-CTA](figures/tmem_hdim128_2cta.svg)
-
-*Figure 9. The 2-CTA hdim-128 TMEM map. All 512 columns are in use.*
-
-## Appendix B: benchmark method
-
-All numbers are from a B200 at unlocked clocks. Figures 6 and 7 use
-`bench_hd64_sustained.py`: for each configuration the four arms (baseline, dedicated slots
-only, per-warp signalling only, both) plus the shipped default run as back-to-back call
-trains with per-iteration CUDA events, in rotating order across rounds, and the per-arm
-median is reported. Both knobs are part of the JIT cache key, so the arms are distinct
-compiled kernels selectable through `_flash_attn_bwd(split_P_dS=..., warp_sync=...)`. The
-124-configuration sweep uses `do_bench` with 5 ms warm-up and 10 ms of measurement over
-five interleaved rounds, and every arm is gated bit-exact against baseline on the 62
-deterministic configurations. Table 1 uses `bench_hd128_sustained.py`, the same script
-with `D = 128` and the baseline arm only; at hdim 128 the two knobs are inert, so every
-arm compiles the same 2-CTA kernel. Tables regenerate from
-`data/bench_sustained_run1.json` and `data/bench_hd128_run1.json` via
-`render_blog_tables.py`, figures via `render_blog_figures.py`. Every run was made twice;
-the two runs agree to within 1% on every cell, and the post quotes run 1.
-
-The timelines in Figures 3, 5 and 8 come from an instrumented build of the kernel in which
-each traced site stores one `clock64()` sample to a fixed per-(CTA, warp, trip, event) slot
-in global memory; there are no atomics, and a site costs roughly 30–50 cycles. The build is
-off by default and part of the JIT key. It is the same 1-CTA hdim-64 kernel as the measured
-commit apart from the instrumentation, verified by diff. Traces cover b1 h1 s1024 d64 bf16
-non-causal, 8 CTAs and 8 trips each; the aggregates quoted in the captions are medians over
-all 56 complete tiles, and each figure draws the tile closest to those medians. Raw traces
-are in `data/trace/`, rendered by `render_trace_figs.py`.

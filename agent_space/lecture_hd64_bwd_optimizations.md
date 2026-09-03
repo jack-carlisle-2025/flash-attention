@@ -5,6 +5,16 @@ shipped file). The two optimizations are `split_P_dS` (dedicated TMEM slots for 
 dS) and `warp_sync` (per-warp signalling). Each is one constructor knob; both default on
 for the shapes where they apply.
 
+> **Superseded 2026-09-03.** The deterministic-causal carve-out described here was
+> retired: the shipped default is now `split_P_dS = split_P_dS_eligible`, both knobs
+> on wherever they are legal. A remeasurement on a newer toolchain puts the dealiased
+> layout at 1.050x baseline on the 30 deterministic causal cells of the 124-config
+> sweep against 1.015x for the aliased one (worst cell 1.003x); the carve-out was
+> costing ~3.5% geomean. See `blog/hd64_bwd_barriers/` and
+> `agent_space/artifacts/remeasure_2026-09-03/`. Numbers below are the older
+> environment's and are kept as recorded.
+
+
 ## 0. The math
 
 Per head, with $L$ the row log-sum-exp saved by the forward. Constant scalings (softmax

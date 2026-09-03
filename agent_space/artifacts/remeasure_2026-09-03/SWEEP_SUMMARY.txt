@@ -1,0 +1,14 @@
+
+== bench_2x2_run1.json  (n=124) ==
+  all      n=124  dealias=1.032(min 0.996)  warpsync=1.039(min 0.999)  both=1.089(min 0.995)  policy=1.089(min 0.995)
+  non-det  n= 62  dealias=1.041(min 0.998)  warpsync=1.047(min 1.003)  both=1.129(min 1.023)  policy=1.129(min 1.023)
+  det      n= 62  dealias=1.022(min 0.996)  warpsync=1.030(min 0.999)  both=1.050(min 0.995)  policy=1.050(min 0.995)
+  det+causal (n=30): both/warpsync geomean 1.035 range [0.997, 1.092]; both vs baseline geomean 1.050 min 1.003
+  excluded arm-cells: 0
+
+== bench_2x2_run2.json  (n=124) ==
+  all      n=124  dealias=1.032(min 0.987)  warpsync=1.038(min 0.983)  both=1.089(min 0.987)  policy=1.089(min 0.987)
+  non-det  n= 62  dealias=1.042(min 0.993)  warpsync=1.046(min 1.000)  both=1.129(min 1.023)  policy=1.129(min 1.023)
+  det      n= 62  dealias=1.023(min 0.987)  warpsync=1.030(min 0.983)  both=1.050(min 0.987)  policy=1.050(min 0.987)
+  det+causal (n=30): both/warpsync geomean 1.036 range [0.997, 1.107]; both vs baseline geomean 1.051 min 1.002
+  excluded arm-cells: 0

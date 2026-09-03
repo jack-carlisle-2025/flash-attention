@@ -1,0 +1,13 @@
+/root/.venv/lib/python3.11/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2309: UserWarning: Argument aux_data (position 18) cannot be converted to a JitArgument for function 'cutlass___call___flash_attncuteflash_fwd_sm100FlashAttentionForwardSm100_object_at__Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgm'. Its type `<class 'flash_attn.cute.utils.AuxData'>` is not supported. If the value is known at compile time, annotate it: `aux_data: Constexpr`. Otherwise, implement the `JitArgument` or `DynamicExpression` protocol for type `<class 'flash_attn.cute.utils.AuxData'>`, or register a custom argument adapter.
+  exe_args, func_types, adapted_args = self.generate_mlir_function_types(
+/root/.venv/lib/python3.11/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2309: UserWarning: Argument aux_data (position 21) cannot be converted to a JitArgument for function 'cutlass___call___flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorg'. Its type `<class 'flash_attn.cute.utils.AuxData'>` is not supported. If the value is known at compile time, annotate it: `aux_data: Constexpr`. Otherwise, implement the `JitArgument` or `DynamicExpression` protocol for type `<class 'flash_attn.cute.utils.AuxData'>`, or register a custom argument adapter.
+  exe_args, func_types, adapted_args = self.generate_mlir_function_types(
+s4k b16 32:32 dense      bf16  baseline=1086(1.000x)
+s4k b16 32:32 causal     bf16  baseline= 895(1.000x)
+s8k b8 32:32 dense      bf16  baseline=1166(1.000x)
+s8k b8 32:32 causal     bf16  baseline=1037(1.000x)
+s16k b4 32:32 dense      bf16  baseline=1210(1.000x)
+s16k b4 32:32 causal     bf16  baseline=1123(1.000x)
+s32k b2 32:32 dense      bf16  baseline=1237(1.000x)
+s32k b2 32:32 causal     bf16  baseline=1179(1.000x)
+wrote /workspace/flash-attention/agent_space/artifacts/remeasure_2026-09-03/bench_hd128_run1.json

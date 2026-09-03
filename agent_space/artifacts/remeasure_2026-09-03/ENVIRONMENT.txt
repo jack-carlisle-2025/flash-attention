@@ -1,0 +1,20 @@
+=== remeasure 2026-09-03 ===
+2026-09-03T16:49:05+00:00
+name, driver_version, power.limit [W], clocks.max.sm [MHz], memory.total [MiB]
+NVIDIA B200, 595.71.05, 1000.00 W, 1965 MHz, 183359 MiB
+--- versions ---
+python 3.11.15
+torch 2.13.0+cu130 | torch.version.cuda 13.0
+nvidia-cutlass-dsl 4.6.2
+quack-kernels 0.6.4
+apache-tvm-ffi 0.1.13.post3
+einops 0.8.2
+numpy 2.4.6
+flash-attn-4 0.0.0
+device NVIDIA B200 (10, 0)
+--- repo ---
+HEAD 20ddb5524b9e8bf69d6203196e792e6a96ba409e
+kernel identical to spec commit b32fcc60: yes
+worktree clean: no
+--- note ---
+Fresh container: python env was empty and was reinstalled to match the 2026-09-01 run (torch 2.13.0+cu130, nvidia-cutlass-dsl 4.6.2). Driver here is 595.71.05/CUDA 13.2; the 2026-09-01 numbers were taken under 595.84/CUDA 13.1.

@@ -1,0 +1,27 @@
+/root/.venv/lib/python3.11/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2309: UserWarning: Argument aux_data (position 18) cannot be converted to a JitArgument for function 'cutlass___call___flash_attncuteflash_fwd_sm100FlashAttentionForwardSm100_object_at__Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgm'. Its type `<class 'flash_attn.cute.utils.AuxData'>` is not supported. If the value is known at compile time, annotate it: `aux_data: Constexpr`. Otherwise, implement the `JitArgument` or `DynamicExpression` protocol for type `<class 'flash_attn.cute.utils.AuxData'>`, or register a custom argument adapter.
+  exe_args, func_types, adapted_args = self.generate_mlir_function_types(
+/root/.venv/lib/python3.11/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2309: UserWarning: Argument aux_data (position 21) cannot be converted to a JitArgument for function 'cutlass___call___flash_attncuteflash_bwd_sm100FlashAttentionBackwardSm100_object_at__Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorg'. Its type `<class 'flash_attn.cute.utils.AuxData'>` is not supported. If the value is known at compile time, annotate it: `aux_data: Constexpr`. Otherwise, implement the `JitArgument` or `DynamicExpression` protocol for type `<class 'flash_attn.cute.utils.AuxData'>`, or register a custom argument adapter.
+  exe_args, func_types, adapted_args = self.generate_mlir_function_types(
+s1k b64 32:32 dense      bf16  baseline= 541(1.000x)  dealias= 551(1.018x)  warpsync= 563(1.040x)  both= 581(1.072x)  default= 580(1.072x)
+s1k b64 32:32 causal     bf16  baseline= 387(1.000x)  dealias= 395(1.020x)  warpsync= 389(1.005x)  both= 410(1.059x)  default= 410(1.059x)
+s2k b32 32:32 dense      bf16  baseline= 619(1.000x)  dealias= 633(1.023x)  warpsync= 662(1.071x)  both= 688(1.112x)  default= 688(1.112x)
+s2k b32 32:32 causal     bf16  baseline= 501(1.000x)  dealias= 514(1.026x)  warpsync= 504(1.006x)  both= 544(1.086x)  default= 545(1.088x)
+s4k b16 32:32 dense      bf16  baseline= 674(1.000x)  dealias= 686(1.019x)  warpsync= 729(1.082x)  both= 759(1.127x)  default= 759(1.127x)
+s4k b16 32:32 causal     bf16  baseline= 590(1.000x)  dealias= 608(1.031x)  warpsync= 590(1.000x)  both= 653(1.106x)  default= 653(1.106x)
+s8k b8 32:32 dense      bf16  baseline= 705(1.000x)  dealias= 715(1.014x)  warpsync= 762(1.081x)  both= 798(1.132x)  default= 798(1.132x)
+s8k b8 32:32 causal     bf16  baseline= 645(1.000x)  dealias= 670(1.039x)  warpsync= 652(1.011x)  both= 727(1.128x)  default= 727(1.128x)
+s16k b4 32:32 dense      bf16  baseline= 722(1.000x)  dealias= 734(1.016x)  warpsync= 784(1.086x)  both= 828(1.146x)  default= 828(1.146x)
+s16k b4 32:32 causal     bf16  baseline= 687(1.000x)  dealias= 710(1.033x)  warpsync= 689(1.003x)  both= 780(1.136x)  default= 780(1.136x)
+s32k b2 32:32 dense      bf16  baseline= 730(1.000x)  dealias= 743(1.017x)  warpsync= 796(1.090x)  both= 839(1.149x)  default= 840(1.150x)
+s32k b2 32:32 causal     bf16  baseline= 704(1.000x)  dealias= 733(1.042x)  warpsync= 712(1.012x)  both= 806(1.146x)  default= 806(1.146x)
+s4k b16 32:8 dense      bf16  baseline= 763(1.000x)  dealias= 765(1.004x)  warpsync= 785(1.029x)  both= 810(1.063x)  default= 813(1.066x)
+s4k b16 32:8 causal     bf16  baseline= 621(1.000x)  dealias= 648(1.043x)  warpsync= 625(1.005x)  both= 677(1.089x)  default= 677(1.090x)
+s16k b4 32:8 dense      bf16  baseline= 841(1.000x)  dealias= 843(1.002x)  warpsync= 862(1.025x)  both= 902(1.073x)  default= 902(1.073x)
+s16k b4 32:8 causal     bf16  baseline= 750(1.000x)  dealias= 783(1.043x)  warpsync= 752(1.002x)  both= 842(1.121x)  default= 843(1.123x)
+s4k b16 32:32 dense  det bf16  baseline= 660(1.000x)  dealias= 681(1.033x)  warpsync= 707(1.072x)  both= 714(1.082x)  default= 714(1.082x)
+s4k b16 32:32 causal det bf16  baseline= 573(1.000x)  dealias= 591(1.032x)  warpsync= 582(1.017x)  both= 613(1.071x)  default= 613(1.071x)
+s16k b4 32:32 dense  det bf16  baseline= 711(1.000x)  dealias= 732(1.029x)  warpsync= 771(1.085x)  both= 774(1.088x)  default= 774(1.088x)
+s16k b4 32:32 causal det bf16  baseline= 665(1.000x)  dealias= 686(1.033x)  warpsync= 670(1.008x)  both= 725(1.091x)  default= 725(1.091x)
+s8k b8 32:32 dense      fp16  baseline= 692(1.000x)  dealias= 703(1.016x)  warpsync= 750(1.084x)  both= 783(1.131x)  default= 783(1.131x)
+s8k b8 32:32 causal     fp16  baseline= 637(1.000x)  dealias= 658(1.032x)  warpsync= 641(1.005x)  both= 714(1.121x)  default= 718(1.127x)
+wrote /workspace/flash-attention/agent_space/artifacts/remeasure_2026-09-03/bench_sustained_newdefault_run2.json

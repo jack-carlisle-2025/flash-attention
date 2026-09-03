@@ -82,7 +82,9 @@ dense/causal/local/varlen; bf16/fp16; deterministic and not), `do_bench` 5/10 ms
 interleaved rounds with rotating arm order, every arm gated bit-exact vs baseline on the
 62 deterministic configs (0 exclusions). Geomean speed-up vs baseline; the `default`
 column is the policy resolved per cell (`both`, or `warp_sync` when deterministic and
-causal), which is exactly what the kernel ships:
+causal), which is what the kernel shipped when these numbers were taken. That
+deterministic-causal carve-out was retired on 2026-09-03 (see
+`blog/hd64_bwd_barriers/`); the default is now `both` wherever the shape is eligible:
 
 | slice | n | dealias only | warp_sync only | both | default (policy-resolved) |
 |---|--:|--:|--:|--:|--:|

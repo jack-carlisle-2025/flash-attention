@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="899" height="286" viewBox="0 0 899 286" font-family="Helvetica,Arial,sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<text x="60" y="18" font-size="16" font-weight="bold" fill="#111">hdim 128, 2-CTA: TMEM full, P/dS/dQ all aliased</text>
+<line x1="60.0" y1="42" x2="60.0" y2="46" stroke="#444"/>
+<text x="60.0" y="39" text-anchor="middle" font-size="10" fill="#444">0</text>
+<line x1="162.4" y1="42" x2="162.4" y2="46" stroke="#444"/>
+<text x="162.4" y="39" text-anchor="middle" font-size="10" fill="#444">64</text>
+<line x1="264.8" y1="42" x2="264.8" y2="46" stroke="#444"/>
+<text x="264.8" y="39" text-anchor="middle" font-size="10" fill="#444">128</text>
+<line x1="367.2" y1="42" x2="367.2" y2="46" stroke="#444"/>
+<text x="367.2" y="39" text-anchor="middle" font-size="10" fill="#444">192</text>
+<line x1="469.6" y1="42" x2="469.6" y2="46" stroke="#444"/>
+<text x="469.6" y="39" text-anchor="middle" font-size="10" fill="#444">256</text>
+<line x1="572.0" y1="42" x2="572.0" y2="46" stroke="#444"/>
+<text x="572.0" y="39" text-anchor="middle" font-size="10" fill="#444">320</text>
+<line x1="674.4" y1="42" x2="674.4" y2="46" stroke="#444"/>
+<text x="674.4" y="39" text-anchor="middle" font-size="10" fill="#444">384</text>
+<line x1="776.8" y1="42" x2="776.8" y2="46" stroke="#444"/>
+<text x="776.8" y="39" text-anchor="middle" font-size="10" fill="#444">448</text>
+<line x1="879.2" y1="42" x2="879.2" y2="46" stroke="#444"/>
+<text x="879.2" y="39" text-anchor="middle" font-size="10" fill="#444">512</text>
+<line x1="60" y1="46" x2="879.2" y2="46" stroke="#444"/>
+<text x="54" y="39" text-anchor="end" font-size="10" fill="#444">col</text>
+<text x="52" y="119.0" text-anchor="end" font-size="10" fill="#666">128 lanes</text>
+<rect x="60.0" y="52" width="204.8" height="96" fill="#4C72B0" fill-opacity="1.0" stroke="#222" stroke-width="1.2"/><text x="162.4" y="94.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" font-weight="bold" fill="#111">S</text><text x="162.4" y="112.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#333">[0,128)</text>
+<rect x="264.8" y="52" width="204.8" height="96" fill="#55A868" fill-opacity="1.0" stroke="#222" stroke-width="1.2"/><text x="367.2" y="94.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" font-weight="bold" fill="#111">dV</text><text x="367.2" y="112.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#333">[128,256)</text>
+<rect x="469.6" y="52" width="204.8" height="96" fill="#DD8452" fill-opacity="1.0" stroke="#222" stroke-width="1.2"/><text x="572.0" y="94.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" font-weight="bold" fill="#111">dP</text><text x="572.0" y="112.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#333">[256,384)</text>
+<rect x="674.4" y="52" width="204.8" height="96" fill="#8172B3" fill-opacity="1.0" stroke="#222" stroke-width="1.2"/><text x="776.8" y="94.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" font-weight="bold" fill="#111">dK</text><text x="776.8" y="112.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#333">[384,512)</text>
+<text x="52" y="191.0" text-anchor="end" font-size="12" fill="#111">aliased</text>
+<rect x="60" y="156" width="819.2" height="60" fill="#FAFAFA" stroke="#BBB" stroke-width="0.8"/>
+<rect x="60.0" y="156.0" width="102.4" height="60.0" fill="#C44E52" fill-opacity="0.85" stroke="#222" stroke-width="1.2" stroke-dasharray="5,3"/><text x="111.2" y="180.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" font-weight="bold" fill="#111">P</text><text x="111.2" y="198.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#333">over S</text>
+<rect x="162.4" y="156.0" width="102.4" height="60.0" fill="#DA8BC3" fill-opacity="0.85" stroke="#222" stroke-width="1.2" stroke-dasharray="5,3"/><text x="213.6" y="180.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" font-weight="bold" fill="#111">dQ</text><text x="213.6" y="198.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#333">over S</text>
+<rect x="469.6" y="156.0" width="102.4" height="60.0" fill="#937860" fill-opacity="0.85" stroke="#222" stroke-width="1.2" stroke-dasharray="5,3"/><text x="520.8" y="180.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" font-weight="bold" fill="#111">dS</text><text x="520.8" y="198.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#333">over dP</text>
+<text x="60" y="244" font-size="12" fill="#333">P and dS are bf16, packed 2 per fp32 column: a 128-wide tile is 64 columns. Each CTA of the pair holds 64 of dQ's 128 columns.</text>
+</svg>

@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1110" height="370" viewBox="0 0 1110 370" font-family="Helvetica,Arial,sans-serif">
+<rect width="100%" height="100%" fill="white"/>
+<text x="70.0" y="20.0" text-anchor="start" font-size="15" font-weight="bold" fill="#111">FA4 backward, hdim 64, B200 bf16, 32 query heads, 64k tokens per call</text>
+<text x="290.0" y="50.0" text-anchor="middle" font-size="13" font-weight="bold" fill="#111">non-causal</text>
+<line x1="70" y1="290.0" x2="510" y2="290.0" stroke="#E0E0E0"/>
+<text x="64.0" y="294.0" text-anchor="end" font-size="10" font-weight="normal" fill="#444">0</text>
+<line x1="70" y1="244.0" x2="510" y2="244.0" stroke="#E0E0E0"/>
+<text x="64.0" y="248.0" text-anchor="end" font-size="10" font-weight="normal" fill="#444">200</text>
+<line x1="70" y1="198.0" x2="510" y2="198.0" stroke="#E0E0E0"/>
+<text x="64.0" y="202.0" text-anchor="end" font-size="10" font-weight="normal" fill="#444">400</text>
+<line x1="70" y1="152.0" x2="510" y2="152.0" stroke="#E0E0E0"/>
+<text x="64.0" y="156.0" text-anchor="end" font-size="10" font-weight="normal" fill="#444">600</text>
+<line x1="70" y1="106.0" x2="510" y2="106.0" stroke="#E0E0E0"/>
+<text x="64.0" y="110.0" text-anchor="end" font-size="10" font-weight="normal" fill="#444">800</text>
+<line x1="70" y1="60.0" x2="510" y2="60.0" stroke="#E0E0E0"/>
+<text x="64.0" y="64.0" text-anchor="end" font-size="10" font-weight="normal" fill="#444">1000</text>
+<line x1="510" y1="238.2" x2="514" y2="238.2" stroke="#444"/>
+<text x="517.0" y="242.2" text-anchor="start" font-size="10" font-weight="normal" fill="#444">10%</text>
+<line x1="510" y1="186.5" x2="514" y2="186.5" stroke="#444"/>
+<text x="517.0" y="190.5" text-anchor="start" font-size="10" font-weight="normal" fill="#444">20%</text>
+<line x1="510" y1="134.8" x2="514" y2="134.8" stroke="#444"/>
+<text x="517.0" y="138.8" text-anchor="start" font-size="10" font-weight="normal" fill="#444">30%</text>
+<line x1="510" y1="83.0" x2="514" y2="83.0" stroke="#444"/>
+<text x="517.0" y="87.0" text-anchor="start" font-size="10" font-weight="normal" fill="#444">40%</text>
+<line x1="70" y1="60" x2="70" y2="290" stroke="#444"/>
+<line x1="70" y1="290" x2="510" y2="290" stroke="#444"/>
+<text x="30.0" y="175.0" text-anchor="middle" font-size="11" font-weight="normal" fill="#333" transform="rotate(-90 30.0 175.0)">TFLOP/s</text>
+<rect x="76.9" y="164.7" width="19.1" height="125.3" fill="#BBBBBB" stroke="#222" stroke-width="0.6"/>
+<text x="87.2" y="161.7" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">545</text>
+<rect x="97.5" y="157.7" width="19.1" height="132.3" fill="#4C72B0" stroke="#222" stroke-width="0.6"/>
+<text x="107.8" y="154.7" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">575</text>
+<text x="97.5" y="304.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#111">s1k</text>
+<rect x="131.9" y="144.2" width="19.1" height="145.8" fill="#BBBBBB" stroke="#222" stroke-width="0.6"/>
+<text x="142.2" y="141.2" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">634</text>
+<rect x="152.5" y="135.5" width="19.1" height="154.5" fill="#4C72B0" stroke="#222" stroke-width="0.6"/>
+<text x="162.8" y="132.5" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">672</text>
+<text x="152.5" y="304.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#111">s2k</text>
+<rect x="186.9" y="131.1" width="19.1" height="158.9" fill="#BBBBBB" stroke="#222" stroke-width="0.6"/>
+<text x="197.2" y="128.1" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">691</text>
+<rect x="207.5" y="119.3" width="19.1" height="170.7" fill="#4C72B0" stroke="#222" stroke-width="0.6"/>
+<text x="217.8" y="116.3" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">742</text>
+<text x="207.5" y="304.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#111">s4k</text>
+<rect x="241.9" y="123.7" width="19.1" height="166.3" fill="#BBBBBB" stroke="#222" stroke-width="0.6"/>
+<text x="252.2" y="120.7" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">723</text>
+<rect x="262.5" y="109.5" width="19.1" height="180.5" fill="#4C72B0" stroke="#222" stroke-width="0.6"/>
+<text x="272.8" y="106.5" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">785</text>
+<text x="262.5" y="304.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#111">s8k</text>
+<rect x="296.9" y="119.4" width="19.1" height="170.6" fill="#BBBBBB" stroke="#222" stroke-width="0.6"/>
+<text x="307.2" y="116.4" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">742</text>
+<rect x="317.5" y="104.5" width="19.1" height="185.5" fill="#4C72B0" stroke="#222" stroke-width="0.6"/>
+<text x="327.8" y="101.5" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">806</text>
+<text x="317.5" y="304.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#111">s16k</text>
+<rect x="351.9" y="117.1" width="19.1" height="172.9" fill="#BBBBBB" stroke="#222" stroke-width="0.6"/>
+<text x="362.2" y="114.1" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">752</text>
+<rect x="372.5" y="101.4" width="19.1" height="188.6" fill="#4C72B0" stroke="#222" stroke-width="0.6"/>
+<text x="382.8" y="98.4" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">820</text>
+<text x="372.5" y="304.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#111">s32k</text>
+<rect x="406.9" y="118.9" width="19.1" height="171.1" fill="#BBBBBB" stroke="#222" stroke-width="0.6"/>
+<text x="417.2" y="115.9" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">744</text>
+<rect x="427.5" y="107.1" width="19.1" height="182.9" fill="#4C72B0" stroke="#222" stroke-width="0.6"/>
+<text x="437.8" y="104.1" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">795</text>
+<text x="427.5" y="304.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#111">s4k GQA</text>
+<rect x="461.9" y="101.9" width="19.1" height="188.1" fill="#BBBBBB" stroke="#222" stroke-width="0.6"/>
+<text x="472.2" y="98.9" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">818</text>
+<rect x="482.5" y="87.1" width="19.1" height="202.9" fill="#4C72B0" stroke="#222" stroke-width="0.6"/>
+<text x="492.8" y="84.1" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">882</text>
+<text x="482.5" y="304.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#111">s16k GQA</text>
+<text x="810.0" y="50.0" text-anchor="middle" font-size="13" font-weight="bold" fill="#111">causal</text>
+<line x1="590" y1="290.0" x2="1030" y2="290.0" stroke="#E0E0E0"/>
+<text x="584.0" y="294.0" text-anchor="end" font-size="10" font-weight="normal" fill="#444">0</text>
+<line x1="590" y1="244.0" x2="1030" y2="244.0" stroke="#E0E0E0"/>
+<text x="584.0" y="248.0" text-anchor="end" font-size="10" font-weight="normal" fill="#444">200</text>
+<line x1="590" y1="198.0" x2="1030" y2="198.0" stroke="#E0E0E0"/>
+<text x="584.0" y="202.0" text-anchor="end" font-size="10" font-weight="normal" fill="#444">400</text>
+<line x1="590" y1="152.0" x2="1030" y2="152.0" stroke="#E0E0E0"/>
+<text x="584.0" y="156.0" text-anchor="end" font-size="10" font-weight="normal" fill="#444">600</text>
+<line x1="590" y1="106.0" x2="1030" y2="106.0" stroke="#E0E0E0"/>
+<text x="584.0" y="110.0" text-anchor="end" font-size="10" font-weight="normal" fill="#444">800</text>
+<line x1="590" y1="60.0" x2="1030" y2="60.0" stroke="#E0E0E0"/>
+<text x="584.0" y="64.0" text-anchor="end" font-size="10" font-weight="normal" fill="#444">1000</text>
+<line x1="1030" y1="238.2" x2="1034" y2="238.2" stroke="#444"/>
+<text x="1037.0" y="242.2" text-anchor="start" font-size="10" font-weight="normal" fill="#444">10%</text>
+<line x1="1030" y1="186.5" x2="1034" y2="186.5" stroke="#444"/>
+<text x="1037.0" y="190.5" text-anchor="start" font-size="10" font-weight="normal" fill="#444">20%</text>
+<line x1="1030" y1="134.8" x2="1034" y2="134.8" stroke="#444"/>
+<text x="1037.0" y="138.8" text-anchor="start" font-size="10" font-weight="normal" fill="#444">30%</text>
+<line x1="1030" y1="83.0" x2="1034" y2="83.0" stroke="#444"/>
+<text x="1037.0" y="87.0" text-anchor="start" font-size="10" font-weight="normal" fill="#444">40%</text>
+<line x1="590" y1="60" x2="590" y2="290" stroke="#444"/>
+<line x1="590" y1="290" x2="1030" y2="290" stroke="#444"/>
+<text x="550.0" y="175.0" text-anchor="middle" font-size="11" font-weight="normal" fill="#333" transform="rotate(-90 550.0 175.0)">TFLOP/s</text>
+<rect x="596.9" y="201.0" width="19.1" height="89.0" fill="#BBBBBB" stroke="#222" stroke-width="0.6"/>
+<text x="607.2" y="198.0" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">387</text>
+<rect x="617.5" y="196.2" width="19.1" height="93.8" fill="#4C72B0" stroke="#222" stroke-width="0.6"/>
+<text x="627.8" y="193.2" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">408</text>
+<text x="617.5" y="304.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#111">s1k</text>
+<rect x="651.9" y="173.7" width="19.1" height="116.3" fill="#BBBBBB" stroke="#222" stroke-width="0.6"/>
+<text x="662.2" y="170.7" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">506</text>
+<rect x="672.5" y="165.6" width="19.1" height="124.4" fill="#4C72B0" stroke="#222" stroke-width="0.6"/>
+<text x="682.8" y="162.6" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">541</text>
+<text x="672.5" y="304.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#111">s2k</text>
+<rect x="706.9" y="152.1" width="19.1" height="137.9" fill="#BBBBBB" stroke="#222" stroke-width="0.6"/>
+<text x="717.2" y="149.1" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">600</text>
+<rect x="727.5" y="142.0" width="19.1" height="148.0" fill="#4C72B0" stroke="#222" stroke-width="0.6"/>
+<text x="737.8" y="139.0" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">644</text>
+<text x="727.5" y="304.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#111">s4k</text>
+<rect x="761.9" y="138.1" width="19.1" height="151.9" fill="#BBBBBB" stroke="#222" stroke-width="0.6"/>
+<text x="772.2" y="135.1" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">660</text>
+<rect x="782.5" y="125.8" width="19.1" height="164.2" fill="#4C72B0" stroke="#222" stroke-width="0.6"/>
+<text x="792.8" y="122.8" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">714</text>
+<text x="782.5" y="304.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#111">s8k</text>
+<rect x="816.9" y="129.2" width="19.1" height="160.8" fill="#BBBBBB" stroke="#222" stroke-width="0.6"/>
+<text x="827.2" y="126.2" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">699</text>
+<rect x="837.5" y="115.4" width="19.1" height="174.6" fill="#4C72B0" stroke="#222" stroke-width="0.6"/>
+<text x="847.8" y="112.4" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">759</text>
+<text x="837.5" y="304.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#111">s16k</text>
+<rect x="871.9" y="124.0" width="19.1" height="166.0" fill="#BBBBBB" stroke="#222" stroke-width="0.6"/>
+<text x="882.2" y="121.0" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">722</text>
+<rect x="892.5" y="109.7" width="19.1" height="180.3" fill="#4C72B0" stroke="#222" stroke-width="0.6"/>
+<text x="902.8" y="106.7" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">784</text>
+<text x="892.5" y="304.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#111">s32k</text>
+<rect x="926.9" y="148.8" width="19.1" height="141.2" fill="#BBBBBB" stroke="#222" stroke-width="0.6"/>
+<text x="937.2" y="145.8" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">614</text>
+<rect x="947.5" y="137.7" width="19.1" height="152.3" fill="#4C72B0" stroke="#222" stroke-width="0.6"/>
+<text x="957.8" y="134.7" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">662</text>
+<text x="947.5" y="304.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#111">s4k GQA</text>
+<rect x="981.9" y="120.3" width="19.1" height="169.7" fill="#BBBBBB" stroke="#222" stroke-width="0.6"/>
+<text x="992.2" y="117.3" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">738</text>
+<rect x="1002.5" y="105.0" width="19.1" height="185.0" fill="#4C72B0" stroke="#222" stroke-width="0.6"/>
+<text x="1012.8" y="102.0" text-anchor="middle" font-size="9" font-weight="normal" fill="#222">805</text>
+<text x="1002.5" y="304.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#111">s16k GQA</text>
+<rect x="70" y="333" width="12" height="12" fill="#BBBBBB" stroke="#222" stroke-width="0.6"/>
+<text x="87.0" y="343.0" text-anchor="start" font-size="11" font-weight="normal" fill="#111">baseline</text>
+<rect x="165" y="333" width="12" height="12" fill="#4C72B0" stroke="#222" stroke-width="0.6"/>
+<text x="182.0" y="343.0" text-anchor="start" font-size="11" font-weight="normal" fill="#111">this optimization</text>
+<text x="70.0" y="360.0" text-anchor="start" font-size="10" font-weight="normal" fill="#555">Right axis: fraction of the 2250 TFLOP/s dense peak. 'GQA' rows are 32 query : 8 KV heads; all others MHA.</text>
+</svg>

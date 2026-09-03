@@ -1,4 +1,4 @@
-# Optimization Diaries #1: Removing the CTA-wide barriers from the FlashAttention-4 hdim-64 backward
+# Optimization Diaries #1: Removing the compute-wide barriers from the FlashAttention-4 hdim-64 backward
 
 *Jack Carlisle. Measured 2026-09-03 on an NVIDIA B200 at unlocked clocks (driver
 595.71.05, torch 2.13.0+cu130, nvidia-cutlass-dsl 4.6.2, quack-kernels 0.6.4) with
@@ -18,13 +18,22 @@ At head dimension 64 the same kernel achieves only
 of room for improvement in the hdim 64 case. We will describe a small but substantial
 optimization which improves the FA4 backward performance in this case.
 
-Our optimization involves the removal of all CTA-wide barriers from the backward main
-loop at head dimension 64. This is achieved by using the free TMEM that is available only in the hdim 64 case to dealias P and dS from S. By doing this, we remove a potential cross-warp hazard, and can ensure correctness of the kernel with warp-wide syncs, rather than CTA-wide syncs. The result is a speed-up of **1.06–1.15× on every non-deterministic hdim-64
-shape** we measured, taking long-sequence dense attention from 731 to 841 TFLOP/s and
-grouped-query attention to **903 TFLOP/s (40% of peak)**, with gradients bit-identical to
-the original kernel. The code is in
+Our optimization uses the quarter of tensor memory (TMEM) that is idle only in the hdim
+64 case to give the bf16 tiles P and dS their own slots, instead of writing them over the
+fp32 accumulators S and dP they are computed from. Dealiasing removes a cross-warp hazard
+in the compute warps, and with it the two *compute-wide* barriers, which we call *alias
+guards*, that the baseline kernel needs to protect against it. By compute-wide we mean a
+named barrier that joins all eight compute warps, 256 threads, but not the load, MMA or
+reduce warps of the CTA. It also frees the MMA warp to issue
+the next tile's S GEMM under the current tile's softmax rather than after it. Once the
+alias guards are gone, the compute-wide barriers that remain in the loop can be replaced by
+per-warp syncs, leaving a main loop with **no compute-wide barrier at all**. The result is a
+speed-up of **1.06–1.15× on every non-deterministic hdim-64 shape** we measured, taking
+long-sequence dense attention from 731 to 841 TFLOP/s and grouped-query attention to
+**903 TFLOP/s (40% of peak)**, with gradients bit-identical to the original kernel. The
+code is in
 [`flash_bwd_sm100.py`](https://github.com/Dao-AILab/flash-attention/blob/main/flash_attn/cute/flash_bwd_sm100.py),
-behind the constructor knobs `split_P_dS` and `warp_sync`.
+behind the constructor knob `split_P_dS`.
 
 ## Background: the hdim-64 backward on Blackwell
 
@@ -75,12 +84,11 @@ the kernel uses the 2-CTA form of `tcgen05.mma`, in which a pair of CTAs share t
 and dO operands; at hdim 64 it uses the 1-CTA instructions. Both effects push the critical
 path off the tensor cores and onto the compute warps.
 
-In order to describe our partial remedy to this performance loss, let's recall some fundamental Blackwell design specs.
+## Pre-optimization: the baseline main loop
 
-**Tensor memory (TMEM):** The Blackwell `tcgen05.mma` instructions invoke the high-throughput tensor cores. The accumulators for the GEMMs computed by these instructions live in a dedicated memory locale called Tensor memory (TMEM). This is a 128-lane × 512-column array of 32-bit cells per SM. Warps read from and write to TMEM with the `tcgen05.ld` and
-`tcgen05.st` instructions, respectively.
-
-The hdim-64 backward allocates TMEM as follows.
+As a reminder, the accumulators of the `tcgen05.mma` GEMMs live in tensor memory (TMEM),
+a 128-lane × 512-column array of 32-bit cells per SM, which warps read and write with
+`tcgen05.ld` and `tcgen05.st`. The hdim-64 backward allocates it as follows.
 
 ![hdim 64, before](figures/tmem_hdim64_before.svg)
 
@@ -97,7 +105,7 @@ An important restriction on TMEM access is that each warp may only access its ow
 sector: warps 0, 1, 2, and 3 of a warpgroup own lanes [0, 32), [32, 64), [64, 96), and
 [96, 128), respectively. In FA4 backward the eight compute warps make up two warpgroups,
 so warps *w* and *w*+4 share the same lanes. Combined with the aliasing, this creates a
-hazard between warps.
+hazard between warps, which is depicted below.
 
 ![TMEM background](figures/tmem_background.svg)
 
@@ -105,13 +113,12 @@ hazard between warps.
 lanes of S; warp 5 could start storing P over S before warp 9 has finished reading the
 same lanes.*
 
-## The baseline main loop
-
 If P is stored over S, warp 5's P store lands in lanes [32, 64), columns [0, 64) — exactly
 where warp 9 may still be loading its S. A hazard between two different warps cannot be
 fenced by either warp alone: every warp must have finished loading S before any warp
 stores P. We call this an **alias guard**; there is one for P over S and one for dS over
-dP, and each is a CTA-wide barrier among the 256 compute threads:
+dP, and each is a compute-wide barrier. The P guard runs once per tile; the dS guard sits
+inside the two-stage dS loop and runs once per stage:
 
 ```python
 cute.arch.fence_view_async_tmem_load()
@@ -120,58 +127,48 @@ cute.arch.fence_view_async_tmem_load()
 self.compute_sync_barrier.arrive_and_wait()
 ```
 
-The alias guards are the barriers the aliasing *forces*. To see the other two, we need
-to look at how the compute warps hand their results back to the MMA warp. Every hand-off
-between roles in the kernel is an `mbarrier`, wrapped in a CuTe DSL pipeline object, and
-the pipelines the compute warps signal — for S, P, dP, dS and the auxiliary LSE and dPsum
-buffers — are created with an arrival count of eight, one elected lane per compute warp:
+The alias guards are the barriers the aliasing *forces*. Note where they sit: inside the
+per-stage softmax and dS loops, the short, latency-bound sections where a barrier hurts
+most. Each one holds all eight compute warps at the pace of the slowest, so the warps move
+through the loop in lock-step.
 
-```python
-pipeline_PdS_producer_group = cutlass.pipeline.CooperativeGroup(
-    cutlass.pipeline.Agent.Thread,
-    len(self.compute_warp_ids) * self.cta_group_size,   # 8: one elected lane per warp
-)
-```
-
-The `mbarrier` itself, in other words, performs the cross-warp AND of "every compute warp
-is done with X". Nevertheless, in the baseline each of these signals is preceded by a
-CTA-wide barrier that brings all eight warps together first — once after the P store, and
-once after the dS store:
+The aliasing also fixes the MMA warp's schedule. Every hand-off between roles in the
+kernel is an `mbarrier`, wrapped in a CuTe DSL pipeline object. In the baseline the compute
+warps release S and announce P with a single fused signal, "S read and P written", because
+the two are the same columns:
 
 ```python
 cute.arch.fence_view_async_tmem_store()
 cute.arch.fence_view_async_shared()
-self.compute_sync_barrier.arrive_and_wait()          # convergence point
+self.compute_sync_barrier.arrive_and_wait()
 with cute.arch.elect_one():
     pipeline_S_P.consumer_release(consumer_state)   # "S read and P written"
 pipeline_LSE.consumer_release(consumer_state_LSE)
 ```
 
-Four CTA-wide barriers per tile, each holding all eight warps at the pace of the slowest.
-The aliasing also fixes the MMA warp's schedule: because S *is* P, the next tile's S GEMM
-cannot be issued until the current tile's dV GEMM has consumed P. The MMA warp's trip is
+Because S *is* P, the MMA warp cannot issue the next tile's S GEMM into the slot until the
+current tile's dV GEMM has consumed P out of it. The MMA warp's trip is
 `PV_t, QK_{t+1}, dK_t, dQ_t, dP_{t+1}`, and the tensor core idles through the whole softmax
 of tile *t* before the next S can start.
 
-![main loop, before](figures/mainloop_before.svg)
+There are two more compute-wide barriers per tile, one in front of each of the two signals the
+compute warps send after their stores. Unlike the alias guards they protect no cross-warp
+hazard, and we return to them briefly at the end of the next section. That is four barrier
+sites, and five compute-wide barriers executed per tile.
 
-*Figure 3. One tile of the baseline main loop in steady state (schematic: order and gating
-are exact, durations are illustrative). Top row: the GEMMs the MMA warp issues; middle row: the
-reduce warps draining the dQ partial out of TMEM, which gates the next dP because dQ aliases
-dP; bottom rows: the eight compute warps, which are the critical path. Red lines are the four
-CTA-wide barriers per tile — two alias guards, which hold every warp until all have finished
-reading S (or dP) before any warp stores P (or dS) over it, and two convergence points before
-an `mbarrier` signal. Each one stalls all eight warps at the pace of the slowest, so the rows
-move in lock-step. QK_{t+1} cannot be issued until P_t is written, because S_{t+1} would land
-on top of it, and it is ordered behind PV_t; dK_t waits for dS_t. The tensor core is idle for
-most of the softmax.*
+![baseline trace](figures/trace_baseline.svg)
 
-## The optimization: a main loop with no CTA-wide barrier
+*Figure 3. One tile of the baseline main loop, measured from in-kernel timestamps (one
+CTA, SM cycles). Top: the GEMMs the MMA warp issues. Below: the eight compute warps. The
+lanes move in lock-step, because the five compute-wide barriers per tile (red dashed lines,
+drawn where the last warp arrives) hold every warp to the pace of the slowest. QK for the next tile is issued only after the softmax has ended:
+the tensor core is idle for the whole softmax.*
 
-### Step 1: dedicated TMEM slots for P and dS
+## Post-optimization: dedicated TMEM slots for P and dS
 
-The cheapest resource on the SM was the 128 idle TMEM columns. P and dS need 64 each, so
-they fit exactly:
+The cheapest resource on the SM was the 128 idle TMEM columns. P and dS are bf16, packed
+two per 32-bit column, so a 128-wide tile of either needs 64 columns and the two fit
+exactly:
 
 ```python
 if self.split_P_dS:
@@ -187,10 +184,19 @@ anything they read. dQ keeps its alias over dP: the budget fits exactly two slot
 de-aliasing dS retires a barrier whereas de-aliasing dQ would only reorder an
 already-cheap wait.*
 
-Three things follow. Both alias guards are simply not emitted. S can be released the
-moment it is in registers, before the softmax, rather than after P has been stored on
-top of it; the fused "S read and P written" handshake splits into `pipeline_S_P`, now
-meaning "S read" only, and a new one-stage `pipeline_P` for "P written":
+With the TMEM allocation changed, we make three further modifications to the kernel that
+the new layout allows.
+
+**1. Remove the alias guards.** Warp *w*'s P store now lands in columns [384, 448), which
+no warp reads S from, and its dS store in [448, 512), which no warp reads dP from. The
+hazard of Figure 2 cannot occur, so we no longer emit either barrier. The per-warp
+ordering the sites still need — this warp's TMEM loads must complete before this warp's
+stores — is a fence within the warp, not a barrier across warps.
+
+**2. Release S earlier.** In the baseline S could only be released once P had been stored
+over it. We now release S the moment it is in registers, before the softmax. To do so we
+split the fused "S read and P written" handshake into `pipeline_S_P`, meaning "S read"
+only, and a new one-stage `pipeline_P` for "P written":
 
 ```python
 cute.copy(thr_copy_t2r, tStS_t2r, tSrS_t2r)       # S -> registers
@@ -203,55 +209,35 @@ if const_expr(self.split_P_dS):
         pipeline_S_P.consumer_release(consumer_state_S)
 ```
 
-And the MMA warp may issue QK_{t+1} before it waits for PV_t, since the two now touch
-different columns. Its trip becomes `QK_{t+1}, PV_t, dK_t, dQ_t, dP_{t+1}`: the next S tile
-is computed under the current softmax instead of after it.
+**3. Reorder the MMA warp.** QK_{t+1} writes S's columns and PV_t reads P's; the two now
+touch different columns, so we let the MMA warp issue QK_{t+1} as soon as "S read" is
+signalled, without waiting for PV_t. Its trip becomes `QK_{t+1}, PV_t, dK_t, dQ_t, dP_{t+1}`:
+the next S tile is computed under the current softmax instead of after it, and the tensor
+core no longer sits idle through the softmax.
 
-On its own this step buys only about 2% on dense shapes and 3–4% on causal ones
-(Figure 7) — a small fraction of what the pair is worth. The earlier QK does not shorten
-the critical path — the compute warps *are* the critical path, and S_{t+1} was ready in
-time before — and it costs a second handshake per tile, which eats most of what removing
-the two alias guards gives back. Its value is that it makes the second step legal.
+The price is one extra handshake per tile, the new `pipeline_P`, in exchange for two
+compute-wide barriers. Measured on its own (Figure 7) the dealiasing is worth about 2% on
+dense shapes and 3–4% on causal ones. The earlier QK does not shorten the critical path,
+because the compute warps *are* the critical path and S_{t+1} was ready in time before;
+the gain is the two alias guards, less the second handshake.
 
-### Step 2: per-warp signalling
+**The remaining barriers.** With the alias guards gone, every compute-wide barrier left in
+the loop sits in front of an `mbarrier` signal: before the new S release, before the P
+commit and before the dS commit. Each of those `mbarrier`s already expects one arrival from
+every compute warp. They guard no cross-warp hazard, only that each warp's own stores are
+fenced before it arrives, which a `sync_warp` inside the warp provides. Replacing them
+(constructor knob `warp_sync`) leaves the main loop with **no compute-wide barrier at all**,
+and lets the eight warps drift apart through the softmax and dS section instead of
+lock-stepping through it. This substitution is only legal once the alias guards are gone:
+`sync_warp` in warp *w* says nothing about warp *w*+4. The results below are measured with
+both in place; we do not dwell on the second, since it is the dealiasing that makes it
+possible.
 
-Look again at the two convergence barriers. Each sits in front of an `mbarrier` that
-expects eight arrivals, one per compute warp. The barrier added nothing the `mbarrier` did
-not already guarantee; it only forced all eight warps to wait for the slowest before
-every signal. What the site actually needs is per-warp: this warp's own stores must be
-fenced and complete before its elected lane arrives. That is `sync_warp`:
+![shipped trace](figures/trace_both.svg)
 
-```python
-cute.arch.fence_view_async_tmem_store()
-cute.arch.fence_view_async_shared()
-cute.arch.sync_warp()                                 # this warp's stores are done
-with cute.arch.elect_one():
-    pipeline_P.producer_commit(producer_state_P)      # one of eight arrivals
-pipeline_LSE.consumer_release(consumer_state_LSE)
-```
-
-The same substitution applies at the S release above and at the dS commit. The eight
-warps now drift apart through the softmax and dS section instead of lock-stepping through
-it, and the main loop runs with **no CTA-wide barrier at all**.
-
-![main loop, after](figures/mainloop_after.svg)
-
-*Figure 5. One tile after both changes, drawn to the same schematic as Figure 3. With P and
-dS in their own TMEM slots both alias guards are gone, and the remaining signals need only one
-`mbarrier` arrival per warp: each warp fences its own stores, executes `sync_warp` (green
-ticks), and its elected lane arrives. No compute warp waits for another inside the loop; the
-warps are no longer lock-stepped, though they cannot drift far, since every hand-off still
-completes only when all eight have arrived. "S_t read" is signalled right after the TMEM load,
-so QK_{t+1} is issued as soon as the MMA warp reaches it in program order — under softmax_t
-rather than after it — and PV_t moves behind it. The dQ drain still gates dP_{t+1}, as before.*
-
-Why could this not be done without Step 1? Because the alias guards are *not* signalling
-sites. The hazard they protect is between warp *w*'s store and warp *w*+4's load, and
-`sync_warp` in warp *w* says nothing about warp *w*+4. On the aliased layout those two
-barriers must stay CTA-wide, and they sit inside the per-stage softmax and dS loops — the
-short, latency-bound sections where a barrier hurts most. Per-warp signalling alone
-therefore recovers only part of the win, and almost none of it on causal shapes, where
-the tile loops are shortest.
+*Figure 5. The same tile in the shipped kernel, same scale. QK for the next tile now
+issues in the middle of the softmax, and the eight warps drift freely, since nothing in the
+loop makes them wait for each other. The tile is 18% shorter (median over 56 tiles).*
 
 ## Results
 
@@ -284,18 +270,28 @@ anywhere in the grid below 0.99×.
 | b4 s16k h32:32 | dense, deterministic | 709 | 774 | 1.091× |
 | b4 s16k h32:32 | causal, deterministic | 664 | 725 | 1.093× |
 
-The ablation in Figure 7 is the mechanism in numbers, and it is the clearest evidence
-that the two changes are one change. Dedicated slots alone are worth about 2% on dense
-and 3–4% on causal: the extra handshake gives back most of what the earlier QK buys.
-Per-warp signalling alone is worth 8–9% on dense attention and essentially nothing on
-causal (1.00–1.01×), because the two alias guards inside the per-stage loops have to
-stay, and those loops are shortest on causal shapes. Neither arm alone predicts the
-pair: together the two changes are worth 13–15% on dense and 11–15% on causal — on
-causal shapes a step worth 3% and a step worth 0% combine into one worth 11–15%.
+The ablation in Figure 7 separates the dealiasing from the per-warp signalling it
+enables. Dedicated slots alone are worth about 2% on dense and 3–4% on causal. Per-warp
+signalling without dealiasing is worth 8–9% on dense and essentially nothing on causal
+(1.00–1.01×), because the two alias guards inside the per-stage loops have to stay, and
+those loops are shortest on causal shapes. Together they are worth 13–15% on dense and
+11–15% on causal: most of the win is only reachable once the alias guards are gone.
 
 ![ablation](figures/results_ablation.svg)
 
 *Figure 7. Speed-up over baseline for each change alone and for both together.*
+
+The trace of the dedicated-slots-only arm shows what that 2–4% buys, and what it does not.
+
+![dealias-only trace](figures/trace_dealias.svg)
+
+*Figure 8. The same tile with dedicated slots only, same scale. Dealiasing alone moves QK
+under the softmax, and the warps begin to drift within it. But their S releases (green)
+line up, their signal P sections end together, and their dS sections start together: those
+are the three compute-wide barriers this arm keeps (red dashed lines), one in front of each
+`mbarrier` signal.
+The tile is under 3% shorter, because the warps still wait for the slowest three times per
+tile.*
 
 **Deterministic mode.** With `deterministic=True` the kernel is partly paced by something
 these changes do not touch. Each CTA's reduce warps wait on a semaphore for the previous
@@ -328,23 +324,22 @@ with the barriers removed and checking that the test suite catches it.
 
 ## Conclusion
 
-Spending 128 idle TMEM columns bought back two barriers that no amount of clever
-synchronization could have removed, and once those were gone the remaining two turned out
-to guard nothing the `mbarrier`s behind them did not already guarantee. The hdim-64 FA4
-backward now runs its main loop without a single CTA-wide barrier, 6–15% faster on every
-shape we measured and up to 903 TFLOP/s, with bit-identical gradients.
+Spending 128 idle TMEM columns removed a cross-warp hazard, and with it two barriers
+that no amount of clever synchronization could have removed while the hazard existed. It
+also let the tensor core start the next S under the current softmax, and made it legal to
+retire the two barriers that remained. The hdim-64 FA4 backward now runs its main loop
+without a single compute-wide barrier, 6–15% faster on every shape we measured and up to 903
+TFLOP/s, with bit-identical gradients.
 
-Three things from this entry transfer beyond FlashAttention.
+Two things from this entry transfer beyond FlashAttention.
 
 - **Ask what the SM is not using.** For a kernel below its target, the cheapest resource
   is often one that is simply idle. Here it was a quarter of tensor memory.
 - **A barrier is a claim; check what it guards.** Writing down, for every barrier, the
-  specific hazard it protects is what separated the two that were load-bearing from the
-  two that were redundant — and showed how to make the load-bearing ones unnecessary.
-- **Changes that only work together look useless alone.** Measured one at a time on
-  causal shapes, the two steps were ≈1.03× and ≈1.00×; together they are ≈1.11–1.15×.
-  A 2×2 ablation is cheap, and it would have been easy to stop after the first arm came
-  back nearly flat.
+  specific hazard it protects is what separated the two alias guards, which the layout
+  forced, from the two that guarded nothing their `mbarrier`s did not already guarantee —
+  and showed that changing the layout makes the forced ones unnecessary. Measured alone,
+  the layout change looks small (≈1.03×); what it is worth is what it unlocks.
 
 The deterministic rows are the reminder inside the same PR, twice over. Know what is
 pacing the kernel before speeding something up: a serial chain the change does not touch
@@ -356,17 +351,16 @@ up that thread.
 
 ## Appendix A: why not the 2-CTA kernels?
 
-Neither step carries over to the 2-CTA hdim-128 backward. Its TMEM map is full — S, dV,
-dP, dK at 128 columns each, with dQ aliased onto half of S — so there is nothing to
-de-alias and both alias guards stay. The dS signalling site is not per-warp either: the
-peer CTA receives the dS tile by one thread bulk-copying the whole shared-memory buffer,
-written by all eight warps, over DSMEM, and a copy issued by one thread of data written
-by seven other warps needs a CTA-wide join before it is issued. That leaves one barrier
-of four as a candidate, the smallest share of the 1-CTA win, and we did not pursue it.
+The optimization does not carry over to the 2-CTA hdim-128 backward. Its TMEM map is
+full — S, dV, dP, dK at 128 columns each, with dQ aliased onto half of S — so there is
+nothing to de-alias and both alias guards stay. The dS signalling site cannot go per-warp
+either, since the peer CTA receives the dS tile by one thread bulk-copying a shared-memory
+buffer written by all eight warps. That leaves one barrier site of four as a candidate, the
+smallest share of the 1-CTA win, and we did not pursue it.
 
 ![hdim 128, 2-CTA](figures/tmem_hdim128_2cta.svg)
 
-*Figure 8. The 2-CTA hdim-128 TMEM map. All 512 columns are in use.*
+*Figure 9. The 2-CTA hdim-128 TMEM map. All 512 columns are in use.*
 
 ## Appendix B: benchmark method
 
@@ -384,3 +378,12 @@ arm compiles the same 2-CTA kernel. Tables regenerate from
 `data/bench_sustained_run1.json` and `data/bench_hd128_run1.json` via
 `render_blog_tables.py`, figures via `render_blog_figures.py`. Every run was made twice;
 the two runs agree to within 1% on every cell, and the post quotes run 1.
+
+The timelines in Figures 3, 5 and 8 come from an instrumented build of the kernel in which
+each traced site stores one `clock64()` sample to a fixed per-(CTA, warp, trip, event) slot
+in global memory; there are no atomics, and a site costs roughly 30–50 cycles. The build is
+off by default and part of the JIT key. It is the same 1-CTA hdim-64 kernel as the measured
+commit apart from the instrumentation, verified by diff. Traces cover b1 h1 s1024 d64 bf16
+non-causal, 8 CTAs and 8 trips each; the aggregates quoted in the captions are medians over
+all 56 complete tiles, and each figure draws the tile closest to those medians. Raw traces
+are in `data/trace/`, rendered by `render_trace_figs.py`.

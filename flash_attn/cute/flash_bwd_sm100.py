@@ -145,7 +145,7 @@ class FlashAttentionBackwardSm100:
         #     after the softmax and the P store), and the MMA warp issues QK_{t+1}
         #     before it waits for P_t / PV_t, so the next S tile is computed while the
         #     softmax of the current one is still in flight;
-        #   * the two CTA-wide barriers that ordered the P-over-S and dS-over-dP
+        #   * the two compute-wide barriers that ordered the P-over-S and dS-over-dP
         #     overwrites have nothing left to guard and disappear.
         # Every other shape is either 2-CTA or has no spare columns.
         split_P_dS_eligible = (
@@ -173,11 +173,11 @@ class FlashAttentionBackwardSm100:
             self.split_P_dS = split_P_dS
         # With warp_sync, each compute warp converges only with itself (sync_warp) before
         # its elected arrive on a pipeline mbarrier, instead of all eight warps first
-        # meeting at the CTA-wide compute_sync_barrier. Every mbarrier signalled from the
+        # meeting at the compute-wide compute_sync_barrier. Every mbarrier signalled from the
         # compute warps expects one arrival per warp, so the mbarrier is already the
         # cross-warp join and the barrier in front of it was redundant convergence. The
         # alias guards of the aliased layout are not signalling sites and always keep the
-        # CTA-wide barrier: the t2r/r2t partition puts warp w's P (dS) columns under warp
+        # compute-wide barrier: the t2r/r2t partition puts warp w's P (dS) columns under warp
         # w+4's S (dP) lanes, so those hazards are cross-warp.
         # The flag drives two sites. The P/LSE site is correct at any cluster size; the
         # dS/dPsum site is 1-CTA only, because one thread bulk-copies the whole sdS_xchg
@@ -189,7 +189,7 @@ class FlashAttentionBackwardSm100:
             self.warp_sync = split_P_dS_eligible
         else:
             assert not warp_sync or not self.use_2cta_instrs, (
-                "warp_sync must not be enabled at 2-CTA: the dS/dPsum site's CTA-wide "
+                "warp_sync must not be enabled at 2-CTA: the dS/dPsum site's compute-wide "
                 "barrier orders the compute warps' sdS_xchg writes before the "
                 "single-thread DSMEM copy to the peer CTA"
             )
@@ -3370,7 +3370,7 @@ class FlashAttentionBackwardSm100:
                             cute.arch.fence_view_async_tmem_load()
                             # P overwrites S, and warp w's P columns sit under warp w+4's S
                             # lanes: every warp must have loaded S before any warp stores P.
-                            # A cross-warp join, so this stays a CTA-wide barrier.
+                            # A cross-warp join, so this stays a compute-wide barrier.
                             self.compute_sync_barrier.arrive_and_wait()
                     cute.copy(
                         thr_copy_r2t,

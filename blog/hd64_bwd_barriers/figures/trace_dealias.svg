@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="293" viewBox="0 0 980 293"><rect width="100%" height="100%" fill="white"/><rect x="164.3" y="28.0" width="401.4" height="191.0" fill="#EDF0F7" stroke="none" stroke-width="0.6" />
+<line x1="90.0" y1="18.0" x2="849.1" y2="18.0" stroke="#111111" stroke-width="1.0" />
+<line x1="90.0" y1="14.0" x2="90.0" y2="22.0" stroke="#111111" stroke-width="1.0" />
+<line x1="849.1" y1="14.0" x2="849.1" y2="22.0" stroke="#111111" stroke-width="1.0" />
+<text x="469.6" y="12.0" font-family="Helvetica,Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#111111" >tile t: 3,752 cycles</text>
+<text x="82.0" y="53.0" font-family="Helvetica,Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="end" fill="#111111" >MMA</text>
+<line x1="90.0" y1="49.0" x2="960.0" y2="49.0" stroke="#BBBBBB" stroke-width="0.8" />
+<line x1="146.2" y1="36.0" x2="146.2" y2="62.0" stroke="#8172B3" stroke-width="2.4" />
+<text x="149.2" y="45.0" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="start" fill="#8172B3" >dK</text>
+<text x="163.2" y="47.0" font-family="Helvetica,Arial,sans-serif" font-size="7.5" font-weight="normal" text-anchor="start" fill="#8172B3" >t−1</text>
+<line x1="198.6" y1="36.0" x2="198.6" y2="62.0" stroke="#DA8BC3" stroke-width="2.4" />
+<text x="201.6" y="45.0" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="start" fill="#DA8BC3" >dQ</text>
+<text x="215.6" y="47.0" font-family="Helvetica,Arial,sans-serif" font-size="7.5" font-weight="normal" text-anchor="start" fill="#DA8BC3" >t−1</text>
+<line x1="295.8" y1="36.0" x2="295.8" y2="62.0" stroke="#DD8452" stroke-width="2.4" />
+<text x="298.8" y="45.0" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="start" fill="#DD8452" >dP</text>
+<text x="312.8" y="47.0" font-family="Helvetica,Arial,sans-serif" font-size="7.5" font-weight="normal" text-anchor="start" fill="#DD8452" >t</text>
+<line x1="419.8" y1="36.0" x2="419.8" y2="62.0" stroke="#4C72B0" stroke-width="2.4" />
+<text x="422.8" y="45.0" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="start" fill="#4C72B0" >QK</text>
+<text x="436.8" y="47.0" font-family="Helvetica,Arial,sans-serif" font-size="7.5" font-weight="normal" text-anchor="start" fill="#4C72B0" >t+1</text>
+<line x1="623.5" y1="36.0" x2="623.5" y2="62.0" stroke="#55A868" stroke-width="2.4" />
+<text x="626.5" y="45.0" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="start" fill="#55A868" >PV</text>
+<text x="640.5" y="47.0" font-family="Helvetica,Arial,sans-serif" font-size="7.5" font-weight="normal" text-anchor="start" fill="#55A868" >t</text>
+<line x1="905.8" y1="36.0" x2="905.8" y2="62.0" stroke="#8172B3" stroke-width="2.4" />
+<text x="908.8" y="45.0" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="start" fill="#8172B3" >dK</text>
+<text x="922.8" y="47.0" font-family="Helvetica,Arial,sans-serif" font-size="7.5" font-weight="normal" text-anchor="start" fill="#8172B3" >t</text>
+<line x1="959.0" y1="36.0" x2="959.0" y2="62.0" stroke="#DA8BC3" stroke-width="2.4" />
+<text x="962.0" y="45.0" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="start" fill="#DA8BC3" >dQ</text>
+<text x="976.0" y="47.0" font-family="Helvetica,Arial,sans-serif" font-size="7.5" font-weight="normal" text-anchor="start" fill="#DA8BC3" >t</text>
+<text x="82.0" y="142.0" font-family="Helvetica,Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="end" fill="#111111" >compute</text>
+<text x="82.0" y="155.0" font-family="Helvetica,Arial,sans-serif" font-size="9" font-weight="normal" text-anchor="end" fill="#444444" >warps 4–11</text>
+<rect x="91.6" y="80.0" width="33.6" height="14.0" fill="#F2F2F2" stroke="#666666" stroke-width="0.4" />
+<rect x="125.2" y="80.0" width="425.1" height="14.0" fill="#C9C9C9" stroke="#666666" stroke-width="0.4" />
+<rect x="550.3" y="80.0" width="32.6" height="14.0" fill="#E39A9C" stroke="#666666" stroke-width="0.4" />
+<rect x="582.9" y="80.0" width="35.6" height="14.0" fill="#F2F2F2" stroke="#666666" stroke-width="0.4" />
+<rect x="622.7" y="80.0" width="192.8" height="14.0" fill="#B5AFA3" stroke="#666666" stroke-width="0.4" />
+<line x1="160.2" y1="79.0" x2="160.2" y2="95.0" stroke="#2E7D32" stroke-width="2.0" />
+<rect x="91.2" y="97.0" width="32.6" height="14.0" fill="#F2F2F2" stroke="#666666" stroke-width="0.4" />
+<rect x="123.8" y="97.0" width="342.3" height="14.0" fill="#C9C9C9" stroke="#666666" stroke-width="0.4" />
+<rect x="466.1" y="97.0" width="116.1" height="14.0" fill="#E39A9C" stroke="#666666" stroke-width="0.4" />
+<rect x="582.3" y="97.0" width="32.6" height="14.0" fill="#F2F2F2" stroke="#666666" stroke-width="0.4" />
+<rect x="618.9" y="97.0" width="181.3" height="14.0" fill="#B5AFA3" stroke="#666666" stroke-width="0.4" />
+<line x1="160.2" y1="96.0" x2="160.2" y2="112.0" stroke="#2E7D32" stroke-width="2.0" />
+<rect x="91.2" y="114.0" width="31.4" height="14.0" fill="#F2F2F2" stroke="#666666" stroke-width="0.4" />
+<rect x="122.6" y="114.0" width="406.1" height="14.0" fill="#C9C9C9" stroke="#666666" stroke-width="0.4" />
+<rect x="528.6" y="114.0" width="55.2" height="14.0" fill="#E39A9C" stroke="#666666" stroke-width="0.4" />
+<rect x="583.9" y="114.0" width="36.2" height="14.0" fill="#F2F2F2" stroke="#666666" stroke-width="0.4" />
+<rect x="626.2" y="114.0" width="172.4" height="14.0" fill="#B5AFA3" stroke="#666666" stroke-width="0.4" />
+<line x1="160.8" y1="113.0" x2="160.8" y2="129.0" stroke="#2E7D32" stroke-width="2.0" />
+<rect x="92.4" y="131.0" width="35.0" height="14.0" fill="#F2F2F2" stroke="#666666" stroke-width="0.4" />
+<rect x="127.4" y="131.0" width="378.8" height="14.0" fill="#C9C9C9" stroke="#666666" stroke-width="0.4" />
+<rect x="506.2" y="131.0" width="77.5" height="14.0" fill="#E39A9C" stroke="#666666" stroke-width="0.4" />
+<rect x="583.7" y="131.0" width="37.2" height="14.0" fill="#F2F2F2" stroke="#666666" stroke-width="0.4" />
+<rect x="624.9" y="131.0" width="154.2" height="14.0" fill="#B5AFA3" stroke="#666666" stroke-width="0.4" />
+<line x1="160.8" y1="130.0" x2="160.8" y2="146.0" stroke="#2E7D32" stroke-width="2.0" />
+<rect x="92.8" y="148.0" width="36.0" height="14.0" fill="#F2F2F2" stroke="#666666" stroke-width="0.4" />
+<rect x="128.8" y="148.0" width="436.8" height="14.0" fill="#C9C9C9" stroke="#666666" stroke-width="0.4" />
+<rect x="565.7" y="148.0" width="18.4" height="14.0" fill="#E39A9C" stroke="#666666" stroke-width="0.4" />
+<rect x="584.1" y="148.0" width="37.8" height="14.0" fill="#F2F2F2" stroke="#666666" stroke-width="0.4" />
+<rect x="628.6" y="148.0" width="192.0" height="14.0" fill="#B5AFA3" stroke="#666666" stroke-width="0.4" />
+<line x1="160.8" y1="147.0" x2="160.8" y2="163.0" stroke="#2E7D32" stroke-width="2.0" />
+<rect x="92.4" y="165.0" width="35.6" height="14.0" fill="#F2F2F2" stroke="#666666" stroke-width="0.4" />
+<rect x="128.0" y="165.0" width="399.6" height="14.0" fill="#C9C9C9" stroke="#666666" stroke-width="0.4" />
+<rect x="527.6" y="165.0" width="55.8" height="14.0" fill="#E39A9C" stroke="#666666" stroke-width="0.4" />
+<rect x="583.5" y="165.0" width="35.8" height="14.0" fill="#F2F2F2" stroke="#666666" stroke-width="0.4" />
+<rect x="624.3" y="165.0" width="155.8" height="14.0" fill="#B5AFA3" stroke="#666666" stroke-width="0.4" />
+<line x1="160.8" y1="164.0" x2="160.8" y2="180.0" stroke="#2E7D32" stroke-width="2.0" />
+<rect x="90.0" y="182.0" width="30.1" height="14.0" fill="#F2F2F2" stroke="#666666" stroke-width="0.4" />
+<rect x="120.1" y="182.0" width="346.0" height="14.0" fill="#C9C9C9" stroke="#666666" stroke-width="0.4" />
+<rect x="466.1" y="182.0" width="116.5" height="14.0" fill="#E39A9C" stroke="#666666" stroke-width="0.4" />
+<rect x="582.7" y="182.0" width="33.8" height="14.0" fill="#F2F2F2" stroke="#666666" stroke-width="0.4" />
+<rect x="620.9" y="182.0" width="184.7" height="14.0" fill="#B5AFA3" stroke="#666666" stroke-width="0.4" />
+<line x1="160.2" y1="181.0" x2="160.2" y2="197.0" stroke="#2E7D32" stroke-width="2.0" />
+<rect x="91.2" y="199.0" width="35.0" height="14.0" fill="#F2F2F2" stroke="#666666" stroke-width="0.4" />
+<rect x="126.2" y="199.0" width="376.1" height="14.0" fill="#C9C9C9" stroke="#666666" stroke-width="0.4" />
+<rect x="502.3" y="199.0" width="80.1" height="14.0" fill="#E39A9C" stroke="#666666" stroke-width="0.4" />
+<rect x="582.5" y="199.0" width="33.2" height="14.0" fill="#F2F2F2" stroke="#666666" stroke-width="0.4" />
+<rect x="619.7" y="199.0" width="179.3" height="14.0" fill="#B5AFA3" stroke="#666666" stroke-width="0.4" />
+<line x1="160.2" y1="198.0" x2="160.2" y2="214.0" stroke="#2E7D32" stroke-width="2.0" />
+<line x1="139.6" y1="74.0" x2="139.6" y2="219.0" stroke="#B00020" stroke-width="1.3" stroke-dasharray="4,3"/>
+<line x1="565.7" y1="74.0" x2="565.7" y2="219.0" stroke="#B00020" stroke-width="1.3" stroke-dasharray="4,3"/>
+<line x1="820.6" y1="74.0" x2="820.6" y2="219.0" stroke="#B00020" stroke-width="1.3" stroke-dasharray="4,3"/>
+<text x="164.2" y="76.0" font-family="Helvetica,Arial,sans-serif" font-size="9" font-weight="bold" text-anchor="start" fill="#2E7D32" >S released</text>
+<text x="168.3" y="229.0" font-family="Helvetica,Arial,sans-serif" font-size="9.5" font-weight="bold" text-anchor="start" fill="#4C72B0" >softmax t</text>
+<line x1="90.0" y1="253.0" x2="960.0" y2="253.0" stroke="#111111" stroke-width="1.0" />
+<line x1="90.0" y1="253.0" x2="90.0" y2="257.0" stroke="#111111" stroke-width="0.8" />
+<text x="90.0" y="268.0" font-family="Helvetica,Arial,sans-serif" font-size="9" font-weight="normal" text-anchor="middle" fill="#444444" >0</text>
+<line x1="292.3" y1="253.0" x2="292.3" y2="257.0" stroke="#111111" stroke-width="0.8" />
+<text x="292.3" y="268.0" font-family="Helvetica,Arial,sans-serif" font-size="9" font-weight="normal" text-anchor="middle" fill="#444444" >1,000</text>
+<line x1="494.7" y1="253.0" x2="494.7" y2="257.0" stroke="#111111" stroke-width="0.8" />
+<text x="494.7" y="268.0" font-family="Helvetica,Arial,sans-serif" font-size="9" font-weight="normal" text-anchor="middle" fill="#444444" >2,000</text>
+<line x1="697.0" y1="253.0" x2="697.0" y2="257.0" stroke="#111111" stroke-width="0.8" />
+<text x="697.0" y="268.0" font-family="Helvetica,Arial,sans-serif" font-size="9" font-weight="normal" text-anchor="middle" fill="#444444" >3,000</text>
+<line x1="899.3" y1="253.0" x2="899.3" y2="257.0" stroke="#111111" stroke-width="0.8" />
+<text x="899.3" y="268.0" font-family="Helvetica,Arial,sans-serif" font-size="9" font-weight="normal" text-anchor="middle" fill="#444444" >4,000</text>
+<text x="90.0" y="283.0" font-family="Helvetica,Arial,sans-serif" font-size="9.5" font-weight="normal" text-anchor="start" fill="#444444" >cycles</text>
+<line x1="818.0" y1="279.5" x2="830.0" y2="279.5" stroke="#B00020" stroke-width="1.3" stroke-dasharray="3,2"/>
+<text x="834.0" y="283.0" font-family="Helvetica,Arial,sans-serif" font-size="9.5" font-weight="normal" text-anchor="start" fill="#444444" >compute-wide barrier</text>
+<rect x="746.0" y="275.0" width="12.0" height="9.0" fill="#F2F2F2" stroke="#666666" stroke-width="0.4" />
+<text x="762.0" y="283.0" font-family="Helvetica,Arial,sans-serif" font-size="9.5" font-weight="normal" text-anchor="start" fill="#444444" >waiting</text>
+<rect x="704.0" y="275.0" width="12.0" height="9.0" fill="#B5AFA3" stroke="#666666" stroke-width="0.4" />
+<text x="720.0" y="283.0" font-family="Helvetica,Arial,sans-serif" font-size="9.5" font-weight="normal" text-anchor="start" fill="#444444" >dS</text>
+<rect x="626.0" y="275.0" width="12.0" height="9.0" fill="#E39A9C" stroke="#666666" stroke-width="0.4" />
+<text x="642.0" y="283.0" font-family="Helvetica,Arial,sans-serif" font-size="9.5" font-weight="normal" text-anchor="start" fill="#444444" >signal P</text>
+<rect x="554.0" y="275.0" width="12.0" height="9.0" fill="#C9C9C9" stroke="#666666" stroke-width="0.4" />
+<text x="570.0" y="283.0" font-family="Helvetica,Arial,sans-serif" font-size="9.5" font-weight="normal" text-anchor="start" fill="#444444" >softmax</text></svg>

@@ -1,4 +1,4 @@
-# Optimization Diaries #1 — hdim-64 FA4 backward without CTA-wide barriers
+# Optimization Diaries #1 — hdim-64 FA4 backward without compute-wide barriers
 
 Source for the blog post and everything needed to regenerate its numbers.
 
@@ -17,7 +17,10 @@ Source for the blog post and everything needed to regenerate its numbers.
   `agent_space/bench_hd64_sustained.py`).
 - `bench_hd128_sustained.py` — the same benchmark at `D = 128` for Table 1.
 - `render_blog_tables.py` / `render_blog_figures.py` — regenerate `blog_tables.md` and `figures/results_*` from the data.
-- `render_tmem_figs.py` / `render_loop_figs.py` — schematic figures (TMEM layouts, main-loop timelines).
+- `render_tmem_figs.py` / `render_loop_figs.py` — schematic figures (TMEM layouts).
+- `render_trace_figs.py` — measured main-loop timelines (`figures/trace_*`) from the in-kernel
+  traces in `data/trace/` (captured 2026-09-01 with the `trace=True` kernel build on branch
+  `hd64-bwd-iket-trace`; see `AI/IKET_TRACE.md` there).
 - `figures/` — rendered SVG/PNG; `figures/manim/` holds the manim versions of the TMEM figures.
 
 Regenerate:

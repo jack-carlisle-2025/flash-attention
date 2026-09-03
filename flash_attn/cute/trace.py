@@ -82,6 +82,11 @@ CMP_P_COMMIT = 23  # P slot committed / S_P released
 CMP_DPWAIT_END = 24
 CMP_DS_BEGIN = 25
 CMP_DS_END = 26  # dS committed
+# Alias guards (aliased layout only). Emitted by each warp just before it arrives at the
+# compute-wide barrier, so max over the eight warps is the moment the barrier opens.
+CMP_ALIAS_P = 27  # P-over-S guard, softmax stage 0
+CMP_ALIAS_DS0 = 30  # dS-over-dP guard, dS stage 0
+CMP_ALIAS_DS1 = 31  # dS-over-dP guard, dS stage 1
 
 # Load warp (13).
 LOAD_ITER = 28
@@ -97,6 +102,7 @@ EVENT_NAMES = {
     CMP_SOFTMAX_BEGIN: "softmax begin", CMP_SOFTMAX_END: "softmax end",
     CMP_P_COMMIT: "P commit", CMP_DPWAIT_END: "dP wait end",
     CMP_DS_BEGIN: "dS begin", CMP_DS_END: "dS end",
+    CMP_ALIAS_P: "alias guard P", CMP_ALIAS_DS0: "alias guard dS s0", CMP_ALIAS_DS1: "alias guard dS s1",
     LOAD_ITER: "iter", LOAD_ISSUED: "loads issued",
 }
 

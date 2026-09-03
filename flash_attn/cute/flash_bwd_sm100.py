@@ -3563,6 +3563,8 @@ class FlashAttentionBackwardSm100:
                             # P overwrites S, and warp w's P columns sit under warp w+4's S
                             # lanes: every warp must have loaded S before any warp stores P.
                             # A cross-warp join, so this stays a CTA-wide barrier.
+                            if const_expr(self.trace):
+                                tracing.emit(mTrace, trace_slot, warp_idx, iter_idx, tracing.CMP_ALIAS_P)
                             self.compute_sync_barrier.arrive_and_wait()
                     cute.copy(
                         thr_copy_r2t,
@@ -3616,6 +3618,9 @@ class FlashAttentionBackwardSm100:
                     if const_expr(not self.dealias_P_dS):
                         # dS overwrites dP, with the same cross-warp lane sharing as P over S:
                         # every warp must have loaded its dP stage before any warp stores dS.
+                        if const_expr(self.trace):
+                            tracing.emit(mTrace, trace_slot, warp_idx, iter_idx,
+                                         tracing.CMP_ALIAS_DS0 if stage == 0 else tracing.CMP_ALIAS_DS1)
                         self.compute_sync_barrier.arrive_and_wait()
                     tdPrdP_cur = tdPrdP_t2r[None, 0, 0]
                     tSrS_cur = tSrS_t2r[None, stage, 0, 0]

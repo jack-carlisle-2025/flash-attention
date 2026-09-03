@@ -106,6 +106,20 @@ tiles would overwrite its own slots. Trace shapes where the scheduler hands each
 tile; the per-CTA header records `n_block`, `head`, `batch` and the trip count so the
 decoder can check that assumption instead of assuming it.
 
+## Alias-guard events (added after the first capture)
+
+`CMP_ALIAS_P`, `CMP_ALIAS_DS0`, `CMP_ALIAS_DS1` are emitted by each compute warp just
+before it arrives at an alias guard, so `max` over the eight warps is when that barrier
+opens. They fire only on the aliased layout (`split_P_dS=False`). The blog renderer
+(`blog/hd64_bwd_barriers/render_trace_figs.py` on `hd64-bwd-split-tmem-audit`) draws one
+dashed line per compute-wide barrier from these plus `CMP_S_LOADED`, `CMP_SOFTMAX_END` and
+`CMP_DS_END`, and skips any event absent from a capture. To regenerate the blog figures:
+
+```bash
+python agent_space/trace/run_trace.py            # recapture the four arms into agent_space/trace/out/
+cp agent_space/trace/out/trace_*.json <audit-branch>/blog/hd64_bwd_barriers/data/trace/
+```
+
 ## Adding an event
 
 1. Add the id to `trace.py` in the range for the warp role that emits it (the decoder

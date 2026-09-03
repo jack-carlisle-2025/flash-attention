@@ -231,15 +231,17 @@ class TestStaticInvariants:
 
     @pytest.mark.parametrize("cfg", _STATIC_CONFIGS, ids=lambda c: "_".join(map(str, c.values())))
     def test_default_policy(self, cfg):
-        """The shipped default: per-warp signalling whenever the shape is eligible;
-        the dealiased layout everywhere except deterministic causal, where the
-        semaphore-serialized dQ reduce paces the kernel and the aliased layout with
-        per-warp signalling measures better."""
+        """The shipped default: both knobs on whenever the shape is eligible, with no
+        exception for deterministic causal. That case was carved out while the two
+        layouts measured within noise of each other there; the 2026-09-03
+        remeasurement (blog/hd64_bwd_barriers) puts the dealiased layout 1.050x over
+        baseline on those cells against 1.012-1.018x for the aliased one, worst cell
+        1.003x, so the carve-out was retired."""
         k = _kernel_or_skip(None, **cfg)
         eligible = (not k.use_2cta_instrs and k.tile_m == 128 and k.tile_n == 128
                     and k.tile_hdim == 64 and k.tile_hdimv == 64)
         assert k.warp_sync == eligible
-        assert k.split_P_dS == (eligible and not (cfg["deterministic"] and cfg["is_causal"]))
+        assert k.split_P_dS == eligible
 
     def test_weakened_barriers_front_full_warp_arrival_mbarriers(self):
         """The load-bearing premise of optimization (2).

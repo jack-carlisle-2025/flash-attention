@@ -157,10 +157,15 @@ class FlashAttentionBackwardSm100:
             and not self.use_smem_dS_for_mma_dK
         )
         if split_P_dS is None:
-            # Deterministic causal runs are paced by the semaphore-serialized dQ reduce,
-            # where the shorter MMA-side critical path does not pay for the extra P
-            # pipeline; they keep the aliased layout (per-warp signalling still applies).
-            self.split_P_dS = split_P_dS_eligible and not (deterministic and is_causal)
+            # Enabled wherever it is legal, deterministic causal included. That case was
+            # once carved out -- the semaphore-serialized dQ reduce paces those runs, and
+            # the dedicated slots did not obviously pay for the extra P pipeline there --
+            # but on a remeasurement (2026-09-03, blog/hd64_bwd_barriers) the two layouts
+            # are no longer within noise of each other on deterministic causal shapes:
+            # over the 30 such cells of the 124-configuration sweep the dealiased layout
+            # is 1.050x baseline against 1.012-1.018x for the aliased one, worst cell
+            # 1.003x. The carve-out was costing ~3.5% geomean, so it is gone.
+            self.split_P_dS = split_P_dS_eligible
         else:
             assert not split_P_dS or split_P_dS_eligible, (
                 "split_P_dS requires 1-CTA hdim64 with 128x128 tiles"

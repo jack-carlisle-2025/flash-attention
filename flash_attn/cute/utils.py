@@ -174,6 +174,27 @@ def create_softcap_scoremod(softcap_val):
     return scoremod_premask_fn
 
 
+def create_softcap_scoremod_hd64_sm100(softcap_val):
+    """softcap score_mod without an IEEE division.
+
+    Identical to :func:`create_softcap_scoremod` except that the division by
+    ``softcap_val`` is replaced by a multiplication with its host-computed
+    reciprocal.  ``acc_S_SSA / softcap_val`` lowers to ``div.rn.f32``, which on
+    SM100 emits an FCHK + CALL.REL slow-path subroutine *per element*.  Gated to
+    SM100 + head_dim == head_dim_v == 64 in interface.py.
+    """
+    softcap_val_inv = 1.0 / softcap_val
+
+    @cute.jit
+    def scoremod_premask_fn(
+        acc_S_SSA, batch_idx, head_idx, q_idx, kv_idx, seqlen_info, aux_tensors
+    ):
+        scores = acc_S_SSA * softcap_val_inv
+        return softcap_val * cute.math.tanh(scores, fastmath=True)
+
+    return scoremod_premask_fn
+
+
 def create_softcap_scoremod_bwd(softcap_val):
     @cute.jit
     def scoremod_bwd_fn(

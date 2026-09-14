@@ -864,7 +864,11 @@ def _flash_attn_fwd(
 
     if softcap is not None:
         assert score_mod is None, "softcap and score_mod cannot be used together"
-        score_mod = utils.create_softcap_scoremod(softcap)
+        # hd64 SM100 fast path: avoid the per-element div.rn.f32 slow path (FCHK/CALL.REL).
+        if arch // 10 == 10 and head_dim == 64 and head_dim_v == 64:
+            score_mod = utils.create_softcap_scoremod_hd64_sm100(softcap)
+        else:
+            score_mod = utils.create_softcap_scoremod(softcap)
     elif score_mod is not None:
         if arch // 10 == 8:
             raise NotImplementedError("Custom user-provided score_mod is not supported on SM8x architectures.")
